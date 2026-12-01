@@ -1,39 +1,24 @@
-import { useEffect, useState } from 'react'
-import { Award, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Sparkles, Video } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Award, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { readEntries, webUrl, type Entry } from './collection'
-import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, media, memberPhoto, memberPhotoSets, members, officialLinks, positionLines, profileSource, releases, type MemberPhotoSet } from './data'
+import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, media, memberPhotoSets, memberPhotoVariant, members, officialLinks, positionLines, profileSource, releases, type MemberPhotoSet } from './data'
+import { useCoordinatedPhotoSet } from './memberPhotos'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 import { RewatchSection } from './ArchiveExtras'
 
-const photoSetStorageKey = 'hearts2hearts-member-photo-set'
-
-function readSavedPhotoSet(): MemberPhotoSet['id'] {
-  try {
-    const saved = localStorage.getItem(photoSetStorageKey)
-    if (memberPhotoSets.some((item) => item.id === saved)) return saved as MemberPhotoSet['id']
-  } catch {
-    // Ignore storage access errors in restricted environments.
-  }
-  return 'official'
-}
-
-function useMemberPhotoSet() {
-  const [photoSet, setPhotoSet] = useState<MemberPhotoSet['id']>(readSavedPhotoSet)
-  function updatePhotoSet(next: MemberPhotoSet['id']) {
-    setPhotoSet(next)
-    try { localStorage.setItem(photoSetStorageKey, next) } catch { /* Preference stays active in this tab. */ }
-  }
-  return [photoSet, updatePhotoSet] as const
-}
-
-function MemberPhotoSetSwitch({ value, onChange, compact = false }: { value: MemberPhotoSet['id']; onChange: (next: MemberPhotoSet['id']) => void; compact?: boolean }) {
-  const active = memberPhotoSets.find((item) => item.id === value) ?? memberPhotoSets[0]
+function MemberPhotoSetSwitch({ value, displayValue, loading, onChange, compact = false }: { value: MemberPhotoSet['id']; displayValue: MemberPhotoSet['id']; loading: boolean; onChange: (next: MemberPhotoSet['id']) => void; compact?: boolean }) {
+  const requested = memberPhotoSets.find((item) => item.id === value) ?? memberPhotoSets[0]
+  const displayed = memberPhotoSets.find((item) => item.id === displayValue) ?? memberPhotoSets[0]
   return <div className={`photo-set-bar ${compact ? 'is-compact' : ''}`}>
     <div className="filter-pills" role="group" aria-label="切换成员定妆照时期">
       {memberPhotoSets.map((item) => <button key={item.id} type="button" aria-pressed={value === item.id} onClick={() => onChange(item.id)}>{item.label}</button>)}
     </div>
-    <p className="photo-set-meta"><span>{active.subtitle}</span><SourceLink href={active.source}>{active.id === 'official' ? '日本官网' : 'kpopping 图库'}</SourceLink></p>
+    <p className="photo-set-meta" aria-live="polite">
+      {loading
+        ? <span className="photo-set-loading"><Loader2 size={14} className="spin" aria-hidden="true" /> 正在加载 {requested.label}…</span>
+        : <><span>{displayed.subtitle}</span><SourceLink href={displayed.source}>{displayed.id === 'official' ? '日本官网' : 'kpopping 图库'}</SourceLink></>}
+    </p>
   </div>
 }
 
@@ -52,7 +37,8 @@ function PositionLinesPanel() {
 }
 
 export function Home() {
-  const [photoSet, setPhotoSet] = useMemberPhotoSet()
+  const gridRef = useRef<HTMLDivElement>(null)
+  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
   return <>
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero-orbit orbit-one" aria-hidden="true" />
@@ -82,8 +68,10 @@ export function Home() {
         <Heading label="成员档案">Meet the <i>Hearts</i></Heading>
         <Link className="text-link" to="/members">全部成员 <ChevronRight size={15} aria-hidden="true" /></Link>
       </div>
-      <MemberPhotoSetSwitch value={photoSet} onChange={setPhotoSet} />
-      <div className="member-grid">{members.map((member) => <MemberCard key={member.id} member={member} photoSet={photoSet} />)}</div>
+      <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} />
+      <div ref={gridRef} className={`member-grid ${isLoading ? 'is-switching' : ''}`}>
+        {members.map((member) => <MemberCard key={member.id} member={member} photoSet={displaySet} failed={failedSrcs.has(memberPhotoVariant(member.id, displaySet, 'card'))} />)}
+      </div>
       <PositionLinesPanel />
     </section>
     <section className="home-section home-records">
@@ -127,12 +115,15 @@ export function Home() {
 }
 
 export function MembersPage() {
-  const [photoSet, setPhotoSet] = useMemberPhotoSet()
+  const gridRef = useRef<HTMLDivElement>(null)
+  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
   return <section className="interior-page">
     <Heading label="成员档案" heading="h1">Meet the <i>Hearts</i></Heading>
     <p className="page-description">点开成员卡片，查看生日、官方照片与相关收藏，也可一键切换全部成员的回归定妆照。</p>
-    <MemberPhotoSetSwitch value={photoSet} onChange={setPhotoSet} />
-    <div className="member-grid expanded-grid">{members.map((member) => <MemberCard key={member.id} member={member} photoSet={photoSet} />)}</div>
+    <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} />
+    <div ref={gridRef} className={`member-grid expanded-grid ${isLoading ? 'is-switching' : ''}`}>
+      {members.map((member) => <MemberCard key={member.id} member={member} photoSet={displaySet} failed={failedSrcs.has(memberPhotoVariant(member.id, displaySet, 'card'))} />)}
+    </div>
     <PositionLinesPanel />
     <div className="credit-row"><SourceLink href={profileSource}>官方成员资料</SourceLink></div>
   </section>
@@ -142,7 +133,7 @@ export function MemberPage() {
   const { memberId } = useParams()
   const index = members.findIndex((member) => member.id === memberId)
   const member = members[index]
-  const [photoSet, setPhotoSet] = useMemberPhotoSet()
+  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'detail', memberId: member?.id ?? 'jiwoo' })
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [error, setError] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
@@ -163,15 +154,16 @@ export function MemberPage() {
   const related = (entries ?? []).filter((entry) => entry.member === member.id)
   const fancams = related.filter((entry) => entry.kind === 'fancam')
   const photos = related.filter((entry) => entry.kind === 'photo')
-  const activeSet = memberPhotoSets.find((item) => item.id === photoSet) ?? memberPhotoSets[0]
+  const activeSet = memberPhotoSets.find((item) => item.id === displaySet) ?? memberPhotoSets[0]
+  const detailSrc = memberPhotoVariant(member.id, displaySet, 'detail')
   return <section className="interior-page">
     <Link to="/members" className="text-link back-link"><ChevronLeft size={16} aria-hidden="true" /> 全部成员</Link>
     <div className="profile-card">
-      <div className="profile-photo"><Photo src={memberPhoto(member.id, photoSet)} alt={`${member.name} ${activeSet.label}定妆照`} eager /></div>
+      <div className={`profile-photo ${isLoading ? 'is-switching' : ''}`}><Photo src={detailSrc} alt={`${member.name} ${activeSet.label}定妆照`} failed={failedSrcs.has(detailSrc)} eager /></div>
       <div className="profile-info">
         <Heading label={`成员档案 · ${member.number}`} heading="h1">{member.name}</Heading>
         <p className="profile-korean"><span lang="ko">{member.korean}</span> · <span lang="ja">{member.japanese}</span></p>
-        <MemberPhotoSetSwitch value={photoSet} onChange={setPhotoSet} compact />
+        <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} compact />
         <dl className="profile-facts">
           <div><dt>团体</dt><dd>Hearts2Hearts</dd></div>
           <div><dt>生日</dt><dd><time dateTime={member.birth}>{displayDate(member.birth)}</time></dd></div>

@@ -145,6 +145,10 @@ svg { flex: none; }
 .photo-set-bar .filter-pills { margin-bottom: 0; }
 .photo-set-bar.is-compact { margin-top: 14px; margin-bottom: 0; }
 .photo-set-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; color: var(--muted); font-size: .84rem; }
+.photo-set-loading { display: inline-flex; align-items: center; gap: 6px; color: var(--accent-text); font-weight: 700; }
+.spin { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.member-grid.is-switching .member-photo img, .profile-photo.is-switching img { opacity: .68; transition: opacity .18s ease; }
 .position-lines-card { margin-top: 18px; padding: clamp(14px, 2.5vw, 22px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 18px; }
 .position-line-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .position-line-label { font-size: .82rem; font-weight: 750; color: var(--accent-text); padding-left: 8px; border-left: 3px solid var(--accent); min-width: 58px; }

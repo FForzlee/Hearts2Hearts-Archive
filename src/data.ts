@@ -140,6 +140,10 @@ export type MemberId = Member['id']
 export const media = (name: string) => `/media/${name}.jpg`
 export const displayDate = (date: string) => date.replaceAll('-', '.')
 
+export function resolveMediaUrl(src: string) {
+  return src.startsWith('/media/') ? import.meta.env.BASE_URL + src.slice(1) : src
+}
+
 export type MemberPhotoSet = {
   id: 'official' | 'chase' | 'style' | 'focus' | 'rude' | 'lemon'
   label: string
@@ -160,6 +164,12 @@ export const memberPhotoSets: readonly MemberPhotoSet[] = [
 export function memberPhoto(memberId: MemberId, setId: MemberPhotoSet['id'] = 'official') {
   const set = memberPhotoSets.find((item) => item.id === setId)
   return setId === 'lemon' ? `/media/lemon-${memberId}.png` : media(`${set?.prefix ?? ''}${memberId}`)
+}
+
+export function memberPhotoVariant(memberId: MemberId, setId: MemberPhotoSet['id'] = 'official', variant: 'card' | 'detail' = 'card') {
+  const set = memberPhotoSets.find((item) => item.id === setId)
+  const width = variant === 'card' ? '480' : '1200'
+  return `/media/members/${width}/${set?.prefix ?? ''}${memberId}.webp`
 }
 
 export type Release = {

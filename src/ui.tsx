@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, Disc3, ExternalLink, Heart, ImageOff, Sparkles, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { displayDate, media, memberPhoto, memberPhotoSets, type Member, type MemberPhotoSet, type Release } from './data'
+import { displayDate, media, memberPhotoSets, memberPhotoVariant, resolveMediaUrl, type Member, type MemberPhotoSet, type Release } from './data'
 import { webUrl, type Entry } from './collection'
 
 export function EyesHeart({ className = '' }: { className?: string }) {
@@ -43,13 +43,12 @@ export function ReleaseSources({ release }: { release: Release }) {
   </div>
 }
 
-export function Photo({ src, alt, eager = false }: { src?: string; alt: string; eager?: boolean }) {
+export function Photo({ src, alt, eager = false, failed: externalFailed = false }: { src?: string; alt: string; eager?: boolean; failed?: boolean }) {
   const [failed, setFailed] = useState<string | undefined>()
-  if (!src || failed === src) {
+  if (!src || externalFailed || failed === src) {
     return <span className="image-placeholder" role="img" aria-label={`${alt} · 图片待补充`}><ImageOff size={20} aria-hidden="true" /><span>图片待补充</span></span>
   }
-  const imageUrl = src.startsWith('/media/') ? import.meta.env.BASE_URL + src.slice(1) : src
-  return <img src={imageUrl} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(src)} />
+  return <img src={resolveMediaUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(src)} />
 }
 
 export function CollectionImage({ entry, eager = false }: { entry: Entry; eager?: boolean }) {
@@ -101,10 +100,10 @@ export function PhotoLightbox({ photos, selected, onSelect, onClose }: { photos:
   </Modal>
 }
 
-export function MemberCard({ member, photoSet = 'official' }: { member: Member; photoSet?: MemberPhotoSet['id'] }) {
+export function MemberCard({ member, photoSet = 'official', failed = false }: { member: Member; photoSet?: MemberPhotoSet['id']; failed?: boolean }) {
   const set = memberPhotoSets.find((item) => item.id === photoSet)
-  return <Link className="member-card" to={`/members/${member.id}`}>
-    <span className="member-photo"><Photo src={memberPhoto(member.id, photoSet)} alt={`${member.name} ${set?.label ?? '官方'}定妆照`} /></span>
+  return <Link className="member-card" data-member-id={member.id} to={`/members/${member.id}`}>
+    <span className="member-photo"><Photo src={memberPhotoVariant(member.id, photoSet, 'card')} alt={`${member.name} ${set?.label ?? '官方'}定妆照`} failed={failed} /></span>
     <span className="member-label"><strong>{member.name}</strong><span lang="ko">{member.korean}</span></span>
   </Link>
 }
