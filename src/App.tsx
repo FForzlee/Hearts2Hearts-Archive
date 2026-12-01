@@ -1,21 +1,24 @@
-import { useEffect, useState } from 'react'
-import { Heart, Moon, Sun } from 'lucide-react'
-import { Link, NavLink, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown, Heart, Moon, Sun } from 'lucide-react'
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { CollectionPage } from './CollectionPage'
 import { ArchivePage, EraPage } from './ArchiveExtras'
 import { BackupPage } from './BackupPage'
 import { AlbumsPage, Home, MemberPage, MembersPage, MissingPage, TimelinePage } from './Pages'
-import { officialSite, officialYouTube, profileSource } from './data'
+import { officialSite, officialYouTube, profileSource, releases } from './data'
 import { EyesHeart, SectionLink, SourceLink } from './ui'
 
 const navigation = [
-  ['/', '首页'],
   ['/members', '成员'],
   ['/albums', '专辑'],
-  ['/timeline', '回归时间线'],
-  ['/archive', '大事记 · 团综'],
+  ['/timeline', '时间线'],
+  ['/archive', '资料'],
+]
+
+const collectionNavigation = [
   ['/fancams', '直拍收藏'],
   ['/gallery', '照片墙'],
+  ['/backup', '收藏备份'],
 ]
 
 type Theme = 'light' | 'dark'
@@ -32,13 +35,88 @@ function defaultTheme(): Theme {
 }
 
 function AlbumRoute() {
-  const [search, setSearch] = useSearchParams()
-  return <AlbumsPage selected={search.get('release')} onSelect={(id) => setSearch(id ? { release: id } : {}, { replace: true })} />
+  const { key, pathname, search, hash, state } = useLocation()
+  const navigate = useNavigate()
+  const closing = useRef(false)
+  const params = new URLSearchParams(search)
+  const requestedRelease = params.get('release')
+  const selected = releases.find(({ id }) => id === requestedRelease)?.id
+  const requestedYear = params.get('year')
+  const year = requestedYear && releases.some(({ date }) => date.slice(0, 4) === requestedYear) ? requestedYear : 'all'
+  const origin: { id?: unknown; scrollY?: unknown } | undefined = state?.album
+  const listScroll = origin?.id === selected && typeof origin?.scrollY === 'number' ? origin.scrollY : undefined
+
+  useEffect(() => { closing.current = false }, [key])
+
+  function updateParams(key: 'year' | 'release', value: string | null, fromCard?: { id: string; scrollY: number }) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    navigate({ pathname, search: next.toString(), hash }, { replace: !fromCard, state: fromCard ? { album: fromCard } : null })
+  }
+
+  return <AlbumsPage selected={selected} year={year} listScroll={listScroll}
+    onYearChange={(value) => updateParams('year', value === 'all' ? null : value)}
+    onOpen={(id) => updateParams('release', id, { id, scrollY: window.scrollY })}
+    onClose={() => {
+      if (listScroll === undefined) updateParams('release', null)
+      else if (!closing.current) {
+        closing.current = true
+        navigate(-1)
+      }
+    }} />
+}
+
+function SiteNavigation() {
+  const { key, pathname } = useLocation()
+  const [open, setOpen] = useState(false)
+  const disclosure = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const collectionActive = collectionNavigation.some(([path]) => path === pathname)
+
+  useEffect(() => {
+    if (disclosure.current?.contains(document.activeElement)) trigger.current?.focus()
+    setOpen(false)
+  }, [key])
+
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && !disclosure.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [open])
+
+  function closeAndRestoreFocus() {
+    trigger.current?.focus()
+    setOpen(false)
+  }
+
+  return <nav className="site-nav" aria-label="主要导航">
+    {navigation.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+    <div className="nav-disclosure" ref={disclosure} onBlur={(event) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+    }} onKeyDown={(event) => {
+      if (event.key === 'Escape' && open) {
+        event.stopPropagation()
+        closeAndRestoreFocus()
+      }
+    }}>
+      <button className={`nav-trigger${collectionActive ? ' active' : ''}`} ref={trigger} type="button" aria-expanded={open} aria-controls="collection-nav" onClick={() => setOpen(!open)}>
+        收藏 <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      <div className="nav-panel" id="collection-nav" hidden={!open}>
+        {collectionNavigation.map(([to, label]) => <NavLink key={to} to={to} onClick={closeAndRestoreFocus}>{label}</NavLink>)}
+      </div>
+    </div>
+  </nav>
 }
 
 export function App() {
   const [theme, setTheme] = useState(defaultTheme)
-  const { pathname, hash } = useLocation()
+  const { pathname, search, hash } = useLocation()
+  const archiveSearch = pathname === '/archive' ? search : ''
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -49,11 +127,11 @@ export function App() {
     const target = hash && document.getElementById(hash.slice(1))
     if (target) target.scrollIntoView()
     else window.scrollTo(0, 0)
-  }, [pathname, hash])
+  }, [pathname, archiveSearch, hash])
 
   useEffect(() => {
-    const section = navigation.find(([path]) => path === pathname || (path !== '/' && pathname.startsWith(`${path}/`)))
-    document.title = pathname === '/backup' ? '收藏备份 · Hearts2Hearts' : section && section[0] !== '/' ? `${section[1]} · Hearts2Hearts` : 'Hearts2Hearts · Fan Archive'
+    const section = [...navigation, ...collectionNavigation].find(([path]) => pathname === path || pathname.startsWith(`${path}/`))
+    document.title = section ? `${section[1]} · Hearts2Hearts` : 'Hearts2Hearts · Fan Archive'
   }, [pathname])
 
   function toggleTheme() {
@@ -70,9 +148,7 @@ export function App() {
           <EyesHeart />
           <span><strong>Hearts2Hearts</strong><small>FAN ARCHIVE</small></span>
         </Link>
-        <nav className="site-nav" aria-label="主要导航">
-          {navigation.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
-        </nav>
+        <SiteNavigation />
         <button className="theme-toggle" type="button" aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'} title={theme === 'light' ? '深色模式' : '浅色模式'} onClick={toggleTheme}>
           {theme === 'light' ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}
         </button>
@@ -96,7 +172,7 @@ export function App() {
     <footer className="site-footer">
       <div className="footer-inner">
         <div><Link className="footer-brand" to="/"><Heart size={15} aria-hidden="true" /> Hearts2Hearts</Link><p>个人粉丝档案 · 图片与音乐权益归原权利方所有</p></div>
-        <div className="footer-links"><Link className="text-link" to="/archive">大事记 · 团综</Link><Link className="text-link" to="/backup">收藏备份</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
+        <div className="footer-links"><Link className="text-link" to="/archive">资料</Link><Link className="text-link" to="/backup">收藏备份</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
       </div>
     </footer>
   </>

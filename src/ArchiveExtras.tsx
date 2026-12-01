@@ -1,11 +1,19 @@
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
-import { emptyRewatch, readEntries, readRewatch, saveRewatch, type Entry, type Rewatch } from './collection'
-import { calendarUrl, displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releases, releaseVideoLabels, releaseVideos, varietySeries, type Milestone } from './data'
-import { CollectionImage, Cover, Heading, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SectionLink, SourceLink } from './ui'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { emptyRewatch, readEntries, readEntry, readRewatch, saveRewatch, type Entry, type Rewatch } from './collection'
+import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releases, releaseVideoLabels, releaseVideos, varietySeries, type Milestone } from './data'
+import { useRevealOnView } from './motion'
+import { CollectionImage, Cover, Heading, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
 const CalendarSchedule = lazy(() => import('./CalendarSchedule'))
+
+const archiveSections = [
+  ['milestones', '大事记'],
+  ['variety', '团综'],
+  ['calendar', '行程'],
+  ['channels', '应援与渠道'],
+] as const
 
 export function EraPage() {
   const { releaseId } = useParams()
@@ -31,22 +39,33 @@ export function EraPage() {
   const video = releaseVideos[release.id]
   const videoLabel = releaseVideoLabels[release.id] ?? '官方 MV'
   const mediaList = releaseMedia[release.id] ?? []
+  const guide = mediaList.filter((item) => item.watchReason)
+  const otherMedia = mediaList.filter((item) => !item.watchReason)
   const banner = release.id === 'chase' ? 'debut-group' : release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
   return <section className="interior-page era-page">
     <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 回归时间线</Link>
-    <div className="era-hero">
-      <div>
+    <div className="era-hero" key={release.id}>
+      <div className="era-intro">
         <Heading label={release.type} heading="h1">{release.title}</Heading>
         <p className="era-date"><ReleaseDate release={release} /></p>
         <p className="page-description">{release.description}</p>
         {video && <a className="button primary" href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noreferrer"><Play size={18} aria-hidden="true" /> {videoLabel}</a>}
         {!video && <p className="muted">官方视频链接待补充。</p>}
       </div>
-      <div className={`era-image ${banner ? 'era-banner' : ''}`}>{banner ? <Photo src={media(banner)} alt={`${release.title} 团体宣传照`} eager /> : <Cover title={release.title} image={release.image} />}</div>
+      <div className={`era-image ${banner ? 'era-banner' : ''}`}>{banner ? <Photo src={media(banner)} alt={`${release.title} 团体宣传照`} eager /> : <Cover title={release.title} image={release.image} eager />}</div>
     </div>
+    {guide.length > 0 && <section className="backup-panel viewing-guide">
+      <h2>新粉观看路线</h2>
+      <ol className="viewing-steps">
+        {guide.map((item) => <li key={item.id}>
+          <SourceLink href={`https://www.youtube.com/watch?v=${item.id}`}>{item.title}</SourceLink>
+          <p>{item.watchReason}</p>
+        </li>)}
+      </ol>
+    </section>}
     <div className="era-body">
       <section className="backup-panel era-tracks">
-        <div className="era-cover"><Cover title={release.title} image={release.image} /></div>
+        <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
         <div>
           <h2>曲目</h2>
           {release.tracks ? <ol className="tracklist">{release.tracks.map((track) => <li key={track}>{track}</li>)}</ol> : <p>曲目列表待补充</p>}
@@ -68,10 +87,10 @@ export function EraPage() {
         </section>
       </div>
     </div>
-    {mediaList.length > 0 && <section className="backup-panel era-media-panel">
-      <div className="collection-panel-head"><h2><Clapperboard size={18} aria-hidden="true" /> 影音选录</h2><span className="muted">{mediaList.length} 支视频</span></div>
+    {otherMedia.length > 0 && <section className="backup-panel era-media-panel">
+      <div className="collection-panel-head"><h2><Clapperboard size={18} aria-hidden="true" /> {guide.length ? '其他影音' : '影音选录'}</h2><span className="muted">{otherMedia.length} 支视频</span></div>
       <div className="era-media-grid">
-        {mediaList.map((item) => <a className="era-media-item" key={item.id} href={`https://www.youtube.com/watch?v=${item.id}`} target="_blank" rel="noreferrer">
+        {otherMedia.map((item) => <a className="era-media-item" key={item.id} href={`https://www.youtube.com/watch?v=${item.id}`} target="_blank" rel="noreferrer">
           <span className="era-media-tag">{item.category}</span>
           <strong>{item.title}</strong>
         </a>)}
@@ -82,19 +101,29 @@ export function EraPage() {
 }
 
 export function ArchivePage() {
-  const [category, setCategory] = useState<'all' | Milestone['category']>('all')
-  const shownMilestones = milestones.filter((item) => category === 'all' || item.category === category)
-    .sort((first, second) => second.date.localeCompare(first.date))
+  const { search, hash } = useLocation()
+  const requested = new URLSearchParams(search).get('section')
+  const section = archiveSections.find(([id]) => id === requested)?.[0] ?? (hash === '#calendar' ? 'calendar' : 'milestones')
 
   return <section className="interior-page archive-page">
-    <Heading label="荣誉 · 团综 · 应援设定" heading="h1">S2U <i>Archive</i></Heading>
-    <p className="page-description">查阅组合大事、获奖纪录、音源与实体成绩，以及团综和行程。</p>
-    <div className="panel-links">
-      <SectionLink id="calendar" className="text-link">查看组合行程</SectionLink>
-      <SourceLink href={calendarUrl}>H2H Calendar</SourceLink>
-    </div>
+    <Heading label="组合资料" heading="h1" chineseFirst>S2U <i>Archive</i></Heading>
+    <nav className="archive-nav" aria-label="资料分区">
+      {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
+    </nav>
+    {section === 'milestones' && <ArchiveMilestones />}
+    {section === 'variety' && <ArchiveVariety />}
+    {section === 'calendar' && <section className="archive-block" id="calendar" tabIndex={-1}>
+      <Suspense fallback={<p role="status">正在载入组合行程…</p>}>
+        <CalendarSchedule />
+      </Suspense>
+    </section>}
+    {section === 'channels' && <ArchiveChannels />}
+  </section>
+}
 
-    <section className="s2u-card" aria-label="官方应援设定">
+function ArchiveChannels() {
+  return <>
+    <section className="archive-block s2u-card" aria-label="官方应援设定">
       <div className="s2u-card-head">
         <div>
           <p className="eyebrow"><Heart size={14} aria-hidden="true" /> 官方粉丝设定</p>
@@ -114,16 +143,38 @@ export function ArchivePage() {
 
     <section className="archive-block">
       <div className="section-header">
-        <Heading label="里程碑与荣誉">Milestones &amp; <i>Awards</i></Heading>
+        <Heading label="官方渠道" chineseFirst>Official <i>Channels</i></Heading>
+      </div>
+      <div className="official-matrix">
+        {officialLinks.map((item) => <a className="official-chip" key={item.url} href={item.url} target="_blank" rel="noreferrer">
+          <Globe size={16} aria-hidden="true" />
+          <span><small>{item.tag}</small><strong>{item.label}</strong></span>
+        </a>)}
+      </div>
+    </section>
+  </>
+}
+
+function ArchiveMilestones() {
+  const [category, setCategory] = useState<'all' | Milestone['category']>('all')
+  const timeline = useRef<HTMLDivElement>(null)
+  useRevealOnView(timeline, category)
+  const shownMilestones = milestones.filter((item) => category === 'all' || item.category === category)
+    .sort((first, second) => second.date.localeCompare(first.date))
+
+  return (
+    <section className="archive-block">
+      <div className="section-header">
+        <Heading label="里程碑与荣誉" chineseFirst>Milestones &amp; <i>Awards</i></Heading>
       </div>
       <p className="muted">获奖纪录核查截至 <time dateTime="2026-12-01">2026.12.01</time></p>
       <div className="filter-pills" aria-label="按类别筛选大事记">
         {(['all', ...milestoneCategories] as const).map((option) => <button key={option} type="button" aria-pressed={category === option} onClick={() => setCategory(option)}>{option === 'all' ? '全部' : option}</button>)}
       </div>
-      <div className="timeline">
+      <div className="timeline timeline-milestones" ref={timeline}>
         <section className="timeline-year">
           <h2><Award size={20} aria-hidden="true" /> 组合纪录</h2>
-          <ol>{shownMilestones.map((item) => <li key={`${item.date}-${item.title}`}>
+          <ol>{shownMilestones.map((item) => <li key={`${item.date}-${item.title}`} data-reveal-id={`${item.date}-${item.title}`}>
             <span className="timeline-dot" aria-hidden="true" />
             <time dateTime={item.date}>{displayDate(item.date)}{item.dateNote && <small className="milestone-date-note">{item.dateNote}</small>}</time>
             <div>
@@ -138,14 +189,14 @@ export function ArchivePage() {
         </section>
       </div>
     </section>
+  )
+}
 
-    <Suspense fallback={<section className="archive-block" id="calendar" tabIndex={-1}><p role="status">正在载入组合行程…</p></section>}>
-      <CalendarSchedule />
-    </Suspense>
-
+function ArchiveVariety() {
+  return (
     <section className="archive-block">
       <div className="section-header">
-        <Heading label="YouTube 自制内容">Variety &amp; <i>Series</i></Heading>
+        <Heading label="团综与自制节目" chineseFirst>Variety &amp; <i>Series</i></Heading>
       </div>
       <div className="backup-grid variety-grid">
         {varietySeries.map((series) => <article className="backup-panel variety-card" key={series.id}>
@@ -164,52 +215,69 @@ export function ArchivePage() {
         </article>)}
       </div>
     </section>
+  )
+}
 
-    <section className="archive-block">
-      <div className="section-header">
-        <Heading label="官方矩阵">Official <i>Channels</i></Heading>
-      </div>
-      <div className="official-matrix">
-        {officialLinks.map((item) => <a className="official-chip" key={item.url} href={item.url} target="_blank" rel="noreferrer">
-          <Globe size={16} aria-hidden="true" />
-          <span><small>{item.tag}</small><strong>{item.label}</strong></span>
-        </a>)}
-      </div>
-    </section>
-  </section>
+async function readRewatchSelection(rewatch: Rewatch) {
+  const [savedFancam, savedPhoto] = await Promise.all([readEntry(rewatch.fancamId), readEntry(rewatch.photoId)])
+  const fancam = savedFancam?.kind === 'fancam' ? savedFancam : undefined
+  const photo = savedPhoto?.kind === 'photo' ? savedPhoto : undefined
+  return {
+    rewatch: { ...rewatch, fancamId: fancam?.id ?? '', photoId: photo?.id ?? '' },
+    fancam,
+    photo,
+  }
 }
 
 export function RewatchSection() {
-  const [data, setData] = useState<{ entries: Entry[]; rewatch: Rewatch } | null>(null)
-  const [editing, setEditing] = useState(false)
+  const [data, setData] = useState<Awaited<ReturnType<typeof readRewatchSelection>> | null>(null)
+  const [choices, setChoices] = useState<Pick<Entry, 'id' | 'title' | 'kind'>[] | null>(null)
+  const [opening, setOpening] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   useEffect(() => {
     let active = true
-    Promise.all([readEntries(), readRewatch()]).then(([entries, rewatch]) => {
-      if (active) setData({ entries, rewatch })
+    readRewatch().then(async (rewatch) => {
+      if (!active) return
+      const selection = await readRewatchSelection(rewatch)
+      if (active) setData(selection)
     }).catch(() => { if (active) setError('无法读取此浏览器的本地收藏。') })
     return () => { active = false }
   }, [])
 
   const rewatch = data?.rewatch ?? emptyRewatch
-  const fancams = data?.entries.filter((entry) => entry.kind === 'fancam') ?? []
-  const photos = data?.entries.filter((entry) => entry.kind === 'photo') ?? []
-  const fancam = fancams.find((entry) => entry.id === rewatch.fancamId)
-  const photo = photos.find((entry) => entry.id === rewatch.photoId)
+  const fancam = data?.fancam
+  const photo = data?.photo
+  const fancams = choices?.filter((entry) => entry.kind === 'fancam') ?? []
+  const photos = choices?.filter((entry) => entry.kind === 'photo') ?? []
+
+  async function openEditor() {
+    if (opening) return
+    setOpening(true)
+    setError('')
+    try {
+      const entries = await readEntries()
+      setChoices(entries.map(({ id, title, kind }) => ({ id, title, kind })))
+    } catch {
+      setError('无法读取可选收藏，请重试。')
+    } finally {
+      setOpening(false)
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!data || busy) return
+    if (!choices || busy) return
     const form = new FormData(event.currentTarget)
     const next = { fancamId: String(form.get('fancamId') ?? ''), photoId: String(form.get('photoId') ?? ''), note: String(form.get('note') ?? '').trim() }
     setBusy(true)
     setError('')
     try {
-      await saveRewatch(next)
-      setData({ ...data, rewatch: next })
-      setEditing(false)
+      const selection = await readRewatchSelection(next)
+      await saveRewatch(selection.rewatch)
+      setData(selection)
+      setChoices(null)
     } catch {
       setError('保存失败，请重试。')
     } finally {
@@ -218,9 +286,10 @@ export function RewatchSection() {
   }
 
   return <section className="home-section rewatch-section">
-    <div className="section-header"><Heading label="最近重温">On <i>Repeat</i></Heading><button className="button secondary" disabled={!data} onClick={() => { setError(''); setEditing(true) }}><Pencil size={16} aria-hidden="true" /> 编辑重温</button></div>
+    <div className="section-header"><Heading label="最近重温">On <i>Repeat</i></Heading><button className="button secondary" type="button" disabled={!data} aria-busy={opening} onClick={() => void openEditor()}><Pencil size={16} aria-hidden="true" /> {opening ? '正在读取收藏…' : '编辑重温'}</button></div>
     <div className="rewatch-panel">
-      {!fancam && !photo && !rewatch.note && <p className="muted">{error || (data ? '挑一支直拍或一张照片，再写一句想记下的话。' : '正在读取最近重温…')}</p>}
+      {!fancam && !photo && !rewatch.note && !error && <p className="muted">{data ? '挑一支直拍或一张照片，再写一句想记下的话。' : '正在读取最近重温…'}</p>}
+      {error && !choices && <p className="error-message" role="alert">{error}</p>}
       {rewatch.note && <p className="rewatch-note">{rewatch.note}</p>}
       {(fancam || photo) && <div className="rewatch-items">
         {fancam && <a className="rewatch-item" href={fancam.url} target="_blank" rel="noreferrer"><div><CollectionImage entry={fancam} /></div><span><Play size={15} aria-hidden="true" />{fancam.title}</span></a>}
@@ -228,13 +297,13 @@ export function RewatchSection() {
       </div>}
     </div>
     {selected && photo && <PhotoLightbox photos={[photo]} selected={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}
-    {editing && <Modal title="编辑最近重温" onClose={() => { if (!busy) setEditing(false) }}>
+    {choices && <Modal title="编辑最近重温" onClose={() => { if (!busy) { setChoices(null); setError('') } }}>
       <form className="entry-form" onSubmit={(event) => void submit(event)}>
         <label>直拍<span className="select-wrap"><select name="fancamId" defaultValue={fancam?.id ?? ''}><option value="">留空</option>{fancams.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
         <label>照片<span className="select-wrap"><select name="photoId" defaultValue={photo?.id ?? ''}><option value="">留空</option>{photos.map((item) => <option key={item.id} value={item.id}>{item.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span></label>
         <label>一句推荐<textarea name="note" maxLength={420} rows={3} defaultValue={rewatch.note} /></label>
         {error && <p role="alert" className="error-message">{error}</p>}
-        <div className="form-actions"><button className="button secondary" type="button" disabled={busy} onClick={() => setEditing(false)}>取消</button><button className="button primary" type="submit" disabled={busy}>保存重温</button></div>
+        <div className="form-actions"><button className="button secondary" type="button" disabled={busy} onClick={() => { setChoices(null); setError('') }}>取消</button><button className="button primary" type="submit" disabled={busy}>保存重温</button></div>
       </form>
     </Modal>}
   </section>

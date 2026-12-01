@@ -1,4 +1,4 @@
-import { media, memberPhoto, memberPhotoSets, members, officialSite, type Member } from './data'
+import { jiwooFocusStage, media, memberPhoto, memberPhotoSets, memberPhotoVariantForSource, members, officialSite, type Member } from './data'
 
 export type CollectionKind = 'fancam' | 'photo'
 export type MemberId = Member['id']
@@ -27,7 +27,7 @@ const photoOrder = { official: 0, rude: 27, style: 35, chase: 43, focus: 51, lem
 
 const starterEntries: Entry[] = [
   { id: 'stage-jiwoo', kind: 'fancam', title: 'The Chase · Music Bank', member: 'jiwoo', date: '2025-02-28', url: 'https://www.youtube.com/watch?v=jgdK5_5PYcs', imageUrl: media('fancam-jiwoo'), note: 'KBS Kpop 官方直拍', favorite: false, createdAt: 1 },
-  { id: 'stage-jiwoo-focus', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'jiwoo', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=mp1QXUSjojc', imageUrl: 'https://i.ytimg.com/vi/mp1QXUSjojc/hqdefault.jpg', note: 'M2 4K 官方直拍', favorite: false, createdAt: 9 },
+  { id: 'stage-jiwoo-focus', kind: 'fancam', title: jiwooFocusStage.title, member: 'jiwoo', date: jiwooFocusStage.date, url: jiwooFocusStage.url, imageUrl: 'https://i.ytimg.com/vi/mp1QXUSjojc/hqdefault.jpg', note: jiwooFocusStage.source, favorite: false, createdAt: 9 },
   { id: 'stage-jiwoo-lemon', kind: 'fancam', title: 'Lemon Tang · M COUNTDOWN', member: 'jiwoo', date: '2026-06-25', url: 'https://www.youtube.com/watch?v=QVhE5Px5KsU', imageUrl: 'https://i.ytimg.com/vi/QVhE5Px5KsU/hqdefault.jpg', note: 'M2 4K 官方直拍', favorite: false, createdAt: 10 },
   { id: 'stage-carmen', kind: 'fancam', title: 'STYLE · M COUNTDOWN', member: 'carmen', date: '2025-06-19', url: 'https://www.youtube.com/watch?v=cMHgMRrCiDo', imageUrl: media('fancam-carmen'), note: 'M2 官方直拍', favorite: false, createdAt: 2 },
   { id: 'stage-carmen-focus', kind: 'fancam', title: 'FOCUS · Music Bank', member: 'carmen', date: '2025-10-24', url: 'https://www.youtube.com/watch?v=68fnqaalOws', imageUrl: 'https://i.ytimg.com/vi/68fnqaalOws/hqdefault.jpg', note: 'KBS Kpop 官方直拍', favorite: false, createdAt: 11 },
@@ -124,6 +124,15 @@ for (const entry of starterEntries) entry.releaseId ??= starterReleases[entry.id
 export const bundledCollectionImages = new Set(starterEntries.map((entry) => entry.imageUrl))
 
 const starterById = new Map(starterEntries.map((entry) => [entry.id, entry]))
+export function presetFor(entry: Pick<Entry, 'id' | 'kind'>): Readonly<Entry> | undefined {
+  const preset = starterById.get(entry.id)
+  return preset?.kind === entry.kind ? preset : undefined
+}
+
+export function countPresets(entries: readonly Entry[]) {
+  return entries.filter((entry) => presetFor(entry)).length
+}
+
 const oldPhotoDates: Record<string, string> = {
   iconic: '2026-08-12',
   rude: '2026-02-20',
@@ -139,10 +148,8 @@ const oldStageDates: Record<string, string> = {
   'stage-ye-on-style': '2025-06-30',
   'stage-ian': '2026-10-19',
 }
-const oldImagePaths = new Map(members.map(({ id }) => [media(`lemon-${id}`), memberPhoto(id, 'lemon')]))
-
 export function migrateLegacyEntry(entry: Entry): Entry {
-  const imageUrl = oldImagePaths.get(entry.imageUrl) ?? entry.imageUrl
+  const imageUrl = memberPhotoVariantForSource(entry.imageUrl)?.original ?? entry.imageUrl
   const seed = starterById.get(entry.id)
   const oldDate = entry.kind === 'fancam' ? oldStageDates[entry.id] :
     seed && (seed.member || seed.id === 'photo-rude') ? oldPhotoDates[seed.releaseId ?? ''] : undefined
@@ -153,20 +160,26 @@ export function migrateLegacyEntry(entry: Entry): Entry {
 }
 
 let connection: Promise<IDBDatabase> | undefined
+const revisionKey = 'collection-revision'
+const memberIndex = 'by-member'
 
 function openCollection() {
   connection ??= new Promise<IDBDatabase>((resolve, reject) => {
-    const request = indexedDB.open('hearts2hearts-archive', 9)
+    const request = indexedDB.open('hearts2hearts-archive', 11)
     request.onupgradeneeded = (event) => {
       if (!request.result.objectStoreNames.contains('preferences')) {
         request.result.createObjectStore('preferences')
       }
+      const store = event.oldVersion === 0
+        ? request.result.createObjectStore('entries', { keyPath: 'id' })
+        : request.transaction!.objectStore('entries')
+      store.createIndex(memberIndex, 'member')
       if (event.oldVersion === 0) {
-        const store = request.result.createObjectStore('entries', { keyPath: 'id' })
         for (const entry of starterEntries) store.add(entry)
         return
       }
-      const store = request.transaction!.objectStore('entries')
+      // Existing v9/v10 entries only need the index.
+      if (event.oldVersion >= 9) return
       const existing = store.getAll()
       existing.onsuccess = () => {
         const entries = existing.result as Entry[]
@@ -207,23 +220,42 @@ function openCollection() {
   return connection
 }
 
-export async function readEntries(): Promise<Entry[]> {
+async function readSortedEntries(member?: MemberId): Promise<Entry[]> {
   const db = await openCollection()
   return new Promise((resolve, reject) => {
-    const request = db.transaction('entries').objectStore('entries').getAll()
+    const store = db.transaction('entries').objectStore('entries')
+    const request = member ? store.index(memberIndex).getAll(member) : store.getAll()
     request.onsuccess = () => resolve((request.result as Entry[]).sort((first, second) => second.createdAt - first.createdAt))
     request.onerror = () => reject(request.error)
   })
 }
 
+export function readEntries() {
+  return readSortedEntries()
+}
+
+export function readMemberEntries(member: MemberId) {
+  return readSortedEntries(member)
+}
+
+export async function readEntry(id: string): Promise<Entry | undefined> {
+  if (!id) return
+  const db = await openCollection()
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('entries').objectStore('entries').get(id)
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
 export async function changeEntry(change: Entry | string, scope: 'entry' | 'favorite' | 'pinned' = 'entry') {
   const db = await openCollection()
   return new Promise<Entry | undefined>((resolve, reject) => {
-    const transaction = db.transaction('entries', 'readwrite')
+    const transaction = db.transaction(['entries', 'preferences'], 'readwrite')
     const store = transaction.objectStore('entries')
     let result: Entry | undefined
     if (typeof change === 'string') {
       store.delete(change)
+      markCollectionChanged(transaction)
     } else {
       const previous = store.get(change.id)
       previous.onsuccess = () => {
@@ -233,7 +265,10 @@ export async function changeEntry(change: Entry | string, scope: 'entry' | 'favo
         } else if (saved) {
           result = { ...saved, [scope]: !saved[scope] }
         }
-        if (result) store.put(result)
+        if (result) {
+          store.put(result)
+          markCollectionChanged(transaction)
+        }
       }
     }
     transaction.oncomplete = () => resolve(result)
@@ -255,41 +290,62 @@ export async function saveRewatch(rewatch: Rewatch) {
   return new Promise<void>((resolve, reject) => {
     const transaction = db.transaction('preferences', 'readwrite')
     transaction.objectStore('preferences').put(rewatch, 'rewatch')
+    markCollectionChanged(transaction)
     transaction.oncomplete = () => resolve()
     transaction.onabort = () => reject(transaction.error)
   })
 }
 
-export async function restoreCollection(entries: Entry[], rewatch: Rewatch, mode: 'merge' | 'replace') {
+function markCollectionChanged(transaction: IDBTransaction) {
+  transaction.objectStore('preferences').put(crypto.randomUUID(), revisionKey)
+}
+
+type CollectionSnapshot = { entries: Entry[]; rewatch: Rewatch | undefined; revision: string | undefined }
+
+export async function readCollectionSnapshot(): Promise<CollectionSnapshot> {
   const db = await openCollection()
-  return new Promise<number>((resolve, reject) => {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(['entries', 'preferences'])
+    const preferences = transaction.objectStore('preferences')
+    const entries = transaction.objectStore('entries').getAll()
+    const rewatch = preferences.get('rewatch')
+    const revision = preferences.get(revisionKey)
+    transaction.oncomplete = () => resolve({
+      entries: (entries.result as Entry[]).sort((first, second) => second.createdAt - first.createdAt),
+      rewatch: rewatch.result,
+      revision: revision.result,
+    })
+    transaction.onabort = () => reject(transaction.error)
+  })
+}
+
+export class CollectionChangedError extends Error {
+  constructor() { super('本地收藏已变化，已刷新预览。请核对差异后再恢复。') }
+}
+
+export type CollectionRestore = CollectionSnapshot & { replace: boolean }
+
+export async function restoreCollection({ entries, rewatch, revision, replace }: CollectionRestore) {
+  const db = await openCollection()
+  return new Promise<void>((resolve, reject) => {
     const transaction = db.transaction(['entries', 'preferences'], 'readwrite')
     const store = transaction.objectStore('entries')
-    let added = 0
-    if (mode === 'replace') {
-      store.clear()
+    const preferences = transaction.objectStore('preferences')
+    const currentRevision = preferences.get(revisionKey)
+    let stale = false
+    currentRevision.onsuccess = () => {
+      if (currentRevision.result !== revision) {
+        stale = true
+        transaction.abort()
+        return
+      }
+      if (replace) store.clear()
       for (const entry of entries) store.put(entry)
-      added = entries.length
-      transaction.objectStore('preferences').put(rewatch, 'rewatch')
-    } else {
-      const request = store.getAllKeys()
-      request.onsuccess = () => {
-        const existing = new Set(request.result)
-        for (const entry of entries) {
-          if (!existing.has(entry.id)) {
-            store.add(entry)
-            added++
-          }
-        }
-      }
-      const preferences = transaction.objectStore('preferences')
-      const saved = preferences.get('rewatch')
-      saved.onsuccess = () => {
-        if (saved.result === undefined) preferences.put(rewatch, 'rewatch')
-      }
+      if (rewatch) preferences.put(rewatch, 'rewatch')
+      if (replace || entries.length || rewatch) markCollectionChanged(transaction)
     }
-    transaction.oncomplete = () => resolve(added)
-    transaction.onabort = () => reject(transaction.error)
+    transaction.oncomplete = () => resolve()
+    transaction.onabort = () => reject(stale ? new CollectionChangedError() : new Error('恢复未完成，收藏未发生变更。请检查浏览器存储后重试。'))
   })
 }
 

@@ -168,8 +168,30 @@ export function memberPhoto(memberId: MemberId, setId: MemberPhotoSet['id'] = 'o
 
 export function memberPhotoVariant(memberId: MemberId, setId: MemberPhotoSet['id'] = 'official', variant: 'card' | 'detail' = 'card') {
   const set = memberPhotoSets.find((item) => item.id === setId)
-  const width = variant === 'card' ? '480' : '1200'
+  const width = variant === 'card' ? '720' : '1200'
   return `/media/members/${width}/${set?.prefix ?? ''}${memberId}.webp`
+}
+
+export const mediaThumbnail = (name: string) => `/media/thumbs/720/${name}.webp`
+
+// 由条目自身保存的原始图片地址反查变体，因此编辑过的预置条目不会沿用旧图。
+export type MemberPhotoVariant = { thumb: string; gallery: string; detail: string; original: string }
+const memberPhotoVariantBySource = new Map<string, MemberPhotoVariant>()
+for (const member of members) {
+  for (const set of memberPhotoSets) {
+    const variants = {
+      thumb: memberPhotoVariant(member.id, set.id, 'card'),
+      gallery: `/media/members/gallery-720/${set.prefix}${member.id}.webp`,
+      detail: memberPhotoVariant(member.id, set.id, 'detail'),
+      original: memberPhoto(member.id, set.id),
+    }
+    memberPhotoVariantBySource.set(memberPhoto(member.id, set.id), variants)
+    if (set.id === 'lemon') memberPhotoVariantBySource.set(media(`lemon-${member.id}`), variants)
+  }
+}
+
+export function memberPhotoVariantForSource(src: string) {
+  return memberPhotoVariantBySource.get(src)
 }
 
 export type Release = {
@@ -369,6 +391,17 @@ export const releases: Release[] = [
 ]
 
 export const featuredReleases = ['chase', 'focus', 'lemon'].map((id) => releases.find((release) => release.id === id)!)
+export const latestRelease = releases.reduce((latest, release) => release.date > latest.date ? release : latest)
+
+export const jiwooFocusStage = {
+  title: 'FOCUS · M COUNTDOWN',
+  date: '2025-10-23',
+  url: 'https://www.youtube.com/watch?v=mp1QXUSjojc',
+  source: 'M2 4K 官方直拍',
+  reason: '跟着 JIWOO 的单人镜头看副歌的手部动作，以及她在队形移动时如何衔接下一个动作。',
+}
+
+export const memberStagePicks: Partial<Record<Member['id'], typeof jiwooFocusStage>> = { jiwoo: jiwooFocusStage }
 
 export const releaseVideos: Partial<Record<string, string>> = {
   chase: 'kxUA2wwYiME',
@@ -400,6 +433,7 @@ export type EraMediaItem = {
   category: 'MV / 音频' | '舞台与练习室' | '制作幕后' | '特别舞台'
   title: string
   id: string
+  watchReason?: string
 }
 
 export const releaseMedia: Partial<Record<string, EraMediaItem[]>> = {
@@ -428,9 +462,9 @@ export const releaseMedia: Partial<Record<string, EraMediaItem[]>> = {
     { category: '制作幕后', title: 'Pretty Please MV BH2ND #2', id: 'qL69VSEeL5U' },
   ],
   focus: [
-    { category: 'MV / 音频', title: 'FOCUS 官方 MV', id: 'Ur7aK4FvK-U' },
-    { category: '舞台与练习室', title: 'FOCUS Dance Practice', id: 'C9McWCeK6QA' },
-    { category: '制作幕后', title: 'FOCUS Recording BH2ND', id: 'XVdM_RZGnok' },
+    { category: 'MV / 音频', title: 'FOCUS 官方 MV', id: 'Ur7aK4FvK-U', watchReason: '先看 MV，记住副歌旋律和手部动作，下一支就能认出它们在编舞里的位置。' },
+    { category: '舞台与练习室', title: 'FOCUS Dance Practice', id: 'C9McWCeK6QA', watchReason: '用练习室的全景看八个人怎样在副歌前后换队形，并对照 MV 里的动作。' },
+    { category: '制作幕后', title: 'FOCUS Recording BH2ND', id: 'XVdM_RZGnok', watchReason: '回到录音室，听同一句如何反复试唱，留意每一遍在咬字和力度上的差别。' },
     { category: '制作幕后', title: 'FOCUS MV BH2ND #1', id: 'WyeJAh9iIIY' },
     { category: '制作幕后', title: 'FOCUS MV BH2ND #2', id: 'RE89HeUXOSM' },
     { category: '制作幕后', title: 'FOCUS Dance Practice BH2ND', id: '_xqnBLjzdzQ' },

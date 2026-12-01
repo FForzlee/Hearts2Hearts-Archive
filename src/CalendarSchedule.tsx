@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { calendarUrl, displayDate } from './data'
 import { webUrl } from './collection'
 import calendar from './h2hCalendarEvents.json'
@@ -17,59 +17,105 @@ const categories: Record<string, string> = {
   ambassador: '品牌合作',
 }
 
-const months = [...new Set(calendar.events.filter((event) => !event.yearly)
-  .map((event) => event.date.slice(0, 7)))].sort()
+type CalendarEvent = typeof calendar.events[number]
+type Filters = { month: string; category: string; query: string }
+
+const batchSize = 30
+const recurringGroup = 'recurring'
+const snapshotMonth = calendar.snapshotDate.slice(0, 7)
+const months = [...new Set([snapshotMonth, ...calendar.events.filter((event) => !event.yearly)
+  .map((event) => event.date.slice(0, 7))])].sort()
 
 function currentMonth() {
   const current = new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit',
   }).format(new Date())
-  return months.includes(current) ? current : calendar.snapshotDate.slice(0, 7)
+  return months.includes(current) ? current : snapshotMonth
+}
+
+function filterEvents({ month, category, query }: Filters) {
+  const search = query.trim().toLocaleLowerCase()
+  return calendar.events.flatMap((event) => {
+    if ((category && event.category !== category) ||
+      !event.title.toLocaleLowerCase().includes(search)) return []
+    if (!month) return [event]
+    if (!event.yearly) return event.date.startsWith(month) ? [event] : []
+    if (month.slice(5) !== event.date.slice(5, 7)) return []
+    const date = month + event.date.slice(7)
+    if (date.endsWith('-02-29') && new Date(date).getUTCDate() !== 29) return []
+    return [{ ...event, date }]
+  }).sort((first, second) => {
+    if (!month && !!first.yearly !== !!second.yearly) return Number(!!second.yearly) - Number(!!first.yearly)
+    const date = !month && first.yearly ? first.date.slice(5).localeCompare(second.date.slice(5)) : first.date.localeCompare(second.date)
+    return date || (first.time ?? '').localeCompare(second.time ?? '') || first.id - second.id
+  })
+}
+
+function visibleGroups(events: CalendarEvent[], month: string, limit: number) {
+  const groups = new Map<string, CalendarEvent[]>()
+  for (const event of events.slice(0, limit)) {
+    const key = !month && event.yearly ? recurringGroup : event.date.slice(0, 7)
+    const group = groups.get(key)
+    if (group) group.push(event)
+    else groups.set(key, [event])
+  }
+  return [...groups]
+}
+
+function anniversary(date: string) {
+  return `每年 ${Number(date.slice(5, 7))} 月 ${Number(date.slice(8))} 日`
 }
 
 export default function CalendarSchedule() {
-  const [month, setMonth] = useState(currentMonth)
-  const [category, setCategory] = useState('')
-  const [query, setQuery] = useState('')
-  const search = query.trim().toLocaleLowerCase()
-  const events = calendar.events.flatMap((event) => {
-    const date = event.yearly && month && month.slice(5) === event.date.slice(5, 7)
-      ? month + event.date.slice(7)
-      : event.date
-    if ((month && !date.startsWith(month)) || (category && event.category !== category) ||
-      !event.title.toLocaleLowerCase().includes(search)) return []
-    return [{ ...event, date }]
-  }).sort((first, second) => first.date.localeCompare(second.date) ||
-    (first.time ?? '').localeCompare(second.time ?? '') || first.id - second.id)
+  const [filters, setFilters] = useState<Filters>(() => ({ month: currentMonth(), category: '', query: '' }))
+  const [limit, setLimit] = useState(batchSize)
+  const focusEvent = useRef<number | undefined>(undefined)
+  const { month, category, query } = filters
+  const events = useMemo(() => filterEvents(filters), [filters])
+  const groups = visibleGroups(events, month, limit)
 
-  return <section className="archive-block" id="calendar" tabIndex={-1}>
+  function updateFilters(values: Partial<Filters>) {
+    setFilters((current) => ({ ...current, ...values }))
+    setLimit(batchSize)
+  }
+
+  return <>
     <div className="section-header">
-      <Heading label="组合行程">H2H <i>Calendar</i></Heading>
+      <Heading label="组合行程" chineseFirst>H2H <i>Calendar</i></Heading>
       <SourceLink href={calendarUrl}>打开 H2H Calendar 原站</SourceLink>
     </div>
     <p className="muted calendar-credit">来源 S2U Philippines · 快照日期 {displayDate(calendar.snapshotDate)} · 共 {calendar.events.length} 条记录</p>
     <div className="filter-pills calendar-filters">
-      <label>月份<select value={month} onChange={(event) => setMonth(event.target.value)}>
+      <label>月份<select value={month} onChange={(event) => updateFilters({ month: event.target.value })}>
         <option value="">全部月份</option>
         {months.map((value) => <option key={value} value={value}>{value}</option>)}
       </select></label>
-      <label>类别<select value={category} onChange={(event) => setCategory(event.target.value)}>
+      <label>类别<select value={category} onChange={(event) => updateFilters({ category: event.target.value })}>
         <option value="">全部类别</option>
         {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
-      <label>搜索活动<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+      <label>搜索活动<input type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} /></label>
+      {(month || category || query) && <button type="button" onClick={() => updateFilters({ month: '', category: '', query: '' })}>清除筛选</button>}
     </div>
-    <p className="muted calendar-count" role="status">{events.length ? `${events.length} 条活动` : '没有符合条件的活动。'}</p>
-    <div className="timeline">
-      <div className="timeline-year">
-        <ol>{events.map((event) => {
+    <p className="muted calendar-count" role="status">{events.length ? `共 ${events.length} 条活动 · 已显示 ${Math.min(limit, events.length)} 条` : '没有符合条件的活动。'}</p>
+    <div className="timeline calendar-results">
+      {groups.map(([group, items]) => <div className="timeline-year" key={group}>
+        <h3 className="calendar-month">{group === recurringGroup ? '年度活动' : group}</h3>
+        <ol>{items.map((event) => {
           const source = event.source && webUrl(event.source)
-          return <li key={event.id}>
+          return <li key={event.id} tabIndex={-1} ref={focusEvent.current === event.id ? (item) => {
+            if (item) {
+              focusEvent.current = undefined
+              item.focus()
+            }
+          } : undefined}>
             <span className="timeline-dot" aria-hidden="true" />
-            <time dateTime={event.date}>{displayDate(event.date)}</time>
+            {group === recurringGroup
+              ? <span className="timeline-type">{anniversary(event.date)}</span>
+              : <time dateTime={event.date}>{displayDate(event.date)}</time>}
             <div>
               <span className="timeline-type">{categories[event.category] ?? event.category}</span>
-              <h3>{event.title}</h3>
+              <h4 className="calendar-event-title">{event.title}</h4>
               {event.yearly ? <p>每年重复</p> : event.time && <p>{event.time} {event.timezone}</p>}
               <div className="panel-links timeline-sources">
                 <SourceLink href={`${calendarUrl}?id=${event.id}`}>日历详情</SourceLink>
@@ -78,7 +124,11 @@ export default function CalendarSchedule() {
             </div>
           </li>
         })}</ol>
-      </div>
+      </div>)}
     </div>
-  </section>
+    {limit < events.length && <button className="button secondary calendar-more" type="button" onClick={() => {
+      focusEvent.current = events[limit].id
+      setLimit((shown) => shown + batchSize)
+    }}>加载更多</button>}
+  </>
 }

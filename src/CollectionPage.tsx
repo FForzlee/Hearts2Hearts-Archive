@@ -1,8 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { ChevronDown, Film, Heart, ImageIcon, Pencil, Pin, Play, Plus, Search, Trash2, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { ChevronDown, Film, Heart, ImageIcon, Pencil, Pin, Play, Plus, Search, SlidersHorizontal, Trash2, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { displayDate, members, releases } from './data'
-import { changeEntry, imageTypes, maxImageBytes, readEntries, webUrl, type CollectionKind, type Entry, type MemberId } from './collection'
+import { changeEntry, countPresets, imageTypes, maxImageBytes, readEntries, webUrl, type CollectionKind, type Entry, type MemberId } from './collection'
 import { CollectionImage, Heading, Modal, PhotoLightbox } from './ui'
 
 const settings = {
@@ -87,6 +87,8 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [query, setQuery] = useState('')
   const [favorites, setFavorites] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const [actionEntry, setActionEntry] = useState<Entry | null>(null)
   const [editor, setEditor] = useState<{ entry: Entry | null } | null>(null)
   const [viewing, setViewing] = useState<string | null>(null)
   const [sort, setSort] = useState('added')
@@ -94,6 +96,20 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
   const [status, setStatus] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
+  const filterButton = useRef<HTMLButtonElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const actionTrigger = useRef<HTMLButtonElement | null>(null)
+  const galleryTrigger = useRef<HTMLButtonElement | null>(null)
+  const galleryHeading = useRef<HTMLHeadingElement>(null)
+
+  useLayoutEffect(() => {
+    if (viewing || !galleryTrigger.current) return
+    const trigger = galleryTrigger.current
+    galleryTrigger.current = null
+    const target = trigger.isConnected && trigger.getClientRects().length ? trigger : galleryHeading.current
+    target?.focus({ preventScroll: true })
+  }, [viewing])
 
   useEffect(() => {
     let active = true
@@ -112,6 +128,13 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
     }
   }, [entries, params, setParams])
 
+  useEffect(() => {
+    if (actionEntry || editor || removing || pending || !actionTrigger.current) return
+    const target = actionTrigger.current.isConnected ? actionTrigger.current : addButton.current
+    actionTrigger.current = null
+    target?.focus()
+  }, [actionEntry, editor, removing, pending])
+
   const filtered = (entries ?? []).filter((entry) => {
     const person = members.find((item) => item.id === entry.member)?.name
     const searchable = `${entry.title} ${entry.note} ${person ?? ''}`.toLocaleLowerCase()
@@ -121,13 +144,31 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
     filtered.sort((first, second) => Number(!!second.pinned) - Number(!!first.pinned) ||
       (sort === 'date' ? second.date.localeCompare(first.date) : 0) || second.createdAt - first.createdAt)
   }
-  const activeFilter = Boolean(member || releaseId || favorites || query)
+  const filterCount = Number(Boolean(member)) + Number(Boolean(releaseId)) + Number(favorites)
+  const activeFilter = filterCount > 0 || Boolean(query.trim())
+  const presetCount = countPresets(filtered)
+  const viewingExists = filtered.some((entry) => entry.id === viewing)
+
+  useEffect(() => {
+    if (viewing && !viewingExists) setViewing(null)
+  }, [viewing, viewingExists])
 
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     setParams(next, { replace: true })
+  }
+
+  function clearFilters() {
+    setQuery('')
+    setFavorites(false)
+    setSort('added')
+    const next = new URLSearchParams(params)
+    next.delete('member')
+    next.delete('release')
+    setParams(next, { replace: true })
+    searchInput.current?.focus()
   }
 
   async function update(entry: Entry | string, message: string, scope?: 'favorite' | 'pinned') {
@@ -154,23 +195,34 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
 
   return <section className="interior-page collection-page">
     <div className="section-header collection-header">
-      <div><Heading label={content.title} heading="h1">{content.english} <i>{content.accent}</i></Heading><p className="page-description">{content.description}</p></div>
-      <button className="button primary" type="button" disabled={!entries} onClick={() => setEditor({ entry: null })}><Plus size={19} aria-hidden="true" /> 添加{content.thing}</button>
+      <div><Heading label={content.title} heading="h1" chineseFirst focusRef={kind === 'photo' ? galleryHeading : undefined}>{content.english} <i>{content.accent}</i></Heading><p className="page-description">{content.description}</p></div>
+      <button className="button primary" ref={addButton} type="button" disabled={!entries} onClick={() => setEditor({ entry: null })}><Plus size={19} aria-hidden="true" /> 添加{content.thing}</button>
     </div>
-    <div className="collection-tools">
-      <label className="search-box"><Search aria-hidden="true" size={18} /><input type="search" aria-label={`搜索${content.thing}`} placeholder="搜索标题、成员或备注" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-      <MemberSelect firstOption="全部成员" value={member} onChange={(value) => setFilter('member', value)} />
-      <span className="select-wrap"><select aria-label="按回归筛选" value={releaseId} onChange={(event) => setFilter('release', event.target.value)}><option value="">全部回归</option>{releases.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span>
-      {kind === 'fancam' && <span className="select-wrap"><select aria-label="直拍排序" value={sort} onChange={(event) => setSort(event.target.value)}><option value="added">最近添加</option><option value="date">演出日期</option></select><ChevronDown size={16} aria-hidden="true" /></span>}
-      <button className="button secondary favorite-filter" type="button" aria-pressed={favorites} onClick={() => setFavorites(!favorites)}><Heart size={16} fill={favorites ? 'currentColor' : 'none'} aria-hidden="true" /> 仅看喜欢</button>
-      {entries && <span className="collection-count">{filtered.length} 项</span>}
+    <div className="collection-tools" onKeyDown={(event) => {
+      if (event.key === 'Escape' && filtersOpen && filterButton.current?.getClientRects().length) {
+        setFiltersOpen(false)
+        filterButton.current.focus()
+      }
+    }}>
+      <label className="search-box"><Search aria-hidden="true" size={18} /><input ref={searchInput} type="search" aria-label={`搜索${content.thing}`} placeholder="搜索标题、成员或备注" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
+      <button className="button secondary collection-filter-toggle" ref={filterButton} type="button" aria-expanded={filtersOpen} aria-controls="collection-filters" onClick={() => setFiltersOpen(!filtersOpen)}>
+        <SlidersHorizontal size={16} aria-hidden="true" /> 筛选{filterCount > 0 && ` (${filterCount})`}
+      </button>
+      <div className="collection-filter-fields" id="collection-filters" data-expanded={filtersOpen}>
+        <MemberSelect firstOption="全部成员" value={member} onChange={(value) => setFilter('member', value)} />
+        <span className="select-wrap"><select aria-label="按回归筛选" value={releaseId} onChange={(event) => setFilter('release', event.target.value)}><option value="">全部回归</option>{releases.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span>
+        {kind === 'fancam' && <span className="select-wrap"><select aria-label="直拍排序" value={sort} onChange={(event) => setSort(event.target.value)}><option value="added">最近添加</option><option value="date">演出日期</option></select><ChevronDown size={16} aria-hidden="true" /></span>}
+        <button className="button secondary favorite-filter" type="button" aria-pressed={favorites} onClick={() => setFavorites(!favorites)}><Heart size={16} fill={favorites ? 'currentColor' : 'none'} aria-hidden="true" /> 仅看喜欢</button>
+        {(activeFilter || sort !== 'added') && <button className="button secondary" type="button" onClick={clearFilters}>清除筛选</button>}
+      </div>
+      {entries && <span className="collection-count">{filtered.length} 项 · 预置 {presetCount} · 个人新增 {filtered.length - presetCount}</span>}
     </div>
     <span className="sr-only" role="status">{status}</span>
     {error && <p className="error-message" role="alert">{error}</p>}
     {!entries && !error && <p className="muted" role="status">正在读取收藏…</p>}
     {entries && filtered.length === 0 && <div className="empty-state"><Icon size={32} strokeWidth={1.5} aria-hidden="true" /><h2>{activeFilter ? '没有符合条件的收藏' : `还没有${content.thing}`}</h2>
       {activeFilter
-        ? <button type="button" className="button secondary" onClick={() => { setQuery(''); setFavorites(false); setParams({}, { replace: true }) }}><X size={16} aria-hidden="true" /> 清除筛选</button>
+        ? <button type="button" className="button secondary" onClick={clearFilters}><X size={16} aria-hidden="true" /> 清除筛选</button>
         : <button type="button" className="button primary" onClick={() => setEditor({ entry: null })}><Plus size={16} aria-hidden="true" /> 添加{content.thing}</button>}
     </div>}
     <div className={`collection-grid ${kind === 'photo' ? 'photo-grid' : ''}`}>
@@ -180,7 +232,10 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
         return <article className="collection-card" key={entry.id}>
           {kind === 'fancam'
             ? <a className="collection-image" href={webUrl(entry.url)} target="_blank" rel="noreferrer" aria-label={`打开直拍：${entry.title}`}><CollectionImage entry={entry} /><span className="play-mark"><Play size={20} fill="currentColor" aria-hidden="true" /></span></a>
-            : <button className="collection-image" onClick={() => setViewing(entry.id)} aria-label={`查看照片：${entry.title}`}><CollectionImage entry={entry} /></button>}
+            : <button className="collection-image" type="button" onClick={(event) => {
+              galleryTrigger.current = event.currentTarget
+              setViewing(entry.id)
+            }} aria-label={`查看照片：${entry.title}`}><CollectionImage entry={entry} size="gallery" /></button>}
           <div className="collection-info">
             <h2>{entry.pinned && <Pin className="pinned-label" size={14} aria-hidden="true" />}{entry.title}</h2>
             <p className="collection-meta">{person?.name ?? '团体 / 未指定'}{entry.date && <> · <time dateTime={entry.date}>{displayDate(entry.date)}</time></>}</p>
@@ -188,17 +243,34 @@ export function CollectionPage({ kind }: { kind: CollectionKind }) {
             {release && <Link className="collection-era" to={`/timeline/${release.id}`}>{release.title}</Link>}
             <div className="card-actions">
               <button className="icon-button" type="button" disabled={pending} aria-label={`喜欢：${entry.title}`} aria-pressed={entry.favorite} onClick={() => void runAction(entry, '喜欢状态已更新', 'favorite')}><Heart size={18} fill={entry.favorite ? 'currentColor' : 'none'} /></button>
-              {kind === 'fancam' && <button className="icon-button" type="button" disabled={pending} aria-label={`置顶：${entry.title}`} aria-pressed={!!entry.pinned} onClick={() => void runAction(entry, '置顶状态已更新', 'pinned')}><Pin size={17} fill={entry.pinned ? 'currentColor' : 'none'} /></button>}
-              <button className="icon-button" type="button" aria-label={`编辑：${entry.title}`} onClick={() => setEditor({ entry })}><Pencil size={17} /></button>
-              <button className="icon-button" type="button" aria-label={`删除：${entry.title}`} onClick={() => setRemoving(entry)}><Trash2 size={17} /></button>
+              <button className="button secondary collection-more" type="button" disabled={pending} aria-label={`更多操作：${entry.title}`} aria-haspopup="dialog" onClick={(event) => {
+                actionTrigger.current = event.currentTarget
+                setActionEntry(entry)
+              }}>更多</button>
             </div>
           </div>
         </article>
       })}
     </div>
     <p className="storage-note">收藏与上传的图片保存在此浏览器中。 <Link className="text-link" to="/backup">备份与恢复</Link></p>
+    {actionEntry && <Modal title={`更多操作：${actionEntry.title}`} className="collection-actions-dialog" onClose={() => setActionEntry(null)}>
+      <div className="collection-action-options">
+        {kind === 'fancam' && <button className="button secondary" type="button" onClick={() => {
+          setActionEntry(null)
+          void runAction(actionEntry, '置顶状态已更新', 'pinned')
+        }}><Pin size={17} aria-hidden="true" /> {actionEntry.pinned ? '取消置顶' : '置顶'}</button>}
+        <button className="button secondary" type="button" onClick={() => {
+          setActionEntry(null)
+          setEditor({ entry: actionEntry })
+        }}><Pencil size={17} aria-hidden="true" /> 编辑</button>
+        <button className="button secondary" type="button" onClick={() => {
+          setActionEntry(null)
+          setRemoving(actionEntry)
+        }}><Trash2 size={17} aria-hidden="true" /> 删除</button>
+      </div>
+    </Modal>}
     {editor && <EntryEditor kind={kind} initial={editor.entry} selectedMember={member} selectedRelease={releaseId} onClose={() => setEditor(null)} onSave={async (entry) => { await update(entry, '收藏已保存'); setEditor(null) }} />}
-    {viewing && <PhotoLightbox photos={filtered} selected={viewing} onSelect={setViewing} onClose={() => setViewing(null)} />}
+    {viewing && <PhotoLightbox photos={filtered} selected={viewing} origin={galleryTrigger.current ?? undefined} onSelect={setViewing} onClose={() => setViewing(null)} />}
     {removing && <Modal title={`删除${content.thing}？`} onClose={() => { if (!pending) setRemoving(null) }}>
       <p>将从本地收藏移除「{removing.title}」。</p>
       {error && <p className="error-message" role="alert">{error}</p>}

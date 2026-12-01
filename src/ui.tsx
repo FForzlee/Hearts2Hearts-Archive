@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEventHandler, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEventHandler, type PointerEvent, type ReactNode, type Ref } from 'react'
 import { ChevronLeft, ChevronRight, Disc3, ExternalLink, ImageOff, Sparkles, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
-import { displayDate, media, memberPhotoSets, memberPhotoVariant, resolveMediaUrl, type Member, type MemberPhotoSet, type Release } from './data'
+import { displayDate, media, mediaThumbnail, memberPhotoSets, memberPhotoVariant, memberPhotoVariantForSource, resolveMediaUrl, type Member, type MemberPhotoSet, type Release } from './data'
 import { webUrl, type Entry } from './collection'
+import type { MemberPhotoSwap } from './memberPhotos'
 
 export function EyesHeart({ className = '' }: { className?: string }) {
   return <span className={`brand-mark ${className}`} aria-hidden="true">
@@ -12,11 +13,15 @@ export function EyesHeart({ className = '' }: { className?: string }) {
   </span>
 }
 
-export function Heading({ label, children, heading = 'h2' }: { label: string; children: ReactNode; heading?: 'h1' | 'h2' }) {
+export function Heading({ label, children, heading = 'h2', chineseFirst = false, focusRef }: { label: string; children: ReactNode; heading?: 'h1' | 'h2'; chineseFirst?: boolean; focusRef?: Ref<HTMLHeadingElement> }) {
   const Tag = heading
+  if (chineseFirst) return <div className="heading heading-chinese">
+    <Tag ref={focusRef} tabIndex={focusRef ? -1 : undefined}>{label}</Tag>
+    <p className="heading-display" lang="en">{children}</p>
+  </div>
   return <div className="heading">
     <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> {label}</p>
-    <Tag>{children}</Tag>
+    <Tag ref={focusRef} tabIndex={focusRef ? -1 : undefined}>{children}</Tag>
   </div>
 }
 
@@ -47,44 +52,143 @@ export function ReleaseSources({ release }: { release: Release }) {
   </div>
 }
 
-export function Photo({ src, alt, eager = false, failed: externalFailed = false }: { src?: string; alt: string; eager?: boolean; failed?: boolean }) {
+export function Photo({ src, alt, eager = false, failed: externalFailed = false, sources, sizes, fetchPriority, onSettled }: {
+  src?: string; alt: string; eager?: boolean; failed?: boolean
+  sources?: { src: string; width: number }[]; sizes?: string; fetchPriority?: 'high' | 'low' | 'auto'
+  onSettled?: (src: string) => void
+}) {
   const [failed, setFailed] = useState<string | undefined>()
+  const [failedResponsive, setFailedResponsive] = useState<string | undefined>()
   if (!src || externalFailed || failed === src) {
     return <span className="image-placeholder" role="img" aria-label={`${alt} · 图片待补充`}><ImageOff size={20} aria-hidden="true" /><span>图片待补充</span></span>
   }
-  return <img src={resolveMediaUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(src)} />
+  const srcSet = failedResponsive === src ? undefined : sources?.map((source) => `${resolveMediaUrl(source.src)} ${source.width}w`).join(', ')
+  return <img sizes={srcSet ? sizes : undefined} srcSet={srcSet} src={resolveMediaUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'}
+    fetchPriority={fetchPriority} decoding="async" onLoad={() => onSettled?.(src)} onError={() => {
+      if (srcSet) setFailedResponsive(src)
+      else {
+        setFailed(src)
+        onSettled?.(src)
+      }
+    }} />
 }
 
-export function CollectionImage({ entry, eager = false }: { entry: Entry; eager?: boolean }) {
+const bundledCollectionThumbnails = new Map(
+  ['debut-group', 'group', 'rude-group', 'fancam-jiwoo', 'fancam-carmen']
+    .map((name) => [media(name), mediaThumbnail(name)]),
+)
+
+function useCollectionImage(entry?: Entry) {
+  const upload = entry?.imageFile
   const [file, setFile] = useState<{ source: Blob; url: string } | null>(null)
   useEffect(() => {
-    if (!entry.imageFile) return
-    const url = URL.createObjectURL(entry.imageFile)
-    setFile({ source: entry.imageFile, url })
+    if (!upload) {
+      setFile(null)
+      return
+    }
+    const url = URL.createObjectURL(upload)
+    setFile({ source: upload, url })
     return () => URL.revokeObjectURL(url)
-  }, [entry.imageFile])
-  const src = file && file.source === entry.imageFile ? file.url : entry.imageUrl
-  return <Photo src={src} alt={entry.title} eager={eager} />
+  }, [upload])
+  if (upload) {
+    const url = file?.source === upload ? file.url : undefined
+    return { thumb: url, gallery: undefined, detail: url, original: url }
+  }
+  const src = entry?.imageUrl ?? ''
+  return memberPhotoVariantForSource(src) ?? { thumb: bundledCollectionThumbnails.get(src) ?? src, gallery: undefined, detail: src, original: undefined }
 }
 
-export function PhotoLightbox({ photos, selected, onSelect, onClose }: { photos: Entry[]; selected: string; onSelect: (id: string) => void; onClose: () => void }) {
+export function CollectionImage({ entry, eager = false, size = 'thumb' }: { entry: Entry; eager?: boolean; size?: 'thumb' | 'gallery' | 'detail' }) {
+  const image = useCollectionImage(entry)
+  return <Photo src={size === 'gallery' ? image.gallery ?? image.thumb : image[size]} alt={entry.title} eager={eager} />
+}
+
+function galleryOriginTransform(dialog: HTMLDialogElement, stage: HTMLElement | null, origin: HTMLButtonElement) {
+  if (!stage || !origin.isConnected) return
+  const from = origin.getBoundingClientRect()
+  if (!from.width || !from.height || from.bottom <= 0 || from.top >= innerHeight || from.right <= 0 || from.left >= innerWidth) return
+  const panel = dialog.getBoundingClientRect()
+  const to = stage.getBoundingClientRect()
+  if (!to.width || !to.height) return
+  const xScale = from.width / to.width
+  const yScale = from.height / to.height
+  const x = from.left - panel.left - (to.left - panel.left) * xScale
+  const y = from.top - panel.top - (to.top - panel.top) * yScale
+  return `translate(${x}px, ${y}px) scale(${xScale}, ${yScale})`
+}
+
+export function PhotoLightbox({ photos, selected, onSelect, onClose, origin }: { photos: Entry[]; selected: string; onSelect: (id: string) => void; onClose: () => void; origin?: HTMLButtonElement }) {
   const touch = useRef<{ x: number; y: number } | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const dialogRef = useRef<HTMLDialogElement | null>(null)
+  const animation = useRef<Animation | null>(null)
+  const closing = useRef(false)
+  const [initialPhoto] = useState(selected)
+  const [preview] = useState(() => {
+    const img = origin?.querySelector('img')
+    return img?.complete && img.naturalWidth ? img.currentSrc : undefined
+  })
+  const [settledSource, setSettledSource] = useState<string>()
   const index = photos.findIndex((entry) => entry.id === selected)
   const photo = photos[index]
+  const image = useCollectionImage(photo)
+
+  const openFromOrigin = useCallback((dialog: HTMLDialogElement) => {
+    if (!origin) return
+    dialogRef.current = dialog
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const start = !preference.matches && galleryOriginTransform(dialog, stageRef.current, origin)
+    if (start && typeof dialog.animate === 'function') {
+      animation.current = dialog.animate([
+        { transform: start, opacity: 0.82 }, { transform: 'none', opacity: 1 },
+      ], { duration: 280, easing: 'cubic-bezier(.18, .75, .25, 1)' })
+    }
+    function reduceMotion() {
+      if (preference.matches) animation.current?.finish()
+    }
+    preference.addEventListener('change', reduceMotion)
+    return () => {
+      preference.removeEventListener('change', reduceMotion)
+      animation.current?.cancel()
+      animation.current = null
+      dialogRef.current = null
+    }
+  }, [origin])
+
   if (!photo) return null
 
   function step(offset: number) {
     const next = photos[index + offset]
-    if (next) onSelect(next.id)
+    if (next && !closing.current) onSelect(next.id)
   }
 
-  return <Modal title={photo.title} className="lightbox" onClose={onClose} onKeyDown={(event) => {
+  function close() {
+    if (closing.current) return
+    closing.current = true
+    const dialog = dialogRef.current
+    if (!origin || !dialog || typeof dialog.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose()
+      return
+    }
+    const { transform, opacity } = getComputedStyle(dialog)
+    const current = { transform, opacity }
+    animation.current?.cancel()
+    const target = galleryOriginTransform(dialog, stageRef.current, origin)
+    dialog.classList.add('is-returning')
+    animation.current = dialog.animate([current, { transform: target ?? current.transform, opacity: 0 }], {
+      duration: target ? 220 : 140, easing: 'cubic-bezier(.35, 0, .6, 1)', fill: 'forwards',
+    })
+    void animation.current.finished.then(onClose, () => {})
+  }
+
+  const showPreview = preview && selected === initialPhoto && (!image.detail || image.detail !== settledSource)
+  return <Modal title={photo.title} className={origin ? 'lightbox gallery-lightbox' : 'lightbox'} onOpen={origin ? openFromOrigin : undefined} onClose={close} onKeyDown={(event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       event.preventDefault()
       step(event.key === 'ArrowLeft' ? -1 : 1)
     }
   }}>
-    <div className="lightbox-image" onTouchStart={(event) => {
+    <div ref={stageRef} className="lightbox-image" onTouchStart={(event) => {
       if (event.touches.length === 1) touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY }
     }} onTouchCancel={() => { touch.current = null }} onTouchEnd={(event) => {
       const start = touch.current
@@ -93,7 +197,10 @@ export function PhotoLightbox({ photos, selected, onSelect, onClose }: { photos:
       if (!start || !end) return
       const dx = end.clientX - start.x
       if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(end.clientY - start.y) * 1.4) step(dx < 0 ? 1 : -1)
-    }}><CollectionImage entry={photo} eager /></div>
+    }}>
+      <Photo key={photo.id} src={image.detail} alt={photo.title} eager onSettled={origin ? setSettledSource : undefined} />
+      {showPreview && <img className="lightbox-preview" src={preview} alt="" aria-hidden="true" />}
+    </div>
     {photos.length > 1 && <div className="lightbox-controls">
       <button className="icon-button" type="button" aria-label="上一张" disabled={index === 0} onClick={() => step(-1)}><ChevronLeft size={19} /></button>
       <span role="status">{index + 1} / {photos.length}</span>
@@ -101,31 +208,72 @@ export function PhotoLightbox({ photos, selected, onSelect, onClose }: { photos:
     </div>}
     {photo.note && <p>{photo.note}</p>}
     {webUrl(photo.url) && <SourceLink href={webUrl(photo.url)}>查看出处</SourceLink>}
+    {image.original && <SourceLink href={resolveMediaUrl(image.original)}>查看原图</SourceLink>}
   </Modal>
 }
 
-export function MemberCard({ member, photoSet = 'official', failed = false }: { member: Member; photoSet?: MemberPhotoSet['id']; failed?: boolean }) {
-  const set = memberPhotoSets.find((item) => item.id === photoSet)
-  return <Link className="member-card" data-member-id={member.id} to={`/members/${member.id}`}>
-    <span className="member-photo"><Photo src={memberPhotoVariant(member.id, photoSet, 'card')} alt={`${member.name} ${set?.label ?? '官方'}定妆照`} failed={failed} /></span>
-    <span className="member-label"><strong>{member.name}</strong><span lang="ko">{member.korean}</span></span>
-  </Link>
+export function MemberPortrait({ member, photoSet, failedSrcs, swap, variant }: {
+  member: Member; photoSet: MemberPhotoSet['id']; failedSrcs: ReadonlySet<string>; swap: MemberPhotoSwap | null; variant: 'card' | 'detail'
+}) {
+  const src = memberPhotoVariant(member.id, photoSet, variant)
+  const previous = swap?.readySources.has(src) ? swap.previousSet : undefined
+  return (previous ? [photoSet, previous] : [photoSet]).map((setId) => {
+    const source = memberPhotoVariant(member.id, setId, variant)
+    const label = memberPhotoSets.find((item) => item.id === setId)?.label ?? '官方'
+    const outgoing = setId === previous
+    return <span className={outgoing ? 'member-photo-previous' : 'member-photo-current'} key={source} aria-hidden={outgoing || undefined}>
+      <Photo src={source} alt={`${member.name} ${label}定妆照`} eager={variant === 'detail'} failed={failedSrcs.has(source)} />
+    </span>
+  })
 }
 
-export function Cover({ title, image }: { title: string; image?: string }) {
-  const src = image ? (image.startsWith('http://') || image.startsWith('https://') ? image : media(image)) : undefined
+export function MemberCard({ member, order, photoSet, failedSrcs, swap }: { member: Member; order: number; photoSet: MemberPhotoSet['id']; failedSrcs: ReadonlySet<string>; swap: MemberPhotoSwap | null }) {
+  const reducedMotion = useRef<MediaQueryList | null>(null)
+
+  function reflectPointer(event: PointerEvent<HTMLAnchorElement>) {
+    if (event.pointerType !== 'mouse') return
+    reducedMotion.current ??= window.matchMedia('(prefers-reduced-motion: reduce)')
+    if (reducedMotion.current.matches) return
+    const card = event.currentTarget
+    const rect = card.parentElement?.getBoundingClientRect()
+    if (!rect?.width || !rect.height) return
+    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+    card.style.setProperty('--foil-x', `${x * 100}%`)
+    card.style.setProperty('--foil-y', `${y * 100}%`)
+    card.style.setProperty('--tilt-x', `${(0.5 - y) * 12}deg`)
+    card.style.setProperty('--tilt-y', `${(x - 0.5) * 14}deg`)
+    card.dataset.tilting = ''
+  }
+
+  return <div className="member-card-entry" data-reveal-id={member.id} style={{ '--fan-order': order } as CSSProperties}>
+    <Link className="member-card" data-member-id={member.id} to={`/members/${member.id}`} onPointerMove={reflectPointer}
+      onPointerLeave={(event) => { delete event.currentTarget.dataset.tilting }}>
+      <span className="member-photo"><MemberPortrait member={member} photoSet={photoSet} failedSrcs={failedSrcs} swap={swap} variant="card" /></span>
+      <span className="member-label"><strong>{member.name}</strong><span lang="ko">{member.korean}</span></span>
+    </Link>
+  </div>
+}
+
+export function Cover({ title, image, eager = false, thumbnail = false }: { title: string; image?: string; eager?: boolean; thumbnail?: boolean }) {
+  const src = image ? (image.startsWith('http://') || image.startsWith('https://') ? image : (thumbnail ? mediaThumbnail(image) : media(image))) : undefined
   return src
-    ? <Photo src={src} alt={`${title} 封面`} />
+    ? <Photo src={src} alt={`${title} 封面`} eager={eager} />
     : <span className="cover-placeholder"><Disc3 size={42} strokeWidth={1} aria-hidden="true" /><span>封面待补充</span></span>
 }
 
-export function Modal({ title, onClose, children, className = '', onKeyDown }: { title: string; onClose: () => void; children: ReactNode; className?: string; onKeyDown?: KeyboardEventHandler<HTMLDialogElement> }) {
+export function Modal({ title, onClose, children, className = '', onKeyDown, onOpen }: { title: string; onClose: () => void; children: ReactNode; className?: string; onKeyDown?: KeyboardEventHandler<HTMLDialogElement>; onOpen?: (dialog: HTMLDialogElement) => (() => void) | undefined }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
+    if (!element) return
+    element.showModal()
+    const cleanup = onOpen?.(element)
+    return () => {
+      cleanup?.()
+      element.close()
+    }
+  }, [onOpen])
   return <dialog
     ref={dialog}
     className={`modal ${className}`}

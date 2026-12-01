@@ -1,5 +1,5 @@
-import { bundledCollectionImages, emptyRewatch, imageTypes, maxImageBytes, migrateLegacyEntry, readEntries, readRewatch, webUrl, type Entry, type Rewatch } from './collection'
-import { members, releases } from './data'
+import { bundledCollectionImages, emptyRewatch, imageTypes, maxImageBytes, migrateLegacyEntry, presetFor, readCollectionSnapshot, webUrl, type CollectionRestore, type Entry, type Rewatch } from './collection'
+import { memberPhotoVariantForSource, members, releases } from './data'
 
 const format = 'hearts2hearts-archive'
 const version = 2
@@ -17,7 +17,7 @@ function encodeImage(blob: Blob): Promise<string> {
 }
 
 export async function downloadBackup() {
-  const [entries, rewatch] = await Promise.all([readEntries(), readRewatch()])
+  const { entries, rewatch = emptyRewatch } = await readCollectionSnapshot()
   const packed: PackedEntry[] = []
   let estimatedSize = 0
   for (const { imageFile, ...entry } of entries) {
@@ -67,7 +67,8 @@ function unpackEntry(value: unknown, legacy: boolean): Entry {
   const releaseId = raw.releaseId === undefined ? undefined : string(raw.releaseId, 50)
   const date = string(raw.date, 25)
   const url = string(raw.url, 16384)
-  const imageUrl = string(raw.imageUrl, 16384)
+  const savedImageUrl = string(raw.imageUrl, 16384)
+  const imageUrl = memberPhotoVariantForSource(savedImageUrl)?.original ?? savedImageUrl
   const imageFile = decodeImage(raw.imageFile)
   const note = string(raw.note, 1000)
   const { favorite, pinned, createdAt } = raw
@@ -101,4 +102,133 @@ export async function readBackup(file: File): Promise<Backup> {
   const shelf = raw.rewatch === undefined ? emptyRewatch : object(raw.rewatch)
   const rewatch = { fancamId: string(shelf.fancamId, 100), photoId: string(shelf.photoId, 100), note: string(shelf.note, 420) }
   return { entries, rewatch, exportedAt }
+}
+
+const comparedFields = [
+  ['kind', '类别'], ['title', '标题'], ['member', '成员'], ['date', '日期'],
+  ['url', '出处'], ['imageUrl', '图片链接'], ['releaseId', '所属回归'],
+  ['note', '备注'], ['favorite', '喜欢'], ['pinned', '置顶'], ['createdAt', '添加顺序'],
+] as const
+
+type ComparedField = typeof comparedFields[number][0]
+type Difference = { label: string; local: string; backup: string }
+
+function comparableValue(entry: Readonly<Entry>, field: ComparedField) {
+  if (field === 'pinned') return entry.pinned ?? false
+  if (field === 'url') return webUrl(entry.url) || entry.url
+  if (field === 'imageUrl') return memberPhotoVariantForSource(entry.imageUrl)?.original ?? (webUrl(entry.imageUrl) || entry.imageUrl)
+  return entry[field] ?? ''
+}
+
+function displayValue(value: string | boolean | number) {
+  if (typeof value === 'boolean') return value ? '是' : '否'
+  return value === '' ? '（空）' : String(value)
+}
+
+function entryDifferences(local: Readonly<Entry>, incoming: Readonly<Entry>): Difference[] {
+  return comparedFields.flatMap(([field, label]) => {
+    const left = comparableValue(local, field)
+    const right = comparableValue(incoming, field)
+    return left === right ? [] : [{ label, local: displayValue(left), backup: displayValue(right) }]
+  })
+}
+
+async function sameImage(local?: Blob, incoming?: Blob) {
+  if (local === incoming) return true
+  if (!local || !incoming || local.type !== incoming.type || local.size !== incoming.size) return false
+  try {
+    const [left, right] = await Promise.all([local.arrayBuffer(), incoming.arrayBuffer()])
+    const bytes = new Uint8Array(right)
+    return new Uint8Array(left).every((byte, index) => byte === bytes[index])
+  } catch {
+    return undefined
+  }
+}
+
+function imageDescription(image?: Blob) {
+  return image ? `${image.type} · ${image.size.toLocaleString('zh-CN')} B` : '（无上传图片）'
+}
+
+function sameRewatch(left: Rewatch, right: Rewatch) {
+  return left.fancamId === right.fancamId && left.photoId === right.photoId && left.note === right.note
+}
+
+export type RestoreMode = 'merge' | 'migrate' | 'replace'
+type EntryChange = { local: Entry; incoming: Entry; differences: Difference[]; imageChanged: boolean; automatic: boolean }
+export type BackupPreview = {
+  backup: Backup
+  local: Awaited<ReturnType<typeof readCollectionSnapshot>>
+  added: Entry[]
+  same: number
+  changes: EntryChange[]
+  rewatchConflict: boolean
+}
+
+export async function previewBackup(backup: Backup): Promise<BackupPreview> {
+  const local = await readCollectionSnapshot()
+  const localById = new Map(local.entries.map((entry) => [entry.id, entry]))
+  const added: Entry[] = []
+  const changes: EntryChange[] = []
+  let same = 0
+  for (const incoming of backup.entries) {
+    const existing = localById.get(incoming.id)
+    if (!existing) {
+      added.push(incoming)
+      continue
+    }
+    const differences = entryDifferences(existing, incoming)
+    const imagesMatch = await sameImage(existing.imageFile, incoming.imageFile)
+    if (!imagesMatch) differences.push({
+      label: imagesMatch === undefined ? '上传图片内容无法核对' : '上传图片内容',
+      local: imageDescription(existing.imageFile),
+      backup: imageDescription(incoming.imageFile),
+    })
+    if (!differences.length) {
+      same++
+      continue
+    }
+    const preset = presetFor(existing)
+    const automatic = Boolean(preset && incoming.kind === preset.kind && incoming.createdAt === preset.createdAt &&
+      !existing.imageFile && !entryDifferences(existing, preset).length)
+    changes.push({ local: existing, incoming, differences, imageChanged: !imagesMatch, automatic })
+  }
+  return { backup, local, added, same, changes, rewatchConflict: Boolean(local.rewatch && !sameRewatch(local.rewatch, backup.rewatch)) }
+}
+
+export function planBackupRestore(preview: BackupPreview, mode: RestoreMode, useBackupEntries: ReadonlySet<string>, useBackupRewatch: boolean) {
+  const { backup, local, added, changes } = preview
+  const replace = mode === 'replace'
+  const updates = changes.filter(({ automatic, incoming }) => replace ||
+    (mode === 'migrate' && (automatic || useBackupEntries.has(incoming.id))))
+  const entries = replace ? backup.entries : [...added, ...updates.map(({ incoming }) => incoming)]
+  const finalEntries = new Map((replace ? [] : local.entries).map((entry) => [entry.id, entry]))
+  for (const entry of entries) finalEntries.set(entry.id, entry)
+  const applyRewatch = replace || local.rewatch === undefined || (mode === 'migrate' && useBackupRewatch)
+  let rewatch: Rewatch | undefined
+  let droppedReferences = 0
+  if (applyRewatch) {
+    const { fancamId, photoId, note } = backup.rewatch
+    rewatch = {
+      fancamId: finalEntries.get(fancamId)?.kind === 'fancam' ? fancamId : '',
+      photoId: finalEntries.get(photoId)?.kind === 'photo' ? photoId : '',
+      note,
+    }
+    droppedReferences = Number(fancamId !== rewatch.fancamId) + Number(photoId !== rewatch.photoId)
+    if (mode === 'migrate' && sameRewatch(local.rewatch ?? emptyRewatch, rewatch)) rewatch = undefined
+  } else if (mode === 'migrate' && local.rewatch) {
+    const { fancamId, photoId, note } = local.rewatch
+    const fancamReplaced = updates.some(({ local, incoming }) => local.id === fancamId && local.kind === 'fancam' && incoming.kind === 'photo')
+    const photoReplaced = updates.some(({ local, incoming }) => local.id === photoId && local.kind === 'photo' && incoming.kind === 'fancam')
+    droppedReferences = Number(fancamReplaced) + Number(photoReplaced)
+    if (droppedReferences) rewatch = { fancamId: fancamReplaced ? '' : fancamId, photoId: photoReplaced ? '' : photoId, note }
+  }
+  return {
+    write: { entries, replace, rewatch, revision: local.revision } satisfies CollectionRestore,
+    added: added.length,
+    updated: updates.length,
+    retained: changes.length - updates.length,
+    removed: local.entries.length + added.length - finalEntries.size,
+    rewatchChanged: Boolean(rewatch && !sameRewatch(local.rewatch ?? emptyRewatch, rewatch)),
+    droppedReferences,
+  }
 }

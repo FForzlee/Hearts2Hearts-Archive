@@ -1,11 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import { Award, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
-import { readEntries, webUrl, type Entry } from './collection'
-import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, media, memberPhotoSets, memberPhotoVariant, members, officialLinks, positionLines, profileSource, releases, type MemberPhotoSet } from './data'
+import { AlbumDetails } from './AlbumDetails'
+import { readMemberEntries, webUrl, type Entry } from './collection'
+import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type MemberPhotoSet } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
-import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
+import { useRevealOnView } from './motion'
+import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
 import { RewatchSection } from './ArchiveExtras'
+
+const heroPhotoSources = [
+  { src: '/media/rude-group-640.webp', width: 640 },
+  { src: '/media/rude-group-1280.webp', width: 1280 },
+]
+let homeCoverSeen = false
 
 function MemberPhotoSetSwitch({ value, displayValue, loading, onChange, compact = false }: { value: MemberPhotoSet['id']; displayValue: MemberPhotoSet['id']; loading: boolean; onChange: (next: MemberPhotoSet['id']) => void; compact?: boolean }) {
   const requested = memberPhotoSets.find((item) => item.id === value) ?? memberPhotoSets[0]
@@ -38,9 +46,13 @@ function PositionLinesPanel() {
 
 export function Home() {
   const gridRef = useRef<HTMLDivElement>(null)
-  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
+  useRevealOnView(gridRef)
+  const [animateCover] = useState(() => !homeCoverSeen)
+  useLayoutEffect(() => { homeCoverSeen = true }, [])
+  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
+  const coverRelease = releases.find(({ id }) => id === 'rude')
   return <>
-    <section className="hero" aria-labelledby="hero-title">
+    <section className={`hero${animateCover ? ' hero-entrance' : ''}`} aria-labelledby="hero-title">
       <div className="hero-orbit orbit-one" aria-hidden="true" />
       <div className="hero-orbit orbit-two" aria-hidden="true" />
       <span className="hero-star star-one" aria-hidden="true">✦</span>
@@ -55,11 +67,18 @@ export function Home() {
           <Link className="button primary" to="/members"><Heart size={16} aria-hidden="true" /> 认识成员</Link>
           <Link className="button secondary" to="/timeline"><CalendarDays size={16} aria-hidden="true" /> 回顾时间线</Link>
         </div>
+        <Link className="hero-release" to={`/timeline/${latestRelease.id}`}>
+          <span>最近发行</span>
+          <strong>{latestRelease.title}</strong>
+          <ReleaseDate release={latestRelease} />
+          <ChevronRight size={15} aria-hidden="true" />
+        </Link>
       </div>
       <figure className="hero-frame">
         <span className="photo-tape" aria-hidden="true" />
-        <Photo src={media('rude-group')} alt="Hearts2Hearts 八位成员的 RUDE! 时期宣传合照" eager />
-        <figcaption><span>RUDE!</span><span>2026.02.20 <Heart size={13} aria-hidden="true" /></span></figcaption>
+        <span className="hero-foil" aria-hidden="true" />
+        <Photo src={media('rude-group')} sources={heroPhotoSources} sizes="(max-width: 370px) calc(100vw - 82px), (max-width: 680px) min(464px, calc(100vw - 96px)), (max-width: 900px) calc(54vw - 80px), (max-width: 1110px) calc(54vw - 90px), (max-width: 1352px) 44vw, 570px" alt="Hearts2Hearts 八位成员的 RUDE! 时期宣传合照" eager fetchPriority="high" />
+        <figcaption><strong>RUDE! 时期</strong>{coverRelease && <span>发行 <ReleaseDate release={coverRelease} /></span>}</figcaption>
       </figure>
       <div className="hero-index" aria-hidden="true"><Sparkles size={15} /> FROM HEART TO HEART</div>
     </section>
@@ -69,8 +88,8 @@ export function Home() {
         <Link className="text-link" to="/members">全部成员 <ChevronRight size={15} aria-hidden="true" /></Link>
       </div>
       <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} />
-      <div ref={gridRef} className={`member-grid ${isLoading ? 'is-switching' : ''}`}>
-        {members.map((member) => <MemberCard key={member.id} member={member} photoSet={displaySet} failed={failedSrcs.has(memberPhotoVariant(member.id, displaySet, 'card'))} />)}
+      <div ref={gridRef} className="member-grid">
+        {members.map((member, order) => <MemberCard key={member.id} member={member} order={order} photoSet={displaySet} failedSrcs={failedSrcs} swap={swap} />)}
       </div>
       <PositionLinesPanel />
     </section>
@@ -81,7 +100,7 @@ export function Home() {
       </div>
       <div className="featured-grid">{featuredReleases.map((release) =>
         <Link to={`/timeline/${release.id}`} className="featured-card" key={release.id}>
-          <span className="featured-cover"><Cover title={release.title} image={release.image} /></span>
+          <span className="featured-cover"><Cover title={release.title} image={release.image} thumbnail /></span>
           <span><small>{release.type}</small><strong>{release.title}</strong><ReleaseDate release={release} /></span>
           <ChevronRight className="featured-chevron" size={18} aria-hidden="true" />
         </Link>,
@@ -91,7 +110,7 @@ export function Home() {
     <section className="home-section home-s2u">
       <div className="section-header">
         <Heading label="S2U 档案室">Archive &amp; <i>Channels</i></Heading>
-        <Link className="text-link" to="/archive">荣誉大事记 · 团综 <ChevronRight size={15} aria-hidden="true" /></Link>
+        <Link className="text-link" to="/archive">全部资料 <ChevronRight size={15} aria-hidden="true" /></Link>
       </div>
       <div className="s2u-card">
         <div className="s2u-card-head">
@@ -99,7 +118,7 @@ export function Home() {
             <strong>官方粉丝名：{groupProfile.fandomName}</strong>
             <p className="muted">{groupProfile.fanlight}</p>
           </div>
-          <Link className="button secondary" to="/archive"><Award size={16} aria-hidden="true" /> 查看大事记与团综</Link>
+          <Link className="button secondary" to="/archive?section=variety"><Video size={16} aria-hidden="true" /> 查看团综</Link>
         </div>
         <div className="home-official-links">
           {officialLinks.slice(0, 8).map((item) => <SourceLink key={item.url} href={item.url}>{item.label}</SourceLink>)}
@@ -116,13 +135,14 @@ export function Home() {
 
 export function MembersPage() {
   const gridRef = useRef<HTMLDivElement>(null)
-  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
+  useRevealOnView(gridRef)
+  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
   return <section className="interior-page">
     <Heading label="成员档案" heading="h1">Meet the <i>Hearts</i></Heading>
     <p className="page-description">点开成员卡片，查看生日、官方照片与相关收藏，也可一键切换全部成员的回归定妆照。</p>
     <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} />
-    <div ref={gridRef} className={`member-grid expanded-grid ${isLoading ? 'is-switching' : ''}`}>
-      {members.map((member) => <MemberCard key={member.id} member={member} photoSet={displaySet} failed={failedSrcs.has(memberPhotoVariant(member.id, displaySet, 'card'))} />)}
+    <div ref={gridRef} className="member-grid expanded-grid">
+      {members.map((member, order) => <MemberCard key={member.id} member={member} order={order} photoSet={displaySet} failedSrcs={failedSrcs} swap={swap} />)}
     </div>
     <PositionLinesPanel />
     <div className="credit-row"><SourceLink href={profileSource}>官方成员资料</SourceLink></div>
@@ -133,7 +153,8 @@ export function MemberPage() {
   const { memberId } = useParams()
   const index = members.findIndex((member) => member.id === memberId)
   const member = members[index]
-  const { requestedSet, displaySet, isLoading, failedSrcs, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'detail', memberId: member?.id ?? 'jiwoo' })
+  const portraitRef = useRef<HTMLDivElement>(null)
+  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'detail', memberId: member?.id ?? 'jiwoo', photoRef: portraitRef })
   const [entries, setEntries] = useState<Entry[] | null>(null)
   const [error, setError] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
@@ -143,10 +164,13 @@ export function MemberPage() {
   }, [memberId])
 
   useEffect(() => {
+    if (!member) return
     let active = true
-    readEntries().then((data) => { if (active) setEntries(data) }).catch(() => { if (active) setError(true) })
+    setEntries(null)
+    setError(false)
+    readMemberEntries(member.id).then((data) => { if (active) setEntries(data) }).catch(() => { if (active) setError(true) })
     return () => { active = false }
-  }, [])
+  }, [member])
 
   if (!member) return <MissingPage />
   const previous = members[(index + members.length - 1) % members.length]
@@ -154,14 +178,13 @@ export function MemberPage() {
   const related = (entries ?? []).filter((entry) => entry.member === member.id)
   const fancams = related.filter((entry) => entry.kind === 'fancam')
   const photos = related.filter((entry) => entry.kind === 'photo')
-  const activeSet = memberPhotoSets.find((item) => item.id === displaySet) ?? memberPhotoSets[0]
-  const detailSrc = memberPhotoVariant(member.id, displaySet, 'detail')
+  const stagePick = memberStagePicks[member.id]
   return <section className="interior-page">
     <Link to="/members" className="text-link back-link"><ChevronLeft size={16} aria-hidden="true" /> 全部成员</Link>
-    <div className="profile-card">
-      <div className={`profile-photo ${isLoading ? 'is-switching' : ''}`}><Photo src={detailSrc} alt={`${member.name} ${activeSet.label}定妆照`} failed={failedSrcs.has(detailSrc)} eager /></div>
+    <div className="profile-card" key={member.id}>
+      <div className="profile-photo" ref={portraitRef}><MemberPortrait member={member} photoSet={displaySet} failedSrcs={failedSrcs} swap={swap} variant="detail" /></div>
       <div className="profile-info">
-        <Heading label={`成员档案 · ${member.number}`} heading="h1">{member.name}</Heading>
+        <div className="profile-title"><Heading label={`成员档案 · ${member.number}`} heading="h1">{member.name}</Heading></div>
         <p className="profile-korean"><span lang="ko">{member.korean}</span> · <span lang="ja">{member.japanese}</span></p>
         <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} compact />
         <dl className="profile-facts">
@@ -184,6 +207,11 @@ export function MemberPage() {
         </div>
       </div>
     </div>
+    {stagePick && <section className="backup-panel viewing-guide">
+      <h2>第一支直拍</h2>
+      <SourceLink href={stagePick.url}>{stagePick.title} · {stagePick.source}</SourceLink>
+      <p>{stagePick.reason}</p>
+    </section>}
     <div className="era-collections member-collections">
       <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 成员直拍</h2><Link className="text-link" to={`/fancams?member=${member.id}&add=1`}>添加直拍</Link></div>
         {fancams.map((entry) => {
@@ -208,30 +236,40 @@ export function MemberPage() {
   </section>
 }
 
-export function AlbumsPage({ selected, onSelect }: { selected: string | null; onSelect: (id: string | null) => void }) {
-  const [year, setYear] = useState('all')
+export function AlbumsPage({ selected, year, listScroll, onYearChange, onOpen, onClose }: {
+  selected?: string; year: string; listScroll?: number
+  onYearChange: (year: string) => void; onOpen: (id: string) => void; onClose: () => void
+}) {
+  const grid = useRef<HTMLDivElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const previous = useRef<{ id: string; scroll?: number } | undefined>(undefined)
   const release = releases.find((entry) => entry.id === selected)
   const shown = releases.filter((entry) => year === 'all' || entry.date.startsWith(year)).reverse()
+
+  useEffect(() => {
+    if (selected) {
+      previous.current = { id: selected, scroll: listScroll }
+    } else if (previous.current) {
+      const { id, scroll } = previous.current
+      previous.current = undefined
+      const card = scroll === undefined ? null : grid.current?.querySelector<HTMLButtonElement>(`[data-release="${CSS.escape(id)}"]`)
+      const target = card ?? heading.current
+      target?.focus({ preventScroll: true })
+      if (scroll !== undefined) window.scrollTo(0, scroll)
+    }
+  }, [selected, listScroll])
+
   return <section className="interior-page">
-    <Heading label="专辑与单曲" heading="h1">Discography</Heading>
+    <Heading label="专辑与单曲" heading="h1" focusRef={heading}>Discography</Heading>
     <p className="page-description">已收录的音乐发行。选择封面可查看简介、曲目和来源。</p>
-    <YearFilter year={year} setYear={setYear} />
-    <div className="album-grid">
-      {shown.map((entry) => <button className="album-card" key={entry.id} onClick={() => onSelect(entry.id)}>
-        <span className="album-cover"><Cover title={entry.title} image={entry.image} /></span>
+    <YearFilter year={year} setYear={onYearChange} />
+    <div className="album-grid" ref={grid}>
+      {shown.map((entry) => <button className="album-card" key={entry.id} data-release={entry.id} type="button" onClick={() => onOpen(entry.id)}>
+        <span className="album-cover"><Cover title={entry.title} image={entry.image} thumbnail /></span>
         <span className="album-label"><strong>{entry.title}</strong><span>{entry.type}<ReleaseDate release={entry} /></span></span>
       </button>)}
     </div>
-    {release && <Modal title={release.title} onClose={() => onSelect(null)}>
-      <div className="release-details">
-        <div className="release-detail-cover"><Cover title={release.title} image={release.image} /></div>
-        <div><p className="release-meta">{release.type} · <ReleaseDate release={release} /></p><p>{release.description}</p><ReleaseSources release={release} /></div>
-      </div>
-      <h3>曲目</h3>
-      {release.tracks ? <ol className="tracklist">{release.tracks.map((track) => <li key={track}>{track}</li>)}</ol> : <p className="muted">曲目列表待补充</p>}
-      {release.editions && <><h3>发行版本与配置</h3><ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul></>}
-      <Link className="text-link" to={`/timeline/${release.id}`}>查看回归专题</Link>
-    </Modal>}
+    {release && <AlbumDetails key={release.id} release={release} grid={grid} fromList={listScroll !== undefined} onClose={onClose} />}
   </section>
 }
 
@@ -244,14 +282,16 @@ function YearFilter({ year, setYear }: { year: string; setYear: (year: string) =
 
 export function TimelinePage() {
   const [year, setYear] = useState('all')
+  const timeline = useRef<HTMLDivElement>(null)
+  useRevealOnView(timeline, year)
   const years = [...new Set(releases.map((entry) => entry.date.slice(0, 4)))].filter((entry) => year === 'all' || entry === year).reverse()
   return <section className="interior-page">
     <Heading label="回归时间线" heading="h1">Through the <i>Eras</i></Heading>
     <p className="page-description">从《The Chase》出道开始，回看主要发行与合作单曲。</p>
     <YearFilter year={year} setYear={setYear} />
-    <div className="timeline">{years.map((value) => <section className="timeline-year" key={value}>
+    <div className="timeline" ref={timeline}>{years.map((value) => <section className="timeline-year" key={value}>
       <h2>{value}</h2>
-      <ol>{releases.filter((entry) => entry.date.startsWith(value)).reverse().map((entry) => <li key={entry.id}>
+      <ol>{releases.filter((entry) => entry.date.startsWith(value)).reverse().map((entry) => <li key={entry.id} data-reveal-id={entry.id}>
         <span className="timeline-dot" aria-hidden="true" />
         <ReleaseDate release={entry} />
         <div><span className="timeline-type">{entry.type}</span><h3>{entry.title}</h3><p>{entry.description}</p></div>
