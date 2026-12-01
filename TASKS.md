@@ -11,6 +11,7 @@
 - 收藏页：新增/编辑/删除、喜欢/置顶、搜索筛选、图片灯箱、IndexedDB 持久化
 - 备份页：导出、导入校验、预览与 merge/replace；格式 v2 兼容 v1
 - `.github/workflows/pages.yml` 部署与 `README.md`
+- 补齐全部 15 张发行封面（含 3 张混音发行）并更换网页品牌标识与 favicon 为 H2H 官方 S2 四叶草徽标
 - 成员照片 WebP 优化（按 `MEMBER-PHOTO-OPTIMIZATION.md`）：
   - 新增 `scripts/optimize-member-photos.mjs` 与 `pnpm optimize:photos`，生成 8 成员 × 6 时期 480px（总计 1.40 MiB）与 1200px（总计 7.92 MiB）共 96 张 WebP
   - `MemberCard` 接入 480px WebP、`MemberPage` 接入 1200px WebP，保留原图 `memberPhoto()` 与 `/media/...` 收藏备份路径，兼容 GitHub Pages `BASE_URL`

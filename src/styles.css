@@ -83,9 +83,7 @@ svg { flex: none; }
 .brand strong { font-size: 1rem; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
 .brand small { font-size: .68rem; font-weight: 800; letter-spacing: .18em; color: var(--accent-text); }
 .brand-mark { width: 39px; height: 39px; border: 1px solid #d9c6f6; display: inline-grid; position: relative; place-items: center; color: #8055c5; border-radius: 13px; background: linear-gradient(145deg, #f4e9ff, #e6d7ff); }
-.brand-mark svg { position: absolute; width: 19px; height: 19px; stroke-width: 1.55; }
-.brand-mark svg:first-child { transform: translateX(-4px) rotate(-22deg); }
-.brand-mark svg:last-child { transform: translateX(4px) rotate(22deg); }
+.brand-mark svg { width: 25px; height: 25px; }
 .site-nav { display: flex; align-items: center; justify-content: center; gap: 7px; }
 .site-nav a { position: relative; white-space: nowrap; padding: 8px 13px; border-radius: 99px; font-size: .875rem; font-weight: 750; color: var(--muted-strong); transition: background .2s, color .2s; }
 .site-nav a:hover, .site-nav a.active { color: var(--accent-text); background: var(--accent-soft); }
