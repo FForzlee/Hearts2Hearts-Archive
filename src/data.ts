@@ -1,0 +1,744 @@
+import { additionalMilestones } from './milestones'
+
+export const profileSource = 'https://hearts2heartsofficial.jp/profile/'
+export const officialSite = 'https://hearts2heartsofficial.jp/'
+export const calendarUrl = 'https://h2hcalendar.com/'
+export const officialYouTube = 'https://www.youtube.com/@hearts2hearts.official'
+export const groupSource = 'https://cdn2.smentertainment.com/wp-content/uploads/2025/05/1Q25_ScriptENG_CEO-Message_250507_vF-1.pdf#page=2'
+export const debutDate = '2025-02-24'
+type Source = { label: string; url: string }
+
+export const groupProfile = {
+  fandomName: 'S2U（하츄）',
+  fandomMeaning: '「S2」宛如 Hearts2Hearts 中心的爱心符号，加上「U（You）」代表粉丝永远位于组合中心、与成员彼此相伴。',
+  fandomSource: 'https://weverse.io/hearts2hearts/notice/25307?hl=zh-cn',
+  fanlight: 'Hearts2Hearts OFFICIAL FANLIGHT 于 2026 年 1 月 20 日开启全球线上预售。',
+  fanlightGlobalSource: 'https://shop.weverse.io/en/shop/USD/artists/213/notices/12214',
+  miniFanlightGlobalSource: 'https://shop.weverse.io/en/shop/USD/artists/213/notices/14036',
+  fanlightJapanSource: 'https://hearts2heartsofficial.jp/news/20261102/',
+  fanclubSource: 'https://hearts2heartsofficial.jp/news/2026081202/',
+} as const
+
+export const officialLinks = [
+  { label: '日本官方网站', url: 'https://hearts2heartsofficial.jp/', tag: 'Official' },
+  { label: 'YouTube 官方频道', url: 'https://www.youtube.com/@hearts2hearts.official', tag: 'Video' },
+  { label: 'Weverse 官方社区', url: 'https://weverse.io/hearts2hearts/', tag: 'Community' },
+  { label: 'S2U JAPAN FC', url: 'https://s2u-japan.smtown-fc.jp/', tag: 'Fanclub' },
+  { label: 'Instagram', url: 'https://www.instagram.com/hearts2hearts/', tag: 'SNS' },
+  { label: 'X (Korea)', url: 'https://x.com/Hearts2Hearts', tag: 'SNS' },
+  { label: 'X (Japan)', url: 'https://x.com/Hearts2HeartsJP', tag: 'SNS' },
+  { label: 'TikTok', url: 'https://www.tiktok.com/@hearts2hearts', tag: 'SNS' },
+  { label: 'Spotify', url: 'https://open.spotify.com/artist/1ZLU77nRzQIaP23mVSYpCQ', tag: 'Music' },
+  { label: 'Apple Music', url: 'https://music.apple.com/us/artist/hearts2hearts/1793698498', tag: 'Music' },
+  { label: '微博 (Weibo)', url: 'https://weibo.com/u/7971304015', tag: 'SNS' },
+] as const
+
+export type Member = {
+  id: 'jiwoo' | 'carmen' | 'yuha' | 'stella' | 'juun' | 'a-na' | 'ian' | 'ye-on'
+  number: string
+  name: string
+  korean: string
+  japanese: string
+  birth: string
+  role: string
+  roleSource?: Source
+  origin: {
+    birthplace?: string
+    hometown?: string
+    grewUpIn?: string
+    sources: readonly Source[]
+  }
+}
+
+export const members: readonly Member[] = [
+  {
+    id: 'jiwoo', number: '01', name: 'JIWOO', korean: '지우', japanese: 'ジウ', birth: '2006-09-07',
+    role: '队长、领舞、副 Rapper、门面',
+    roleSource: { label: 'JIWOO 的自我介绍', url: 'https://weverse.io/hearts2hearts/artist/2-155712674' },
+    origin: {
+      hometown: '韩国首尔特别市江东区',
+      sources: [{ label: 'dbkpop 成员资料', url: 'https://dbkpop.com/idol/jiwoo-hearts2hearts/' }],
+    },
+  },
+  {
+    id: 'carmen', number: '02', name: 'CARMEN', korean: '카르멘', japanese: 'カルメン', birth: '2006-03-28',
+    role: '主唱',
+    origin: {
+      birthplace: '印度尼西亚巴厘省登巴萨',
+      sources: [
+        { label: 'detik 出生地报道', url: 'https://www.detik.com/pop/foto/d-8419441/happy-birthday-carmen-hearts2hearts' },
+        { label: 'MUSINSA 家乡访谈', url: 'https://www.musinsa.com/content/1342425781245669486' },
+      ],
+    },
+  },
+  {
+    id: 'yuha', number: '03', name: 'YUHA', korean: '유하', japanese: 'ユハ', birth: '2007-04-12',
+    role: '主唱、领舞',
+    origin: {
+      hometown: '韩国江原特别自治道原州市',
+      sources: [{ label: '《江原道民日报》报道', url: 'https://v.daum.net/v/UtFNXuzTTV' }],
+    },
+  },
+  {
+    id: 'stella', number: '04', name: 'STELLA', korean: '스텔라', japanese: 'ステラ', birth: '2007-06-18',
+    role: '领唱',
+    origin: {
+      birthplace: '韩国蔚山广域市',
+      grewUpIn: '加拿大不列颠哥伦比亚省温哥华',
+      sources: [
+        { label: '媒体出身资料', url: 'https://v.daum.net/v/4kzXbWaeE9' },
+        { label: 'MUSINSA 成长经历访谈', url: 'https://www.musinsa.com/content/1342425781245669486' },
+      ],
+    },
+  },
+  {
+    id: 'juun', number: '05', name: 'JUUN', korean: '주은', japanese: 'ジューン', birth: '2008-12-03',
+    role: '主舞、主 Rapper',
+    origin: {
+      birthplace: '韩国京畿道高阳市',
+      grewUpIn: '韩国京畿道利川市',
+      sources: [{ label: '公开成员档案', url: 'https://namu.moe/w/%EC%A3%BC%EC%9D%80%28Hearts2Hearts%29' }],
+    },
+  },
+  {
+    id: 'a-na', number: '06', name: 'A-NA', korean: '에이나', japanese: 'エイナ', birth: '2008-12-20',
+    role: '门面、领 Rapper、副唱',
+    origin: {
+      birthplace: '韩国首尔特别市',
+      grewUpIn: '韩国京畿道龙仁市',
+      sources: [{ label: '公开成员档案', url: 'https://www.namu.moe/w/%EC%97%90%EC%9D%B4%EB%82%98?from=%EC%97%90%EC%9D%B4%EB%82%98%28Hearts2Hearts%29' }],
+    },
+  },
+  {
+    id: 'ian', number: '07', name: 'IAN', korean: '이안', japanese: 'イアン', birth: '2009-10-09',
+    role: '中心位、舞蹈担当、门面',
+    origin: {
+      hometown: '韩国首尔特别市钟路区',
+      sources: [{ label: 'UtaTen 成员资料', url: 'https://utaten.com/specialArticle/index/9164' }],
+    },
+  },
+  {
+    id: 'ye-on', number: '08', name: 'YE-ON', korean: '예온', japanese: 'イェオン', birth: '2010-04-19',
+    role: '领唱、忙内',
+    origin: {
+      hometown: '韩国庆尚南道梁山市',
+      sources: [{ label: 'YE-ON 的家乡自述', url: 'https://www.youtube.com/watch?v=KZrHmuRBe8w' }],
+    },
+  },
+] as const
+
+export const positionLines = [
+  { label: '主唱线', members: ['carmen', 'yuha', 'stella', 'ye-on'] },
+  { label: '舞蹈线', members: ['juun', 'jiwoo', 'ian', 'yuha'] },
+  { label: 'Rap 线', members: ['juun', 'a-na', 'jiwoo'] },
+  { label: '门面线', members: ['ian', 'a-na', 'jiwoo'] },
+  { label: '中心位', members: ['ian'] },
+  { label: '队长', members: ['jiwoo'] },
+] as const satisfies readonly { label: string; members: readonly Member['id'][] }[]
+
+export type MemberId = Member['id']
+export const media = (name: string) => `/media/${name}.jpg`
+export const displayDate = (date: string) => date.replaceAll('-', '.')
+
+export type MemberPhotoSet = {
+  id: 'official' | 'chase' | 'style' | 'focus' | 'rude' | 'lemon'
+  label: string
+  subtitle: string
+  source: string
+  prefix?: string
+}
+
+export const memberPhotoSets: readonly MemberPhotoSet[] = [
+  { id: 'official', label: 'ICONIC HEART', subtitle: 'ICONIC HEART 时期日本官网肖像', source: profileSource },
+  { id: 'chase', label: 'The Chase', subtitle: 'The Chase 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-the-1st-single-the-chase-concept-photos', prefix: 'chase-' },
+  { id: 'style', label: 'STYLE', subtitle: 'STYLE 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-2nd-single-album-style-concept-photos', prefix: 'style-' },
+  { id: 'focus', label: 'FOCUS', subtitle: 'FOCUS MV 预告照', source: 'https://kpopping.com/kpics/hearts2hearts-1st-mini-album-focus-mv-teaser-photos', prefix: 'focus-' },
+  { id: 'rude', label: 'RUDE!', subtitle: 'RUDE! 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-digital-single-rude-concept-photos', prefix: 'rude-' },
+  { id: 'lemon', label: 'Lemon Tang', subtitle: 'Lemon Tang 概念照（Lemon Sun）', source: 'https://kpopping.com/kpics/hearts2hearts-lemon-tang-concept-photos', prefix: 'lemon-' },
+] as const
+
+export function memberPhoto(memberId: MemberId, setId: MemberPhotoSet['id'] = 'official') {
+  const set = memberPhotoSets.find((item) => item.id === setId)
+  return setId === 'lemon' ? `/media/lemon-${memberId}.png` : media(`${set?.prefix ?? ''}${memberId}`)
+}
+
+export type Release = {
+  id: string
+  title: string
+  date: string
+  dateLabel?: string
+  type: string
+  description: string
+  source: string
+  additionalSources?: Source[]
+  image?: string
+  tracks?: string[]
+  editions?: string[]
+}
+
+export const releases: Release[] = [
+  {
+    id: 'chase',
+    title: 'The Chase',
+    date: debutDate,
+    type: '出道单曲专辑',
+    description: 'Hearts2Hearts 以《The Chase》正式出道，专辑同时收录《Butterflies》，出道 15 天即获得首个音乐节目一位。',
+    image: 'chase',
+    source: 'https://music.apple.com/us/album/the-chase-single/1796402197',
+    tracks: ['The Chase', 'Butterflies'],
+  },
+  {
+    id: 'style',
+    title: 'STYLE',
+    date: '2025-06-18',
+    type: '数位单曲',
+    description: '出道后的首支回归单曲，与出道曲《The Chase》双双在 Spotify 突破 1 亿次播放。',
+    image: 'style',
+    source: 'https://music.apple.com/us/album/style-single/1819694545',
+    tracks: ['STYLE'],
+  },
+  {
+    id: 'pretty',
+    title: 'Pretty Please',
+    date: '2025-09-24',
+    type: '先行单曲',
+    description: '第一张迷你专辑《FOCUS》的先行曲。',
+    image: 'pretty',
+    source: 'https://music.apple.com/us/song/pretty-please/1841828525',
+    tracks: ['Pretty Please'],
+  },
+  {
+    id: 'focus',
+    title: 'FOCUS',
+    date: '2025-10-20',
+    type: '第一张迷你专辑',
+    description: '第一张迷你专辑，以同名主打《FOCUS》领衔，收录五首歌曲。',
+    image: 'focus',
+    source: 'https://music.apple.com/us/album/focus-the-1st-mini-album-ep/1841828519',
+    tracks: ['FOCUS', 'Apple Pie', 'Pretty Please', 'Flutter', 'Blue Moon'],
+    additionalSources: [
+      { label: 'SMTOWN 实体专辑', url: 'https://en.smtownandstore.com/category/h2hfocus/2923/' },
+      { label: '日本限定特典公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/' },
+    ],
+    editions: ['数字发行（2025.10.20）', 'Photobook Ver. / Rule Book Ver. / SMini Ver.', '日本限定特典版（2025.11.21）'],
+  },
+  {
+    id: 'focus-remixes',
+    title: 'FOCUS (Remixes)',
+    date: '2025-11-21',
+    type: '混音发行',
+    description: 'SM Entertainment 与 ScreaM Records 发行的《FOCUS》混音合集。',
+    source: 'https://music.apple.com/us/album/focus-remixes-single/1853487058',
+    additionalSources: [{ label: 'Spotify 曲目表', url: 'https://open.spotify.com/album/1yGMnRXU8uehPFHHZTXQZZ' }],
+    tracks: ['FOCUS (Jaebin Remix)', 'FOCUS (DJ Seinfeld Remix)', 'FOCUS (Young Franco Remix)', 'FOCUS (sooyeon Remix)', 'FOCUS'],
+  },
+  {
+    id: 'chase-remixes',
+    title: 'ScreaM Rookies : The Chase (Remixes)',
+    date: '2025-12-17',
+    type: '混音发行',
+    description: 'ScreaM Rookies 企划收录《The Chase》的五首混音。',
+    source: 'https://www.melon.com/album/detail.htm?albumId=12442542',
+    tracks: ['The Chase (0to Remix)', 'The Chase (YOHAN Remix)', 'The Chase (SONGUN Remix)', 'The Chase (Arti & Suchan Kim Remix)', 'The Chase (SOR Remix)'],
+  },
+  {
+    id: 'rude',
+    title: 'RUDE!',
+    date: '2026-02-20',
+    type: '数位单曲',
+    description: '获得五次音乐节目冠军，并在 QQ 音乐 K-POP 周榜累计七周第一。后来收录于《Lemon Tang》。',
+    image: 'rude',
+    source: 'https://music.apple.com/us/album/rude-single/1875146814',
+    additionalSources: [{ label: '日本官网成绩资料', url: profileSource }],
+    tracks: ['RUDE!'],
+  },
+  {
+    id: 'rude-jp',
+    title: 'RUDE! (Japanese Ver.)',
+    date: '2026-03-18',
+    type: '日语数位单曲',
+    description: '组合发行的第一首日语歌曲，先行以数位单曲推出，后收录于日本出道单曲《ICONIC HEART》，并登上《THE FIRST TAKE》。',
+    image: 'rude-jp',
+    source: 'https://hearts2heartsofficial.jp/discography/rude_japan/',
+    tracks: ['RUDE! (Japanese Ver.)'],
+  },
+  {
+    id: 'rude-remixes',
+    title: 'iScreaM Vol.39 : RUDE! Remixes',
+    date: '2026-03-27',
+    type: '混音发行',
+    description: 'ScreaM Records 的 iScreaM 系列第 39 辑，由 Silly Silky 和 yunji 分别为《RUDE!》制作混音。',
+    source: 'https://www.melon.com/album/detail.htm?albumId=13105373',
+    tracks: ['RUDE! (Silly Silky Remix)', 'RUDE! (yunji Remix)'],
+  },
+  {
+    id: 'lemon',
+    title: 'Lemon Tang',
+    date: '2026-06-22',
+    type: '第二张迷你专辑',
+    description: '以同名夏日主打《Lemon Tang》领衔，收录六首歌曲，赴冲绳拍摄 MV 并推出多款实体限定版本。',
+    image: 'lemon',
+    source: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/',
+    additionalSources: [{ label: '日本官网实体版本', url: 'https://hearts2heartsofficial.jp/discography/' }],
+    tracks: ['Lemon Tang', '15-LOVE', 'Baby Steps', 'heart emoji (♡)', 'Secret Recipe', 'RUDE!'],
+    editions: [
+      'Digital Release（2026.06.22）',
+      'Japan Exclusive Ver. CD（PRON-1116 · 2026.07.03）',
+      'Photo Book Ver. / Jewel Case Ver. / Summer Kit Ver.（2026.07.17）',
+      'Sticker Ver. / Keyring Ver. SMART ALBUM（2026.07.17）',
+    ],
+  },
+  {
+    id: 'iconic',
+    title: 'ICONIC HEART',
+    date: '2026-08-10',
+    dateLabel: '数字发行',
+    type: '日本出道单曲',
+    description: '日本出道单曲，收录《ICONIC HEART》及《Lemon Tang》《RUDE!》日语版。8 月 10 日上线，8 月 12 日发行实体 CD，并于当天开设「S2U JAPAN」。',
+    image: 'iconic',
+    source: 'https://hearts2heartsofficial.jp/news/2026081002/',
+    additionalSources: [
+      { label: '8 月 12 日实体发售与各版本', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2026-07-06-2/' },
+      { label: 'S2U JAPAN 开设公告', url: groupProfile.fanclubSource },
+    ],
+    tracks: ['ICONIC HEART', 'Lemon Tang (Japanese Ver.)', 'RUDE! (Japanese Ver.)'],
+    editions: [
+      'UNIVERSAL MUSIC STORE 限定盘（PDCN-5117 · 8cm CD + 6孔活页手账夹）',
+      '初回限定盘 A（UPCH-89638 · 36p 写真册 + 贴纸）',
+      '初回限定盘 B（UPCH-89639 · 信封纸艺 + 成员手写资料卡 + 海报）',
+      '初回限定盘 C（UPCH-89640 · 明信片立架 + 9 张明信片 + 歌词本）',
+      '初回限定盘 D（UPCH-89641 · 首字母串珠饰品 + 20p 歌词本）',
+      '通常盘（UPCH-80640 · 20p 歌词本）',
+    ],
+  },
+  {
+    id: 'moonride',
+    title: 'Moonride',
+    date: '2026-09-09',
+    type: '合作单曲',
+    description: '与 Kia RV「Black Edition」合作发行的数位单曲，以轻快节拍搭配梦幻合成器音色与柔和人声，描绘月光下夜游兜风的自在瞬间。',
+    image: 'https://i.ytimg.com/vi/hfftbNrp_lw/maxresdefault.jpg',
+    source: 'https://hearts2heartsofficial.jp/news/20260909/',
+    tracks: ['Moonride'],
+  },
+  {
+    id: 'iconic-kr',
+    title: 'ICONIC HEART (Korean Ver.)',
+    date: '2026-10-05',
+    type: '数位单曲',
+    description: '《ICONIC HEART》的韩语版本，官方 MV 于 10 月 18 日公开。',
+    image: 'iconic-kr',
+    source: 'https://music.apple.com/us/album/iconic-heart-korean-version-single/6816814497',
+    tracks: ['ICONIC HEART (Korean Version)'],
+  },
+  {
+    id: 'candy',
+    title: 'Candy Box Lover',
+    date: '2026-10-11',
+    type: '动画片尾曲',
+    description: '为动画《Dessert Catch! Teenieping》第 14 集起创作的全新日语片尾主题曲，以甜点礼盒般的电子流行曲风表现心动与期待。',
+    image: 'https://i.ytimg.com/vi/w4bU0H9DmW8/maxresdefault.jpg',
+    source: 'https://hearts2heartsofficial.jp/news/20261010/',
+    additionalSources: [{ label: '动画第 14 集起采用的公告', url: 'https://hearts2heartsofficial.jp/news/2026090802/' }],
+    tracks: ['Candy Box Lover'],
+  },
+  {
+    id: 'next',
+    title: 'Next Chapter',
+    date: '2026-10-16',
+    type: '合作单曲',
+    description: '为《Arena of Valor》十周年发行的合作单曲，于 2026 年 10 月 23 日泰国曼谷十周年赛事舞台首次现场演出。',
+    image: 'https://i.ytimg.com/vi/YVN8O_YKBbA/maxresdefault.jpg',
+    source: 'https://hearts2heartsofficial.jp/news/20261016/',
+    additionalSources: [{ label: '数字发行完整曲目', url: 'https://www.melon.com/album/detail.htm?albumId=14759020' }],
+    tracks: ['Next Chapter', 'Next Chapter (Instrumental)'],
+  },
+]
+
+export const featuredReleases = ['chase', 'focus', 'lemon'].map((id) => releases.find((release) => release.id === id)!)
+
+export const releaseVideos: Partial<Record<string, string>> = {
+  chase: 'kxUA2wwYiME',
+  style: 'n7kFRxFIPrI',
+  pretty: 'ufwB9Uja_wM',
+  focus: 'Ur7aK4FvK-U',
+  'focus-remixes': 'Txyb_mVaPyE',
+  'chase-remixes': 'iD3ecwTR1so',
+  rude: 'F7sGJVUrkjQ',
+  'rude-jp': 'r13VjeHj8z0',
+  'rude-remixes': 'EU8zYwRc9js',
+  lemon: '1VqxWNwgf5Q',
+  iconic: 'chl0R8C4NJ8',
+  moonride: 'gNUMxMuxH20',
+  'iconic-kr': 'DK_dr_n2rM4',
+  candy: 'w4bU0H9DmW8',
+  next: 'lu9GinsuyUQ',
+}
+
+export const releaseVideoLabels: Partial<Record<string, string>> = {
+  'focus-remixes': 'DJ Seinfeld Remix MV',
+  'chase-remixes': '0to Remix 音源',
+  'rude-remixes': 'Silly Silky Remix MV',
+  'rude-jp': '官方音频',
+  candy: '官方音频',
+}
+
+export type EraMediaItem = {
+  category: 'MV / 音频' | '舞台与练习室' | '制作幕后' | '特别舞台'
+  title: string
+  id: string
+}
+
+export const releaseMedia: Partial<Record<string, EraMediaItem[]>> = {
+  chase: [
+    { category: 'MV / 音频', title: 'The Chase 官方 MV', id: 'kxUA2wwYiME' },
+    { category: '舞台与练习室', title: 'The Chase Performance Video', id: 'GtPPT-qSXj8' },
+    { category: '舞台与练习室', title: 'The Chase Dance Practice', id: '38bNr6gy4CE' },
+    { category: '制作幕后', title: 'The Chase Recording BH2ND', id: '1QBBD4zEMbA' },
+    { category: '制作幕后', title: 'The Chase MV BH2ND #1', id: 'X7a7XbHzIrk' },
+    { category: '制作幕后', title: 'The Chase MV BH2ND #2', id: 'ao3-xlU1H3g' },
+    { category: '制作幕后', title: 'The Chase Dance Practice BH2ND', id: 'pFsf73HNL6Q' },
+  ],
+  style: [
+    { category: 'MV / 音频', title: 'STYLE 官方 MV', id: 'n7kFRxFIPrI' },
+    { category: '舞台与练习室', title: 'STYLE Dance Practice', id: 'NLjMZJKMOIc' },
+    { category: '制作幕后', title: 'STYLE Recording BH2ND', id: 'rIdaOPJbdQ8' },
+    { category: '制作幕后', title: 'STYLE MV BH2ND #1', id: 'DL7UNtK-Kok' },
+    { category: '制作幕后', title: 'STYLE MV BH2ND #2', id: 'IZFtAPpEk9I' },
+    { category: '制作幕后', title: 'STYLE MV BH2ND #3', id: 'Fk54DzRap88' },
+    { category: '制作幕后', title: 'STYLE Dance Practice BH2ND', id: 'VDNP_yS_Yr4' },
+  ],
+  pretty: [
+    { category: 'MV / 音频', title: 'Pretty Please 官方 MV', id: 'ufwB9Uja_wM' },
+    { category: '舞台与练习室', title: 'Pretty Please Dance Practice', id: 'zbrqDulNSaA' },
+    { category: '制作幕后', title: 'Pretty Please MV BH2ND #1', id: 'DuaAX0i3U40' },
+    { category: '制作幕后', title: 'Pretty Please MV BH2ND #2', id: 'qL69VSEeL5U' },
+  ],
+  focus: [
+    { category: 'MV / 音频', title: 'FOCUS 官方 MV', id: 'Ur7aK4FvK-U' },
+    { category: '舞台与练习室', title: 'FOCUS Dance Practice', id: 'C9McWCeK6QA' },
+    { category: '制作幕后', title: 'FOCUS Recording BH2ND', id: 'XVdM_RZGnok' },
+    { category: '制作幕后', title: 'FOCUS MV BH2ND #1', id: 'WyeJAh9iIIY' },
+    { category: '制作幕后', title: 'FOCUS MV BH2ND #2', id: 'RE89HeUXOSM' },
+    { category: '制作幕后', title: 'FOCUS Dance Practice BH2ND', id: '_xqnBLjzdzQ' },
+  ],
+  rude: [
+    { category: 'MV / 音频', title: 'RUDE! 官方 MV', id: 'F7sGJVUrkjQ' },
+    { category: '舞台与练习室', title: 'RUDE! Dance Practice', id: 'RXQCY_zxz-E' },
+    { category: '制作幕后', title: 'RUDE! Recording BH2ND', id: '0oRul0_3mdo' },
+    { category: '制作幕后', title: 'RUDE! MV BH2ND #1', id: 'zQ-XkGm0zvI' },
+    { category: '制作幕后', title: 'RUDE! MV BH2ND #2', id: 'UZ2Z1w7TRds' },
+    { category: '制作幕后', title: 'RUDE! Dance Practice BH2ND', id: '-SuUEoYEDVw' },
+  ],
+  'rude-jp': [
+    { category: 'MV / 音频', title: 'RUDE! (Japanese Ver.) 官方音频', id: 'r13VjeHj8z0' },
+    { category: '特别舞台', title: 'THE FIRST TAKE · EP.692 现场版', id: '9TjRdsqm7jE' },
+  ],
+  lemon: [
+    { category: 'MV / 音频', title: 'Lemon Tang 官方 MV', id: '1VqxWNwgf5Q' },
+    { category: '舞台与练习室', title: 'Lemon Tang Dance Practice', id: 'Mp6phSXWv-U' },
+    { category: '舞台与练习室', title: '15-LOVE Dance Practice（收录曲）', id: '-qQvf7517Hw' },
+    { category: '制作幕后', title: 'Lemon Tang Recording BH2ND', id: 'j3a10MLj5K8' },
+    { category: '制作幕后', title: 'Lemon Tang Okinawa BH2ND #1', id: 'HCwvO_FZQmk' },
+    { category: '制作幕后', title: 'Lemon Tang Okinawa BH2ND #2', id: 'uXKD34jogyU' },
+    { category: '制作幕后', title: 'Lemon Tang Okinawa BH2ND #3', id: 'IbFDE10n4Fg' },
+    { category: '制作幕后', title: 'Lemon Tang Dance Practice BH2ND', id: '5pGqox3kRGE' },
+  ],
+  iconic: [
+    { category: 'MV / 音频', title: 'ICONIC HEART 官方 MV', id: 'chl0R8C4NJ8' },
+    { category: '特别舞台', title: 'THE FIRST TAKE · ICONIC HEART 现场版', id: '0-cBNnPZw-8' },
+    { category: '舞台与练习室', title: 'ICONIC HEART Dance Practice', id: 'An0vA4ZLqkk' },
+    { category: '舞台与练习室', title: '2026 MAMA Ver. Performance Practice', id: 'XKo65ZqapTU' },
+    { category: '制作幕后', title: 'ICONIC HEART Recording BH2ND', id: 'n0rkfW0-IXQ' },
+    { category: '制作幕后', title: 'ICONIC HEART MV BH2ND #1', id: 'yrKHe5t7c8Q' },
+    { category: '制作幕后', title: 'ICONIC HEART MV BH2ND #2', id: 'UWI9YhI1ur0' },
+    { category: '制作幕后', title: 'ICONIC HEART Dance Practice BH2ND', id: '_oV_9qLgmi8' },
+  ],
+  moonride: [
+    { category: 'MV / 音频', title: 'Moonride 官方 MV', id: 'gNUMxMuxH20' },
+    { category: 'MV / 音频', title: 'Moonride 官方音源', id: 'hfftbNrp_lw' },
+  ],
+  'iconic-kr': [
+    { category: 'MV / 音频', title: 'ICONIC HEART (Korean Ver.) 官方 MV', id: 'DK_dr_n2rM4' },
+  ],
+  candy: [
+    { category: 'MV / 音频', title: 'Candy Box Lover 官方音频', id: 'w4bU0H9DmW8' },
+  ],
+  next: [
+    { category: 'MV / 音频', title: 'Next Chapter 官方 MV', id: 'lu9GinsuyUQ' },
+    { category: 'MV / 音频', title: 'Next Chapter 官方音源', id: 'YVN8O_YKBbA' },
+  ],
+}
+
+export const milestoneCategories = ['标志性事件', '获奖', '音源与播放', '实体成绩'] as const
+
+export type Milestone = {
+  date: string
+  dateNote?: '统计截止日' | '公布日' | '榜单日期'
+  category: typeof milestoneCategories[number]
+  title: string
+  detail: string
+  sources: Source[]
+  awards?: { name: string; recipient: string; date?: string }[]
+}
+
+export const milestones: Milestone[] = [
+  {
+    date: '2025-02-24',
+    category: '标志性事件',
+    title: '携带《The Chase》正式出道 & 出道 Showcase',
+    detail: '在首尔 Yes24 Live Hall 举办出道粉丝 Showcase「Chase OUR Hearts」。官方粉丝名为「S2U（하츄）」。',
+    sources: [
+      { label: 'SM 出道活动资料', url: 'https://cdn2.smentertainment.com/wp-content/uploads/2025/02/4Q24_CEO-MessageENG_20250210_vF.pdf#page=5' },
+      { label: 'Weverse 粉丝名说明', url: groupProfile.fandomSource },
+    ],
+  },
+  {
+    date: '2025-03-11',
+    category: '获奖',
+    title: '出道第 15 天斩获音乐节目初一位',
+    detail: '凭《The Chase》在 SBS M《THE SHOW》获得组合的首个音乐节目冠军。',
+    sources: [
+      { label: 'THE SHOW 冠军片段', url: 'https://www.youtube.com/watch?v=1ob4zE2jE50' },
+      { label: 'SM 首冠资料', url: groupSource },
+    ],
+  },
+  {
+    date: '2025-05-07',
+    dateNote: '公布日',
+    category: '实体成绩',
+    title: '《The Chase》首周销量约 42 万张',
+    detail: 'SM Entertainment 在 2025 年第一季度业绩说明会上公布，出道单曲专辑《The Chase》发行首周销量约为 42 万张。',
+    sources: [{ label: 'SM 第一季度业绩说明', url: groupSource }],
+  },
+  {
+    date: '2026-02-16',
+    dateNote: '统计截止日',
+    category: '获奖',
+    title: '新人奖累计九项',
+    detail: '截至 2026 年 2 月 16 日已累计获得九项新人奖。日本官网将这一成绩列为 2025 年出道 K-POP 艺人中的最高纪录。',
+    sources: [
+      { label: '日本官网荣誉资料', url: profileSource },
+      { label: 'YE-ON 的 Hanteo 获奖帖', url: 'https://weverse.io/hearts2hearts/artist/3-220742494' },
+      { label: '2 月 16 日统计报道', url: 'https://biz.chosun.com/en/en-entertainment/2026/02/16/FBGQSOF7CFBGDCESYEJFH4OFYI/' },
+    ],
+  },
+  {
+    date: '2026-03-09',
+    dateNote: '统计截止日',
+    category: '音源与播放',
+    title: '《The Chase》Spotify 累计播放破亿',
+    detail: '截至 3 月 9 日，出道曲《The Chase》在 Spotify 的累计播放量已突破 1 亿次。',
+    sources: [
+      { label: '日本官网成绩资料', url: profileSource },
+      { label: '3 月 9 日数据报道', url: 'https://biz.chosun.com/en/en-entertainment/2026/03/09/DTJTPPBW6FDPVILG23T6OPA7UI/?outputType=amp' },
+    ],
+  },
+  {
+    date: '2026-03-22',
+    category: '获奖',
+    title: '《RUDE!》获第五个音乐节目一位',
+    detail: '凭《RUDE!》在 3 月 22 日的 SBS《人气歌谣》获得该曲第五个音乐节目冠军。',
+    sources: [
+      { label: '日本官网五冠纪录', url: profileSource },
+      { label: '《人气歌谣》获奖片段', url: 'https://www.youtube.com/watch?v=_K_UNzFHAaI' },
+    ],
+  },
+  {
+    date: '2026-04-20',
+    dateNote: '公布日',
+    category: '音源与播放',
+    title: '《STYLE》Spotify 累计播放破亿',
+    detail: '4 月 20 日的报道确认，《STYLE》在 Spotify 的累计播放量突破 1 亿次，成为组合第二首达到这一数字的歌曲。',
+    sources: [
+      { label: '日本官网成绩资料', url: profileSource },
+      { label: '4 月 20 日数据报道', url: 'https://biz.chosun.com/en/en-entertainment/2026/04/20/RO6QQ6LVABGIJMASCAD4CN42KI/?outputType=amp' },
+    ],
+  },
+  {
+    date: '2026-04-28',
+    dateNote: '公布日',
+    category: '音源与播放',
+    title: '《RUDE!》累计七周登顶 QQ 音乐 K-POP 周榜',
+    detail: '4 月 28 日的报道已记录七周第一。日本官网也确认，歌曲在 QQ 音乐 K-POP 周榜累计七周排名第一。',
+    sources: [
+      { label: '日本官网榜单资料', url: profileSource },
+      { label: 'YTN 4 月 28 日报道', url: 'https://star.ytn.co.kr/_sn/0117_202604280958039915' },
+    ],
+  },
+  {
+    date: '2026-05-07',
+    dateNote: '统计截止日',
+    category: '音源与播放',
+    title: '《RUDE!》MV 播放量突破 9200 万',
+    detail: '截至 5 月 7 日，日本官网记录的《RUDE!》MV 播放量已突破 9200 万次。',
+    sources: [{ label: '日本官网成绩资料', url: profileSource }],
+  },
+  {
+    date: '2026-08-03',
+    category: '标志性事件',
+    title: '首次出演《THE FIRST TAKE》',
+    detail: '8 月 3 日首登献唱《RUDE! (Japanese Ver.)》（EP.692），8 月 24 日再度出演演绎日本出道曲《ICONIC HEART》。',
+    sources: [
+      { label: '《RUDE!》演出视频', url: 'https://www.youtube.com/watch?v=9TjRdsqm7jE' },
+      { label: '《ICONIC HEART》演出公告', url: 'https://hearts2heartsofficial.jp/news/20260824/' },
+    ],
+  },
+  {
+    date: '2026-08-12',
+    category: '标志性事件',
+    title: '日本正式出道 & 开设「S2U JAPAN」官方粉丝俱乐部',
+    detail: '发行首张日本实体单曲《ICONIC HEART》，并正式开启 Hearts2Hearts OFFICIAL FANCLUB「S2U JAPAN」。',
+    sources: [
+      { label: '日本出道单曲发行资料', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2026-07-06-2/' },
+      { label: 'S2U JAPAN 开设公告', url: groupProfile.fanclubSource },
+    ],
+  },
+  {
+    date: '2026-08-24',
+    dateNote: '榜单日期',
+    category: '实体成绩',
+    title: '《ICONIC HEART》Oricon 实体单曲周榜第 2 名',
+    detail: '日本出道单曲首周实体销量约 5 万张，在 8 月 24 日榜单排名第 2，统计区间为 8 月 10 日至 16 日。',
+    sources: [{ label: 'Oricon 首周销量与排名', url: 'https://www.oricon.co.jp/news/2474454/full/?anc=294' }],
+  },
+  {
+    date: '2026-11-14',
+    category: '获奖',
+    title: 'Melon Music Awards 2026 获得三项荣誉',
+    detail: '同届获得全球影响力艺人、年度十强和全球十强三项荣誉。',
+    awards: [
+      { name: 'Global Impact Artist', recipient: 'Hearts2Hearts' },
+      { name: 'TOP 10', recipient: 'Hearts2Hearts' },
+      { name: 'Global TOP 10', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Melon Music Awards', url: 'https://www.melon.com/en/mma/2026' },
+      { label: 'A-NA 的获奖回顾', url: 'https://weverse.io/hearts2hearts/artist/1-181576872' },
+    ],
+  },
+  {
+    date: '2026-11-20',
+    category: '获奖',
+    title: '2026 MAMA Awards 获得两项荣誉',
+    detail: '颁奖礼于 11 月 20–21 日在大阪京瓷巨蛋举行。',
+    awards: [
+      { name: 'Fans’ Choice Female Top 10', recipient: 'Hearts2Hearts', date: '2026-11-20' },
+      { name: 'Best Song Top 10', recipient: '《RUDE!》', date: '2026-11-21' },
+    ],
+    sources: [
+      { label: 'YE-ON 的获奖回顾', url: 'https://weverse.io/hearts2hearts/artist/1-181685131' },
+      { label: 'MAMA 获奖者视频', url: 'https://www.youtube.com/watch?v=HWdN-97shro' },
+      { label: 'CJ ENM 两日获奖名单', url: 'https://cjnews.cj.net/2026-mama-awards-%EC%B4%9D%EC%A0%95%EB%A6%AC-%EC%98%AC%ED%95%B4%EC%9D%98-%EA%B0%80%EC%88%98-bts%C2%B7%EC%98%AC%ED%95%B4%EC%9D%98-%EB%85%B8%EB%9E%98-cortis%E2%80%A6%ED%99%94%EC%A0%9C%EC%9D%98-%EB%AC%B4%EB%8C%80%EB%B6%80%ED%84%B0-%EC%88%98%EC%83%81-%EA%B2%B0%EA%B3%BC%EA%B9%8C%EC%A7%80/' },
+    ],
+  },
+  {
+    date: '2026-11-22',
+    category: '标志性事件',
+    title: '首次日本粉丝活动《READY! S2U》',
+    detail: '11 月 22 日及 23 日在东京有明竞技场（Ariake Arena）举行组合首场日本粉丝活动。',
+    sources: [
+      { label: '活动日期及场地', url: 'https://hearts2heartsofficial.jp/news/2026081203/' },
+      { label: 'IAN 的活动回顾', url: 'https://weverse.io/hearts2hearts/artist/1-181762534' },
+    ],
+  },
+  ...additionalMilestones,
+]
+
+export type VarietySeries = {
+  id: string
+  title: string
+  subtitle: string
+  description: string
+  playlistId: string
+  episodes: { label: string; videoId: string; date: string }[]
+}
+
+export const varietySeries: VarietySeries[] = [
+  {
+    id: 'twothree-h2h',
+    title: '둘셋하투하 (Two-Three H2H)',
+    subtitle: '2026 团体综艺系列',
+    description: '充满欢笑与胜负欲的团体自制综艺，从突袭两天一夜旅行到爆笑教室特辑。',
+    playlistId: 'PLHhitGId-8_96Mutvd_sIurOZ9ueBrL-3',
+    episodes: [
+      { label: 'EP.1 · 突袭两天一夜旅行！밤새놀자탱', videoId: 'E9aYK1-8m04', date: '2026-06-17' },
+      { label: 'EP.8 · 高考特辑：课堂猜谜与偷吃零食', videoId: 'Dl23K3PGiI4', date: '2026-11-23' },
+      { label: 'EP.9 · 教室大骚动：水果大福接力与木头人', videoId: 'pw83vg3mW-4', date: '2026-11-30' },
+    ],
+  },
+  {
+    id: 'hearts-chase',
+    title: 'Hearts Chase',
+    subtitle: '招牌追击/任务团综',
+    description: 'Hearts2Hearts 的经典任务挑战系列，充满规则反转与成员间互相斗智斗勇的趣味瞬间。',
+    playlistId: 'PLHhitGId-8_-qN8hVnfORFmmanYP3jSkB',
+    episodes: [
+      { label: 'EP.20 · 樱花树私房钱争夺游戏大混战', videoId: 'Kj89aHCOcCg', date: '2026-05-11' },
+    ],
+  },
+  {
+    id: 'crunchy-hearts',
+    title: 'Crunchy Hearts',
+    subtitle: 'Reaction · 游戏 · 特别企划',
+    description: '收录 MV Commentary 反应、MC 特辑与成员趣味对决的轻量自制企划。',
+    playlistId: 'PLHhitGId-8_97cfBuqzBvk7GcQmnj8nGk',
+    episodes: [
+      { label: "EP.1 · 'The Chase' MV Commentary", videoId: 'iHNHdNlSWxA', date: '2025-03-01' },
+      { label: "EP.4 · 'STYLE' MV Commentary", videoId: 'qYoa9m8iL-Y', date: '2025-06-21' },
+      { label: 'EP.15 · MC A-NA 的特别音乐中心采访', videoId: '-Dpgd6qQgi0', date: '2026-06-05' },
+      { label: '特别篇 · 第 1 届保龄球大赛（日本便利店赌注）', videoId: 'yKsGhsb97u4', date: '2026-04-01' },
+    ],
+  },
+  {
+    id: 's2cret-diary',
+    title: 'S2cret Diary',
+    subtitle: '旅行日记与成员随拍',
+    description: '记录巡演、海外出差与小憩时光里的真实对话与城市漫步。',
+    playlistId: 'PLHhitGId-8_8qk290cECozARss-80la1H',
+    episodes: [
+      { label: 'EP.11 · 香港夜晚漫步、景观晚餐与摩天轮', videoId: 'kmg3SEosPAs', date: '2026-10-30' },
+    ],
+  },
+  {
+    id: 'holiday-vlog-2026',
+    title: '2026 Holiday Vlog',
+    subtitle: '成员个人假期 Vlog',
+    description: '成员用自己的镜头记录休假日常、美食打卡与家庭旅行。',
+    playlistId: 'PLHhitGId-8_8TW3vys4E3FzvSv_9MdzBZ',
+    episodes: [
+      { label: 'YE-ON EP.2 · 与妈妈的济州岛旅行 Vlog', videoId: '7bkcfXCRLrY', date: '2026-11-25' },
+    ],
+  },
+  {
+    id: 'holiday-vlog-2025',
+    title: '2025 Holiday Vlogs',
+    subtitle: '出道首年假期记录',
+    description: '出道第一年成员们在连假期间居家休息、撸猫与陪伴家人的温馨记录。',
+    playlistId: 'PLHhitGId-8__gcNOZQPcYfNveOb81iq32',
+    episodes: [
+      { label: 'HSH · 居家连假、猫咪与家庭 Staycation', videoId: 'CL4UlVw4kGE', date: '2025-12-07' },
+    ],
+  },
+  {
+    id: 'daily-bh2nd',
+    title: 'Daily BH2ND',
+    subtitle: '海外舞台与行程花絮',
+    description: '音乐节、游戏锦标赛等海内外特别日程的后台记录。',
+    playlistId: 'PLHhitGId-8_8Nad5Dc8ManzhEKDkRuocT',
+    episodes: [
+      { label: '雅加达 & RoV 泰国锦标赛后台 BH2ND', videoId: 'uyHkwnkTVwU', date: '2026-11-27' },
+    ],
+  },
+  {
+    id: 'production-bh2nd',
+    title: 'Production BH2ND',
+    subtitle: 'MV · 录音 · 练习室制作全记录',
+    description: '汇集各次回归的录音室花絮、MV 拍摄现场与编舞练习幕后。',
+    playlistId: 'PLHhitGId-8_8WSp0-1ZRQOPTEmrzYP1l7',
+    episodes: [
+      { label: 'FOCUS · 录音幕后', videoId: 'XVdM_RZGnok', date: '2025-11-03' },
+      { label: 'Lemon Tang · 录音幕后', videoId: 'j3a10MLj5K8', date: '2026-07-05' },
+    ],
+  },
+]

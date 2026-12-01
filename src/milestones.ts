@@ -1,0 +1,377 @@
+import type { Milestone } from './data'
+
+const milestoneAdditions: Milestone[] = [
+  {
+    date: '2025-10-27', dateNote: '公布日', category: '实体成绩',
+    title: '《FOCUS》Hanteo 首周销量 425,146 张',
+    detail: '首周实体销量统计区间为 10 月 20 日至 26 日。',
+    sources: [{ label: 'Hanteo 首周数据', url: 'https://www.hanteonews.com/en/article/84626' }],
+  },
+  {
+    date: '2026-02-21', category: '标志性事件',
+    title: '在首尔举行首场粉丝见面会《HEARTS 2 HOUSE》',
+    detail: '2 月 21 日及 22 日在首尔奥林匹克公园奥林匹克厅举行两场。',
+    sources: [{ label: 'Weverse 活动公告', url: 'https://weverse.io/hearts2hearts/notice/32431' }],
+  },
+  {
+    date: '2026-03-19', category: '标志性事件',
+    title: '《HEARTS 2 HOUSE》北美 Showcase 开始',
+    detail: '当地时间 3 月 19 日在布鲁克林 Paramount 开场，3 月 22 日在洛杉矶 The Wiltern 举行第二站。',
+    sources: [{ label: 'Weverse 北美日程', url: 'https://weverse.io/hearts2hearts/notice/32514?hl=ko' }],
+  },
+  {
+    date: '2026-05-22', category: '音源与播放',
+    title: '《RUDE!》成为组合首支 YouTube 播放破亿的 MV',
+    detail: '据 SM Entertainment，当天韩国时间约 06:00 突破 1 亿次播放。',
+    sources: [{ label: 'Newsis 引述 SM', url: 'https://www.newsis.com/view/NISX20260522_0003641553' }],
+  },
+  {
+    date: '2026-05-23', dateNote: '公布日', category: '音源与播放',
+    title: '《RUDE!》Spotify 累计播放破亿',
+    detail: '继《The Chase》和《STYLE》之后，成为组合第三首在 Spotify 突破 1 亿次累计播放的歌曲。',
+    sources: [{ label: 'Newsis 数据报道', url: 'https://mobile.newsis.com/view/NISX20260523_0003641881' }],
+  },
+  {
+    date: '2026-06-29', dateNote: '公布日', category: '实体成绩',
+    title: '《Lemon Tang》Hanteo 首周销量 592,312 张',
+    detail: '首周实体销量统计区间为 6 月 22 日至 28 日。',
+    sources: [{ label: 'Hanteo 首周数据', url: 'https://www.hanteonews.com/en/article/92717' }],
+  },
+  {
+    date: '2026-10-26', dateNote: '公布日', category: '音源与播放',
+    title: '《FOCUS》Spotify 累计播放破亿',
+    detail: '《FOCUS》成为组合第四首在 Spotify 突破 1 亿次累计播放的歌曲。',
+    sources: [{ label: 'STARNEWS 数据报道', url: 'https://www.starnewskorea.com/ru/music/2026/10/26/2026102613105552937' }],
+  },
+  {
+    date: '2026-11-19', dateNote: '统计截止日', category: '音源与播放',
+    title: '《RUDE!》Spotify 累计播放突破 2 亿',
+    detail: 'SM Entertainment 在 11 月 23 日公布，截至 11 月 19 日，该曲累计播放已突破 2 亿次。',
+    sources: [{ label: 'Newspim 引述 SM', url: 'https://www.newspim.com/news/view/20261123000843' }],
+  },
+]
+
+const ceremonyMilestones: Milestone[] = [
+  {
+    date: '2025-05-28', category: '获奖',
+    title: '2025 Asia Star Entertainer Awards',
+    detail: '在日本横滨举行的 ASEA 颁奖礼上获得新人奖。',
+    awards: [
+      { name: 'The Best New Artist', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'ASEA 官方获奖名单', url: 'https://www.asea.kr/en/winner/2025' },
+    ],
+  },
+  {
+    date: '2025-06-21', category: '获奖',
+    title: '第 34 届首尔歌谣大赏',
+    detail: '获得首尔歌谣大赏新人奖。',
+    awards: [
+      { name: 'Rookie of the Year', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1754184wpp/winners-of-the-34th-seoul-music-awards' },
+    ],
+  },
+  {
+    date: '2025-08-21', category: '获奖',
+    title: '2025 K-World Dream Awards',
+    detail: '获颁 Super Rookie 奖。',
+    awards: [
+      { name: 'Super Rookie Award', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1768365wpp/winners-of-the-2025-k-world-' },
+    ],
+  },
+  {
+    date: '2025-08-28', category: '获奖', dateNote: '公布日',
+    title: '2025 Brand of the Year Awards',
+    detail: '韩国与印尼评选各获一项。',
+    awards: [
+      { name: 'Female Rookie Idol', recipient: 'Hearts2Hearts' },
+      { name: 'Female Idol Rising Star（印尼）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'JoyNews24 评选结果', url: 'https://www.joynews24.com/view/1880804' },
+      { label: '各地区获奖名单', url: 'https://www.soompi.com/article/1769722wpp/winners-of-the-brand-of-the-year-awards-2025' },
+    ],
+  },
+  {
+    date: '2025-09-20', category: '获奖',
+    title: '2025 The Fact Music Awards',
+    detail: '在澳门举行的颁奖礼获颁 Next Leader 奖。',
+    awards: [
+      { name: 'Next Leader Award', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Media Pen 颁奖报道', url: 'https://www.mediapen.com/news/view/1044288' },
+    ],
+  },
+  {
+    date: '2025-11-15', category: '获奖',
+    title: '2025 Korea Grand Music Awards',
+    detail: '组合获 IS Rising Star，CARMEN 另获新人组别的个人票选奖。',
+    awards: [
+      { name: 'IS Rising Star', recipient: 'Hearts2Hearts' },
+      { name: 'Trend of the Year（Rookie）', recipient: 'CARMEN' },
+    ],
+    sources: [
+      { label: 'Edaily 当天获奖报道', url: 'https://www.edaily.co.kr/News/Read?mediaCodeNo=257&newsId=02617446642366048' },
+      { label: 'CARMEN 获奖报道', url: 'https://rri.co.id/jakarta/hiburan/1979742/carmen-raih-penghargaan-rookie-di-kgma-2025' },
+      { label: 'KGMA 官方投票结果', url: 'https://kgma-is.com/locales/en/vote-result-2025.html' },
+    ],
+  },
+  {
+    date: '2025-11-29', category: '获奖',
+    title: '2025 MAMA Awards 获得三项荣誉',
+    detail: '颁奖礼于 11 月 28–29 日在香港启德体育园举行。',
+    awards: [
+      { name: 'Best New Artist', recipient: 'Hearts2Hearts', date: '2025-11-28' },
+      { name: 'Fans’ Choice Female Top 10', recipient: 'Hearts2Hearts', date: '2025-11-28' },
+      { name: 'Olive Young K-Beauty Artist', recipient: 'Hearts2Hearts', date: '2025-11-29' },
+    ],
+    sources: [
+      { label: 'Mnet 获奖回顾', url: 'https://www.youtube.com/watch?v=HkyU5HyaSoI' },
+      { label: 'CJ ENM 颁奖礼报道', url: 'https://program.tving.com/en/news/2025-mama-awards-demonstrates-musics-power-to-heal-and-unite-in-moving-two-nights-performances/' },
+      { label: '第一天名单', url: 'https://www.soompi.com/article/1801473wpp/winners-of-2025-mama-awards-chapter-1' },
+      { label: '第二天名单', url: 'https://www.soompi.com/article/1801553wpp/winners-of-2025-mama-awards-chapter-2' },
+    ],
+  },
+  {
+    date: '2025-12-20', category: '获奖',
+    title: '2025 Melon Music Awards 获得两项荣誉',
+    detail: '在首尔高尺天空巨蛋获颁年度新人及全球票选奖。',
+    awards: [
+      { name: 'New Artist of the Year', recipient: 'Hearts2Hearts' },
+      { name: 'Berriz Global Fans’ Choice', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Melon 官方获奖名单', url: 'https://www.melon.com/mma/result.htm?mmaYear=2025' },
+    ],
+  },
+  {
+    date: '2026-01-06', category: '获奖',
+    title: '2026 Korea First Brand Awards',
+    detail: '获颁韩国、印尼和越南评选的女子新人偶像奖。',
+    awards: [
+      { name: 'Female Rookie Idol（韩国）', recipient: 'Hearts2Hearts' },
+      { name: 'Female Rookie Idol（印尼）', recipient: 'Hearts2Hearts' },
+      { name: 'Female Rookie Idol（越南）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '韩国获奖报道', url: 'https://www.joynews24.com/view/1924415' },
+      { label: '各地区获奖名单', url: 'https://www.idntimes.com/korea/knews/daftar-lengkap-pemenang-korea-first-brand-awards-2026-00-6x7yf-sx8ym8' },
+    ],
+  },
+  {
+    date: '2026-01-10', category: '获奖',
+    title: '第 40 届金唱片奖',
+    detail: '获得该届女子人气奖。',
+    awards: [
+      { name: 'Upbit Most Popular Artist（Female）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '韩联社颁奖报道', url: 'https://www.yna.co.kr/view/AKR20260111000800005' },
+    ],
+  },
+  {
+    date: '2026-02-11', category: '获奖',
+    title: '2026 D Awards',
+    detail: '获颁该届新人奖 Silver Label。',
+    awards: [
+      { name: 'D Awards Dreams（Silver Label）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1818907wpp/winners-of-2026-d-awards' },
+    ],
+  },
+  {
+    date: '2026-02-15', category: '获奖',
+    title: '第 33 届 Hanteo Music Awards',
+    detail: '该届奖项以 2025 年命名，典礼于 2026 年 2 月 15 日举行。',
+    awards: [
+      { name: 'Rookie of the Year', recipient: 'Hearts2Hearts' },
+      { name: 'Best Artist Pick（Female）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '当届获奖名单', url: 'https://kwavesandbeyond.com/winners-of-the-33rd-hanteo-music-awards/' },
+      { label: 'YE-ON 新人奖回顾', url: 'https://weverse.io/hearts2hearts/artist/3-220742494' },
+    ],
+  },
+  {
+    date: '2026-04-25', category: '获奖',
+    title: '2026 微博国际娱乐大奖',
+    detail: '在澳门获颁年度海外新势力组合奖。',
+    awards: [
+      { name: 'New Force Overseas Group of the Year', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'YTN 获奖报道', url: 'https://star.ytn.co.kr/_sn/0117_202604280958039915' },
+    ],
+  },
+  {
+    date: '2026-04-30', category: '获奖',
+    title: '2026 Brand Customer Loyalty Awards',
+    detail: '获评女子偶像热门趋势组别第一。',
+    awards: [
+      { name: 'Hot Trend Female Idol', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '韩国消费者论坛获奖公告', url: 'https://x.com/kcforum/status/2049655457019822447' },
+    ],
+  },
+  {
+    date: '2026-05-17', category: '获奖',
+    title: '2026 Asia Star Entertainer Awards',
+    detail: '在颁奖礼第二天获得本赏及最佳女子组合奖。',
+    awards: [
+      { name: 'The Platinum（Bonsang）', recipient: 'Hearts2Hearts' },
+      { name: 'Best Group（Female）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'JoyNews24 获奖报道', url: 'https://m.joynews24.com/v/1969280' },
+      { label: 'A-NA 获奖回顾', url: 'https://weverse.io/hearts2hearts/artist/4-229961168' },
+    ],
+  },
+  {
+    date: '2026-06-20', category: '获奖',
+    title: '第 35 届首尔歌谣大赏',
+    detail: '获得颁奖礼本赏。',
+    awards: [
+      { name: 'Main Prize（Bonsang）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Sports Donga 获奖报道', url: 'https://sports.donga.com/ent/article/all/20260621/134151011/1' },
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1849147wpp/winners-of-the-35th-seoul-music-awards' },
+    ],
+  },
+  {
+    date: '2026-07-25', category: '获奖',
+    title: '2026 KM Chart Awards',
+    detail: '获得最佳女子组合及 Ultimate 12 本赏。',
+    awards: [
+      { name: 'Best Female Group', recipient: 'Hearts2Hearts' },
+      { name: 'Ultimate 12（Bonsang）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'A-NA 获奖回顾', url: 'https://weverse.io/hearts2hearts/artist/3-237183428?hl=ko' },
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1857355wpp/winners-of-the-km-chart-awards-kma-2026' },
+    ],
+  },
+  {
+    date: '2026-08-22', category: '获奖',
+    title: '2026 TMElive International Music Awards',
+    detail: '在香港启德体育场获颁国际新势力组合奖。',
+    awards: [
+      { name: 'Rising International Group', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Maeil Business 颁奖报道', url: 'https://www.mk.co.kr/news/entertain/12136563' },
+    ],
+  },
+  {
+    date: '2026-08-27', category: '获奖',
+    title: '2026 K-World Dream Awards',
+    detail: '组合获两项荣誉，CARMEN 获得女子个人票选奖。',
+    awards: [
+      { name: 'Global Music Artist Award', recipient: 'Hearts2Hearts' },
+      { name: 'K-World Dream Artist Award', recipient: 'Hearts2Hearts' },
+      { name: 'Female Solo Popularity Award', recipient: 'CARMEN' },
+    ],
+    sources: [
+      { label: '当届获奖名单', url: 'https://www.soompi.com/article/1866285wpp/winners-of-2026-k-world-dream-awards' },
+      { label: 'CNN Indonesia：CARMEN 获奖', url: 'https://www.cnnindonesia.com/hiburan/20260831150920-234-1398335/carmen-h2h-menang-dan-cetak-sejarah-dapat-ucapan-selamat-kbri' },
+    ],
+  },
+  {
+    date: '2026-09-01', category: '获奖', dateNote: '公布日',
+    title: '2026 Brand of the Year Awards',
+    detail: '韩国、越南和印尼评选分别颁发一项荣誉。',
+    awards: [
+      { name: 'Female Idol（韩国）', recipient: 'Hearts2Hearts' },
+      { name: 'Female Idol（越南）', recipient: 'Hearts2Hearts' },
+      { name: 'Hot Trend Female Idol（印尼）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: '韩国消费者论坛：韩国', url: 'https://x.com/kcforum/status/2094579728233734627' },
+      { label: '韩国消费者论坛：越南', url: 'https://x.com/kcforum/status/2094585150181122213' },
+      { label: '韩国消费者论坛：印尼', url: 'https://x.com/kcforum/status/2094585496903307723' },
+      { label: 'IDN Times 获奖名单', url: 'https://www.idntimes.com/korea/kpop/daftar-pemenang-brand-of-the-year-awards-2026-xodiac-hingga-cortis-00-syg99-g1sh78/amp' },
+    ],
+  },
+  {
+    date: '2026-11-08', category: '获奖',
+    title: '2026 Korea Grand Music Awards',
+    detail: '在 Music Day 获颁 Global Hot Star 及 Best Music 本赏。',
+    awards: [
+      { name: 'Global Hot Star', recipient: 'Hearts2Hearts' },
+      { name: 'Best Music（Bonsang）', recipient: 'Hearts2Hearts' },
+    ],
+    sources: [
+      { label: 'Music Day 获奖名单', url: 'https://www.soompi.com/article/1885017wpp/winners-of-2026-korea-grand-music-awards-music-day' },
+    ],
+  },
+]
+
+const musicShowMilestones: Milestone[] = [
+  {
+    date: '2025-10-28', category: '获奖',
+    title: '《FOCUS》获首个音乐节目一位',
+    detail: '在《THE SHOW》获得该曲首个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.youtube.com/watch?v=Afo8g6dPNoA' },
+    ],
+  },
+  {
+    date: '2026-03-05', category: '获奖',
+    title: '《RUDE!》获首个音乐节目一位',
+    detail: '在《M COUNTDOWN》获得该曲首个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1823164wpp/watch-hearts2hearts-takes-1st-win-for-rude-on-m-countdown-performances-by-woodz-tunexx-and-more' },
+    ],
+  },
+  {
+    date: '2026-03-14', category: '获奖',
+    title: '《RUDE!》获第二个音乐节目一位',
+    detail: '在《Show! Music Core》获得该曲第二个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1824999wpp/watch-hearts2hearts-takes-1st-ever-public-broadcast-network-music-show-win-on-music-core-with-rude-performances-by-yena-and-more' },
+    ],
+  },
+  {
+    date: '2026-03-19', category: '获奖',
+    title: '《RUDE!》获第三个音乐节目一位',
+    detail: '在《M COUNTDOWN》获得该曲第三个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1826437wpp/watch-hearts2hearts-takes-3rd-win-for-rude-on-m-countdown-performances-by-itzy-ab6ix-and-more' },
+    ],
+  },
+  {
+    date: '2026-03-21', category: '获奖',
+    title: '《RUDE!》获第四个音乐节目一位',
+    detail: '在《Show! Music Core》获得该曲第四个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1826804wpp/watch-hearts2hearts-takes-4th-win-for-rude-on-music-core-performances-by-yena-p1harmony-and-more' },
+    ],
+  },
+  {
+    date: '2026-07-02', category: '获奖',
+    title: '《Lemon Tang》获首个音乐节目一位',
+    detail: '在《M COUNTDOWN》获得该曲首个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1851894wpp/watch-hearts2hearts-takes-1st-win-for-lemon-tang-on-m-countdown-performances-by-seventeens-v8-riize-and-more' },
+    ],
+  },
+  {
+    date: '2026-07-08', category: '获奖',
+    title: '《Lemon Tang》获第二个音乐节目一位',
+    detail: '在《SHOW CHAMPION》获得该曲第二个音乐节目冠军。',
+    sources: [
+      { label: '获奖结果', url: 'https://www.soompi.com/article/1853210wpp/watch-hearts2hearts-takes-2nd-win-for-lemon-tang-on-show-champion-performances-by-choi-yoojung-keyveatz-and-more' },
+    ],
+  },
+]
+
+export const additionalMilestones = [...milestoneAdditions, ...ceremonyMilestones, ...musicShowMilestones]
