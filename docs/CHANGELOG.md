@@ -1,5 +1,21 @@
 # CHANGELOG.md — 历史验收记录
 
+## 01 歌曲档案
+
+2026-12-02 在 `/albums?release=focus` 补齐《FOCUS》数字版逐曲资料。以发行方数字版曲目顺序为准，每项署名跟随所列来源的原文。
+
+| 曲号与曲名 | 作词 | 作曲 | 编曲 | 核验位置 |
+| --- | --- | --- | --- | --- |
+| 01 FOCUS | KENZIE | David Wilson / Michael Matosic / Dewain Whitmore / Hailey Collier | dwilly / Michael Matosic | [Bugs 专辑介绍第 01 首](https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01) |
+| 02 Apple Pie | Ondine | Micah Gordon / Gina Kushka | Micah Gordon | [SM 音源简介的制作名单](https://www.youtube.com/watch?v=4k_HiMxY_gg) |
+| 03 Pretty Please | SAAY (SOULTRiii) | DEEZ (SOULTRiii) / SoulFish (SOULTRiii) / SAAY (SOULTRiii) | DEEZ (SOULTRiii) / SoulFish (SOULTRiii) | [Bugs 专辑介绍第 03 首](https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01) |
+| 04 Flutter | KENZIE | KENZIE / Andrew Choi / no2zcat / JSONG | KENZIE / no2zcat | [SM 音源简介的制作名单](https://www.youtube.com/watch?v=sXApG5MkuNU) |
+| 05 Blue Moon | 조윤경 / 강은유 | Rasmus Gregersen / Daniel Michael Victor / Amanda Thomsen / haventseenyou | DMV & Ras / haventseenyou | [Bugs 专辑介绍第 05 首](https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01)、[SM 音源简介的制作名单](https://www.youtube.com/watch?v=GxOb7WY88NM) |
+
+- 《Pretty Please》于 2025.09.24 先行发行，环球音乐公告直接指明所属专辑，2025.10.20 的数字版专辑列为第 3 首。[单曲发行页](https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/)、[先行公告](https://www.universal-music.co.jp/hearts2hearts/news/2025-09-24-3/)、[专辑曲目页](https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01021/)
+- 五首歌的三种角色均已核实。实体唱片内页及页码待查。《FOCUS》的自动音源简介把编曲署名写为 `Micahel Matosic`，页面采用逐曲唱片说明里的 `Michael Matosic`。[SM 音源简介](https://www.youtube.com/watch?v=eqKhhG4FVoQ)、[Bugs 专辑介绍第 01 首](https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01)
+- `pnpm build` 通过。Chrome 1440 和 390 px 各从封面和深链打开，五首顺序、三类署名及来源链接一致。检查弹窗横向溢出、关闭后回到列表和封面焦点恢复。《STYLE》仍能从封面打开简版曲目并关闭。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。

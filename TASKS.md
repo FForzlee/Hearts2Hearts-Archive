@@ -2,11 +2,12 @@
 
 ## 进行中
 
-- 无
+- [02 舞台编年](docs/plans/02-stage-chronicle.md)
 
 ## 待完成
 
-- 无
+- 接收并集成 Gemini 的 [03 成员活动](docs/plans/03-member-activities.md)和 [04 团综分集导航](docs/plans/04-variety-episode-guide.md)，回报集成提交号。
+- 接收 [05 回归制作手记](docs/plans/05-comeback-production-notes.md)后，完成双构建、五个入口验收与交接。
 
 ## 已取消
 
@@ -15,5 +16,6 @@
 
 ## 最近里程碑
 
+- 01 歌曲档案已完成。署名核查和验收见[历史记录](docs/CHANGELOG.md#01-歌曲档案)。
 - 站点优化与两轮展示动效随最近版本发布。
 - 内置缩略图统一为 720px。实现与验收见[历史记录](docs/CHANGELOG.md)。

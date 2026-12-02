@@ -194,6 +194,14 @@ export function memberPhotoVariantForSource(src: string) {
   return memberPhotoVariantBySource.get(src)
 }
 
+type TrackDetails = {
+  lyrics?: string[]
+  composition?: string[]
+  arrangement?: string[]
+  creditSources: Source[]
+  releaseHistory?: { description: string; sources: Source[] }
+}
+
 export type Release = {
   id: string
   title: string
@@ -205,8 +213,11 @@ export type Release = {
   additionalSources?: Source[]
   image?: string
   tracks?: string[]
+  trackDetails?: Partial<Record<string, TrackDetails>>
   editions?: string[]
 }
+
+const focusCreditsUrl = 'https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01'
 
 export const releases: Release[] = [
   {
@@ -236,7 +247,7 @@ export const releases: Release[] = [
     type: '先行单曲',
     description: '第一张迷你专辑《FOCUS》的先行曲。',
     image: 'pretty',
-    source: 'https://music.apple.com/us/song/pretty-please/1841828525',
+    source: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/',
     tracks: ['Pretty Please'],
   },
   {
@@ -248,6 +259,49 @@ export const releases: Release[] = [
     image: 'focus',
     source: 'https://music.apple.com/us/album/focus-the-1st-mini-album-ep/1841828519',
     tracks: ['FOCUS', 'Apple Pie', 'Pretty Please', 'Flutter', 'Blue Moon'],
+    trackDetails: {
+      FOCUS: {
+        lyrics: ['KENZIE'],
+        composition: ['David Wilson', 'Michael Matosic', 'Dewain Whitmore', 'Hailey Collier'],
+        arrangement: ['dwilly', 'Michael Matosic'],
+        creditSources: [{ label: 'Bugs 专辑介绍 · 第 1 首', url: focusCreditsUrl }],
+      },
+      'Apple Pie': {
+        lyrics: ['Ondine'],
+        composition: ['Micah Gordon', 'Gina Kushka'],
+        arrangement: ['Micah Gordon'],
+        creditSources: [{ label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=4k_HiMxY_gg' }],
+      },
+      'Pretty Please': {
+        lyrics: ['SAAY (SOULTRiii)'],
+        composition: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)', 'SAAY (SOULTRiii)'],
+        arrangement: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)'],
+        creditSources: [{ label: 'Bugs 专辑介绍 · 第 3 首', url: focusCreditsUrl }],
+        releaseHistory: {
+          description: '2025.09.24 作为先行单曲发行，随后收录为 2025.10.20 发行的《FOCUS》数字版第 3 首。',
+          sources: [
+            { label: '先行单曲发行页', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/' },
+            { label: '先行发行公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-09-24-3/' },
+            { label: '专辑曲目与发行日', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01021/' },
+          ],
+        },
+      },
+      Flutter: {
+        lyrics: ['KENZIE'],
+        composition: ['KENZIE', 'Andrew Choi', 'no2zcat', 'JSONG'],
+        arrangement: ['KENZIE', 'no2zcat'],
+        creditSources: [{ label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=sXApG5MkuNU' }],
+      },
+      'Blue Moon': {
+        lyrics: ['조윤경', '강은유'],
+        composition: ['Rasmus Gregersen', 'Daniel Michael Victor', 'Amanda Thomsen', 'haventseenyou'],
+        arrangement: ['DMV & Ras', 'haventseenyou'],
+        creditSources: [
+          { label: 'Bugs 专辑介绍 · 第 5 首', url: focusCreditsUrl },
+          { label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=GxOb7WY88NM' },
+        ],
+      },
+    },
     additionalSources: [
       { label: 'SMTOWN 实体专辑', url: 'https://en.smtownandstore.com/category/h2hfocus/2923/' },
       { label: '日本限定特典公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/' },

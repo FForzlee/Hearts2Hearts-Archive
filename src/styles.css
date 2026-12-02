@@ -338,6 +338,13 @@ svg { flex: none; }
 .album-paper > .text-link { margin-top: 11px; }
 .release-meta { font-size: .87rem; color: var(--muted); }
 .tracklist { padding-left: 24px; line-height: 1.8; }
+.tracklist-detailed > li { padding: 9px 0; border-top: 1px solid var(--line); }
+.tracklist-detailed > li::marker { color: var(--accent-text); font-weight: 750; }
+.track-credits { margin: 4px 0 6px; font-size: .9rem; line-height: 1.55; }
+.track-credits > div { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; margin-block: 3px; }
+.track-credits dt { color: var(--muted); }
+.track-credits dd { margin: 0; }
+.track-release-history { margin-top: 9px; font-size: .9rem; }
 .timeline { max-width: 1010px; }
 .timeline-year + .timeline-year { margin-top: 25px; }
 .timeline-year h2 { font: 400 3.4rem/1 var(--display); color: var(--accent-text); }
