@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'rea
 import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { emptyRewatch, readEntries, readEntry, readRewatch, saveRewatch, type Entry, type Rewatch } from './collection'
-import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type EraStage, type Milestone } from './data'
+import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, Heading, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
@@ -40,6 +40,7 @@ export function EraPage() {
   const videoLabel = releaseVideoLabels[release.id] ?? '官方 MV'
   const mediaList = releaseMedia[release.id] ?? []
   const stages = releaseStages[release.id] ?? []
+  const notes = releaseProductionNotes[release.id]
   const guide = mediaList.filter((item) => item.watchReason)
   const otherMedia = mediaList.filter((item) => !item.watchReason && !stages.some(({ videoId }) => videoId === item.id))
   const banner = release.id === 'chase' ? 'debut-group' : release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
@@ -65,6 +66,7 @@ export function EraPage() {
       </ol>
     </section>}
     {stages.length > 0 && <StageChronicle stages={stages} />}
+    {notes && <ProductionNotes notes={notes} />}
     <div className="era-body">
       <section className="backup-panel era-tracks">
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
@@ -135,6 +137,44 @@ function StageChronicle({ stages }: { stages: EraStage[] }) {
       </ol>
     </div>)}
   </section>
+}
+
+function ProductionNotes({ notes }: { notes: ComebackProductionNote }) {
+  return (
+    <section className="backup-panel production-notes" aria-labelledby="production-notes-heading">
+      <div className="collection-panel-head">
+        <h2 id="production-notes-heading"><Pencil size={18} aria-hidden="true" /> {notes.title}</h2>
+        <span className="muted">{notes.sections.length} 节一手制作档案</span>
+      </div>
+      <p>{notes.lead}</p>
+      <div className="production-sections">
+        {notes.sections.map((section) => (
+          <article className="production-section" key={section.id}>
+            <div className="production-section-head">
+              <h3>{section.title}</h3>
+              <span className="timeline-type">{section.subtitle}</span>
+            </div>
+            <ul className="production-point-list">
+              {section.points.map((point, index) => (
+                <li className="production-point" key={`${section.id}-${point.kind}-${index}`}>
+                  <div className="production-point-meta">
+                    <span className="production-point-kind">{point.kind}</span>
+                    {point.speaker && <span className="production-point-speaker">{point.speaker}</span>}
+                  </div>
+                  <p>{point.text}</p>
+                  <div className="panel-links">
+                    {point.sources.map((source) => (
+                      <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>
+                    ))}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </section>
+  )
 }
 
 export function ArchivePage() {

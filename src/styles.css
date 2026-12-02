@@ -535,6 +535,18 @@ svg { flex: none; }
 .stage-chronicle { margin-top: 18px; }
 .stage-chronicle-group { width: 100%; }
 .stage-chronicle-group > h3 { margin-bottom: 8px; font-size: 1rem; }
+.production-notes { margin-top: 18px; }
+.production-sections { display: grid; gap: 14px; width: 100%; }
+.production-section { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); }
+.production-section-head { display: grid; gap: 2px; }
+.production-section-head h3 { font-size: 1.03rem; }
+.production-point-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 11px; }
+.production-point { display: grid; gap: 6px; padding-top: 11px; border-top: 1px dashed var(--line); min-width: 0; }
+.production-point:first-child { padding-top: 2px; border-top: 0; }
+.production-point-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.production-point-kind { font-size: .75rem; font-weight: 750; color: var(--accent-text); background: var(--accent-soft); padding: 2px 9px; border-radius: 99px; }
+.production-point-speaker { font-size: .78rem; font-weight: 650; color: var(--muted); }
+.production-point p { color: var(--text); line-height: 1.72; font-size: .92rem; overflow-wrap: anywhere; }
 .stage-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .stage-list > li { display: grid; align-content: start; gap: 5px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
 .stage-list p { font-size: .9rem; }
