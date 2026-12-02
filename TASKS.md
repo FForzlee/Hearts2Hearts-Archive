@@ -6,6 +6,9 @@
 
 ## 待完成
 
+- 09 打歌一位记录。
+- 07 FOCUS 实体唱片版本档案。
+- 08 RUDE! 发行版本小史。
 - 集成 Gemini 的 [03 成员活动](docs/plans/03-member-activities.md)和 [04 团综分集导航](docs/plans/04-variety-episode-guide.md)，回报集成提交号。
 - 接收 [05 回归制作手记](docs/plans/05-comeback-production-notes.md)后，完成双构建、五个入口验收与交接。
 
@@ -16,6 +19,7 @@
 
 ## 最近里程碑
 
+- 06 HEARTS 2 HOUSE 现场档案已完成。[场次核查](docs/CHANGELOG.md#06-hearts-2-house-现场档案)
 - 01 歌曲档案已完成。署名核查和验收见[历史记录](docs/CHANGELOG.md#01-歌曲档案)。
 - 02 舞台编年已完成。场次与日期核查见[历史记录](docs/CHANGELOG.md#02-舞台编年)。
 - 站点优化与两轮展示动效随最近版本发布。

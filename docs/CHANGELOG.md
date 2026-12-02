@@ -32,6 +32,21 @@
 - 四支官方视频的公开播放状态、时长及看点前后预览帧均已核对。当前浏览器环境未稳定完成四支视频的连续播放，画面核查依据各正片的时间轴预览帧。
 - `pnpm build` 通过。Chrome 1440 和 390 px 下核对四场顺序、日期标签、正片及时间戳链接和横向溢出。《The Chase》原七支影音选录仍显示，FOCUS 的三条观看推荐与理由正常，FOCUS 和 STYLE 专题均不显示舞台编年。
 
+## 06 HEARTS 2 HOUSE 现场档案
+
+2026-12-02 核对《HEARTS 2 HOUSE》官方预告列出的首尔、布鲁克林、洛杉矶和雅加达四站。既有首尔与北美两条合并记载改为按当地日期逐场列出，新增雅加达。五场均有演后证据，标为「已举办」。日本《READY! S2U》有独立活动名和大事记条目。[四站官方预告](https://www.youtube.com/watch?v=K70zrYppVas)、[日本活动公告](https://hearts2heartsofficial.jp/news/2026081203/)
+
+| 城市与场次 | 当地演出日 | 场馆 | 证据 |
+| --- | --- | --- | --- |
+| 首尔，FANMEETING 第 1 场 | 2026.02.21 | 奥林匹克公园 Olympic Hall | [官方公告](https://weverse.io/hearts2hearts/notice/32431)、[官方回顾](https://www.youtube.com/watch?v=E1EvouIFgi8) |
+| 首尔，FANMEETING 第 2 场 | 2026.02.22 | 奥林匹克公园 Olympic Hall | [官方公告](https://weverse.io/hearts2hearts/notice/32431)、[官方回顾](https://www.youtube.com/watch?v=E1EvouIFgi8) |
+| 纽约市布鲁克林，Premiere Showcase | 2026.03.19 | Brooklyn Paramount | [官方公告](https://weverse.io/hearts2hearts/notice/32514)、[YE-ON 演后回顾](https://weverse.io/hearts2hearts/artist/4-224325234?hl=ko) |
+| 洛杉矶，Premiere Showcase | 2026.03.22 | The Wiltern | [官方公告](https://weverse.io/hearts2hearts/notice/32514)、[YE-ON 演后回顾](https://weverse.io/hearts2hearts/artist/4-224325234?hl=ko) |
+| 雅加达，FANMEETING | 2026.03.28 | Tennis Indoor Senayan | [官方公告](https://weverse.io/hearts2hearts/notice/32887)、[官方演后幕后](https://www.youtube.com/watch?v=FixMQXZWzuw) |
+
+- 首尔回顾为两场共用，北美两站已找到成员在官方平台发表的合并回顾，单站官方回顾视频待查。演出按公告中的当地日历日期记录。
+- `pnpm build` 通过。Chrome 1440 和 390 px 下从 `/archive?section=milestones` 打开「标志性事件」，核对五条日期、场馆、演后链接与原条目去重，另核对获奖筛选能正常切换。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。

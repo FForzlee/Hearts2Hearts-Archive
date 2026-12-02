@@ -1,5 +1,10 @@
 import type { Milestone } from './data'
 
+const seoulFanmeetingNotice = { label: 'Weverse 首尔场公告', url: 'https://weverse.io/hearts2hearts/notice/32431' }
+const seoulFanmeetingRecap = { label: '首尔两场官方回顾', url: 'https://www.youtube.com/watch?v=E1EvouIFgi8' }
+const northAmericaShowcaseNotice = { label: 'Weverse 北美场公告', url: 'https://weverse.io/hearts2hearts/notice/32514' }
+const northAmericaShowcaseRecap = { label: 'YE-ON 北美两站演后回顾', url: 'https://weverse.io/hearts2hearts/artist/4-224325234?hl=ko' }
+
 const milestoneAdditions: Milestone[] = [
   {
     date: '2025-10-27', dateNote: '公布日', category: '实体成绩',
@@ -9,15 +14,36 @@ const milestoneAdditions: Milestone[] = [
   },
   {
     date: '2026-02-21', category: '标志性事件',
-    title: '在首尔举行首场粉丝见面会《HEARTS 2 HOUSE》',
-    detail: '2 月 21 日及 22 日在首尔奥林匹克公园奥林匹克厅举行两场。',
-    sources: [{ label: 'Weverse 活动公告', url: 'https://weverse.io/hearts2hearts/notice/32431' }],
+    title: '《HEARTS 2 HOUSE》首尔第 1 场',
+    detail: '已举办。2026 Hearts2Hearts FANMEETING <HEARTS 2 HOUSE> 第 1 场，当地日期 2026.02.21，韩国首尔 · 奥林匹克公园 Olympic Hall。',
+    sources: [seoulFanmeetingNotice, seoulFanmeetingRecap],
+  },
+  {
+    date: '2026-02-22', category: '标志性事件',
+    title: '《HEARTS 2 HOUSE》首尔第 2 场',
+    detail: '已举办。2026 Hearts2Hearts FANMEETING <HEARTS 2 HOUSE> 第 2 场，当地日期 2026.02.22，韩国首尔 · 奥林匹克公园 Olympic Hall。',
+    sources: [seoulFanmeetingNotice, seoulFanmeetingRecap],
   },
   {
     date: '2026-03-19', category: '标志性事件',
-    title: '《HEARTS 2 HOUSE》北美 Showcase 开始',
-    detail: '当地时间 3 月 19 日在布鲁克林 Paramount 开场，3 月 22 日在洛杉矶 The Wiltern 举行第二站。',
-    sources: [{ label: 'Weverse 北美日程', url: 'https://weverse.io/hearts2hearts/notice/32514?hl=ko' }],
+    title: '《HEARTS 2 HOUSE》北美 Showcase 布鲁克林站',
+    detail: '已举办。2026 Hearts2Hearts Premiere Showcase <HEARTS 2 HOUSE> in North America，当地日期 2026.03.19，美国纽约市布鲁克林 · Brooklyn Paramount。',
+    sources: [northAmericaShowcaseNotice, northAmericaShowcaseRecap],
+  },
+  {
+    date: '2026-03-22', category: '标志性事件',
+    title: '《HEARTS 2 HOUSE》北美 Showcase 洛杉矶站',
+    detail: '已举办。2026 Hearts2Hearts Premiere Showcase <HEARTS 2 HOUSE> in North America，当地日期 2026.03.22，美国洛杉矶 · The Wiltern。',
+    sources: [northAmericaShowcaseNotice, northAmericaShowcaseRecap],
+  },
+  {
+    date: '2026-03-28', category: '标志性事件',
+    title: '《HEARTS 2 HOUSE》雅加达站',
+    detail: '已举办。2026 Hearts2Hearts FANMEETING <HEARTS 2 HOUSE> in JAKARTA，当地日期 2026.03.28，印度尼西亚雅加达 · Tennis Indoor Senayan。',
+    sources: [
+      { label: 'Weverse 雅加达场公告', url: 'https://weverse.io/hearts2hearts/notice/32887' },
+      { label: '雅加达官方演后幕后', url: 'https://www.youtube.com/watch?v=FixMQXZWzuw' },
+    ],
   },
   {
     date: '2026-05-22', category: '音源与播放',
