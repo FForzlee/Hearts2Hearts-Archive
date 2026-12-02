@@ -202,6 +202,14 @@ type TrackDetails = {
   releaseHistory?: { description: string; sources: Source[] }
 }
 
+type EditionDetails = {
+  name: string
+  note?: string
+  fixed: string[]
+  random: string[]
+  source: Source
+}
+
 export type Release = {
   id: string
   title: string
@@ -215,9 +223,12 @@ export type Release = {
   tracks?: string[]
   trackDetails?: Partial<Record<string, TrackDetails>>
   editions?: string[]
+  editionDetails?: EditionDetails[]
+  storeBenefits?: { channel: string; detail: string; source: Source }[]
 }
 
 const focusCreditsUrl = 'https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01'
+const focusJapanBenefits = { label: '环球音乐日本限定特典公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/' }
 
 export const releases: Release[] = [
   {
@@ -304,9 +315,53 @@ export const releases: Release[] = [
     },
     additionalSources: [
       { label: 'SMTOWN 实体专辑', url: 'https://en.smtownandstore.com/category/h2hfocus/2923/' },
-      { label: '日本限定特典公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/' },
+      focusJapanBenefits,
     ],
     editions: ['数字发行（2025.10.20）', 'Photobook Ver. / Rule Book Ver. / SMini Ver.', '日本限定特典版（2025.11.21）'],
+    editionDetails: [
+      {
+        name: 'Photobook Ver.',
+        note: '三种封面。三款共用写真内页与各随机封入的款式，CD-R 印面随封面版本变化。',
+        fixed: ['封面 1 款', '写真册 1 册（88 页）', 'CD-R 1 张'],
+        random: ['明信片 1 张（8 选 1）', '贴纸 1 张（4 选 1）', '折叠海报 1 张（3 选 1）', '个人小卡 1 张（8 选 1）', '团体小卡 1 张（3 选 1）'],
+        source: { label: 'Weverse Shop 规格', url: 'https://shop.weverse.io/en/shop/USD/artists/213/sales/46753' },
+      },
+      {
+        name: 'Rule Book Ver.',
+        fixed: ['包装 1 款', '写真册 1 册（44 页）', 'Mini CD-R 1 张', '明信片 18 张（全套）', '别针徽章 1 枚', '折叠歌词海报 1 张'],
+        random: ['插画贴纸 A 1 张（6 选 1）', '插画贴纸 B 1 张（8 选 1）', '个人小卡 1 张（8 选 1）', '小分队小卡 1 张（4 选 1）'],
+        source: { label: 'Weverse Shop 规格', url: 'https://shop.weverse.io/en/shop/USD/artists/213/sales/46752' },
+      },
+      {
+        name: 'SMini Ver.',
+        note: '八种封面。Music NFC CD 需用支持 NFC 的手机和 Smart Music Card 应用读取。',
+        fixed: ['封面 1 款', '钥匙扣珠链 1 条', 'Music NFC CD 1 张'],
+        random: ['个人小卡 1 张（8 选 1）'],
+        source: { label: 'Weverse Shop 规格', url: 'https://shop.weverse.io/en/shop/USD/artists/213/sales/45587' },
+      },
+    ],
+    storeBenefits: [
+      {
+        channel: 'SMTOWN &STORE · Photobook Special Gift',
+        detail: '活动商品每张附未公开自拍小卡 1 张（8 选 1）。',
+        source: { label: '活动商品页', url: 'https://smtownandstore.com/product/special-gift-event-hearts2hearts-the-1st-mini-album-focus-photobook-ve/27571/' },
+      },
+      {
+        channel: 'SMTOWN &STORE · SMini Lucky Draw',
+        detail: 'Lucky Draw 活动商品每张附该活动未公开自拍小卡 1 张（8 选 1）。',
+        source: { label: '活动商品页', url: 'https://smtownandstore.com/product/detail.html?product_no=27647' },
+      },
+      {
+        channel: '日本限定 · 店铺自拍小卡',
+        detail: 'UNIVERSAL MUSIC STORE、Weverse Shop、HMV（含 @Loppi、网店）和 Tower Records（含网店）的活动商品，每张先到先得附 1 张。每店各有 9 款，四店图案各异。',
+        source: focusJapanBenefits,
+      },
+      {
+        channel: '日本限定 · 抽选序列号',
+        detail: '上述四个渠道及 ec board Hearts2Hearts STORE 的活动商品，每张先到先得附抽选用序列号 1 个。',
+        source: focusJapanBenefits,
+      },
+    ],
   },
   {
     id: 'focus-remixes',

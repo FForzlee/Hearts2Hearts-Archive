@@ -369,6 +369,16 @@ svg { flex: none; }
 .track-credits dt { color: var(--muted); }
 .track-credits dd { margin: 0; }
 .track-release-history { margin-top: 9px; font-size: .9rem; }
+.edition-details { display: grid; gap: 6px; margin-block: 9px; }
+.edition-details details, .edition-benefits { padding: 8px 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.edition-details summary, .edition-benefits summary { color: var(--accent-text); font-weight: 750; cursor: pointer; }
+.edition-config { padding-top: 6px; font-size: .9rem; }
+.edition-config dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 5px 10px; margin: 0 0 7px; }
+.edition-config dt { color: var(--muted); font-weight: 700; }
+.edition-config dd { margin: 0; }
+.edition-config ul { margin: 0; padding-inline-start: 1.1em; }
+.edition-benefits > ul { display: grid; gap: 9px; margin: 8px 0 0; padding-inline-start: 1.1em; font-size: .9rem; }
+.edition-benefits p { margin-bottom: 2px; }
 .timeline { max-width: 1010px; }
 .timeline-year + .timeline-year { margin-top: 25px; }
 .timeline-year h2 { font: 400 3.4rem/1 var(--display); color: var(--accent-text); }

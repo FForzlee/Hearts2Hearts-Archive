@@ -72,6 +72,20 @@
 - Gemini 的 `7895cff` 和 `22b79bc` 从共同基线分出，合入 `codex/content-sol` 并保留原提交。成员详情显示个人与小分队活动，大事记原入口保留，团综分区收录《둘셋하투하》EP.0–EP.9 的分集导航。
 - `pnpm build` 通过。Chrome 1440 和 390 px 复查歌曲档案、舞台编年、八位成员详情与多人记录、十集标题和时间戳链接参数、其他简版团综。分集时间落点内容将在最终集成时抽查。
 
+## 07 FOCUS 实体唱片版本档案
+
+2026-12-02 在 `/albums?release=focus` 的「发行版本与配置」增加三个可展开版本。每项数量按单份专辑计算，购买套组时仍以每份包装的固定配置和随机池为准。
+
+| 版本 | 固定配置 | 随机封入（各 1 件） | 依据 |
+| --- | --- | --- | --- |
+| Photobook | 三款封面各自搭配对应印面的 CD-R，均含 88 页写真册。 | 明信片 8 选 1、贴纸 4 选 1、折叠海报 3 选 1、个人小卡 8 选 1、团体小卡 3 选 1。三款共用随机池。 | [Weverse Shop 商品规格](https://shop.weverse.io/en/shop/USD/artists/213/sales/46753) |
+| Rule Book | 单款包装、44 页写真册、Mini CD-R、全套 18 张明信片、别针徽章、折叠歌词海报。 | 插画贴纸 A 6 选 1、插画贴纸 B 8 选 1、个人小卡 8 选 1、小分队小卡 4 选 1。 | [Weverse Shop 商品规格](https://shop.weverse.io/en/shop/USD/artists/213/sales/46752) |
+| SMini | 八款封面各装钥匙扣珠链及 Music NFC CD，使用兼容手机和 Smart Music Card 应用读取。 | 个人小卡 8 选 1。 | [Weverse Shop 商品规格](https://shop.weverse.io/en/shop/USD/artists/213/sales/45587)、[环球音乐读取说明](https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/) |
+
+- 店铺特典独立成节，记录 SMTOWN &STORE 的 Photobook Special Gift 与 SMini Lucky Draw，以及日本地区的四店自拍卡和五渠道抽选序列号。盒内随机池与活动赠品分别按商品页的条件记录。[Photobook 活动](https://smtownandstore.com/product/special-gift-event-hearts2hearts-the-1st-mini-album-focus-photobook-ve/27571/)、[SMini 活动](https://smtownandstore.com/product/detail.html?product_no=27647)、[日本限定特典](https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/)
+- 三个指定版本的盒内清单均有官方规格。本次范围为这三版及已核的渠道特典，Heart Locket 和其他店铺批次留待扩充。
+- `pnpm build` 通过。Chrome 1440 和 390 px 下通过专辑深链、三版展开、键盘展开、渠道特典及无横向溢出检查。其他发行仍显示简版版本清单。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。
