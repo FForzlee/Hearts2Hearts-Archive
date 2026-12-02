@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Lo
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { readMemberEntries, webUrl, type Entry } from './collection'
-import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type MemberPhotoSet } from './data'
+import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
@@ -179,6 +179,9 @@ export function MemberPage() {
   const fancams = related.filter((entry) => entry.kind === 'fancam')
   const photos = related.filter((entry) => entry.kind === 'photo')
   const stagePick = memberStagePicks[member.id]
+  const activities = memberActivities
+    .filter((item) => item.members.includes(member.id))
+    .sort((first, second) => second.date.localeCompare(first.date))
   return <section className="interior-page">
     <Link to="/members" className="text-link back-link"><ChevronLeft size={16} aria-hidden="true" /> 全部成员</Link>
     <div className="profile-card" key={member.id}>
@@ -212,6 +215,49 @@ export function MemberPage() {
       <SourceLink href={stagePick.url}>{stagePick.title} · {stagePick.source}</SourceLink>
       <p>{stagePick.reason}</p>
     </section>}
+    <section className="backup-panel member-activities" aria-labelledby="member-activities-heading">
+      <div className="collection-panel-head">
+        <h2 id="member-activities-heading"><CalendarDays size={18} aria-hidden="true" /> 个人与小分队活动年表</h2>
+        <span className="muted">{activities.length > 0 ? `${activities.length} 项公开记录` : '待补充'}</span>
+      </div>
+      {activities.length > 0 ? (
+        <ol className="member-activity-list">
+          {activities.map((item) => {
+            const coParticipants = item.members
+              .filter((id) => id !== member.id)
+              .map((id) => members.find((person) => person.id === id))
+              .filter((person): person is Member => Boolean(person))
+            return <li className="member-activity-item" key={item.id}>
+              <div className="member-activity-date">
+                <time dateTime={item.date}>{displayDate(item.date)}</time>
+                <span className="milestone-date-note">{item.dateNote}</span>
+              </div>
+              <div className="member-activity-body">
+                <div className="member-activity-tags">
+                  <span className="timeline-type">{item.category}</span>
+                  <span className="member-activity-role">{item.role}</span>
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.summary}</p>
+                {coParticipants.length > 0 && (
+                  <div className="member-activity-partners">
+                    <span className="muted">同场成员：</span>
+                    {coParticipants.map((partner) => (
+                      <Link className="position-member-pill" key={partner.id} to={`/members/${partner.id}`}>{partner.name}</Link>
+                    ))}
+                  </div>
+                )}
+                <div className="panel-links timeline-sources">
+                  {item.sources.map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
+                </div>
+              </div>
+            </li>
+          })}
+        </ol>
+      ) : (
+        <p className="muted">该成员的公开活动资料待补充</p>
+      )}
+    </section>
     <div className="era-collections member-collections">
       <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 成员直拍</h2><Link className="text-link" to={`/fancams?member=${member.id}&add=1`}>添加直拍</Link></div>
         {fancams.map((entry) => {

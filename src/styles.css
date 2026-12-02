@@ -268,6 +268,17 @@ svg { flex: none; }
 .profile-facts dt { color: var(--muted); font-size: .875rem; }
 .profile-facts dd { font-weight: 700; }
 .profile-info > .panel-links { margin-top: 18px; }
+.member-activities { max-width: 1010px; margin-top: 20px; }
+.member-activity-list { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; gap: 10px; }
+.member-activity-item { display: grid; grid-template-columns: 106px minmax(0, 1fr); align-items: start; gap: 8px 16px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--bg); }
+.member-activity-date { display: grid; gap: 2px; }
+.member-activity-date time { font-size: .84rem; font-weight: 750; color: var(--accent-text); }
+.member-activity-body { display: grid; gap: 5px; min-width: 0; }
+.member-activity-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.member-activity-role { font-size: .76rem; font-weight: 750; color: var(--accent-text); background: var(--accent-soft); padding: 2px 9px; border-radius: 99px; }
+.member-activity-body h3 { font-size: 1.02rem; overflow-wrap: anywhere; }
+.member-activity-body p { line-height: 1.6; font-size: .9rem; }
+.member-activity-partners { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: .82rem; }
 .member-collections { max-width: 1010px; margin-top: 20px; }
 .member-fancam-row { display: grid; gap: 3px; width: 100%; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
 .member-fancam-row:last-child { border-bottom: 0; padding-bottom: 0; }
@@ -303,12 +314,25 @@ svg { flex: none; }
 .calendar-more { margin-top: 12px; }
 .archive-page .timeline-year h2 { font: 700 1.25rem/1.3 var(--sans); display: inline-flex; align-items: center; gap: 8px; }
 .variety-card h2 { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
+.variety-card-featured { grid-column: 1 / -1; }
 .variety-episodes { display: grid; gap: 7px; width: 100%; }
+.variety-episodes-rich { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
 .variety-episode { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); font-size: .85rem; }
 .variety-episode:hover { border-color: var(--accent); }
-.variety-episode svg { color: var(--accent-text); }
+.variety-episode svg, .variety-episode-head svg { color: var(--accent-text); }
 .variety-episode span { overflow-wrap: anywhere; }
-.variety-episode time { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.variety-episode time, .variety-episode-head time { color: var(--muted); font-size: .78rem; white-space: nowrap; }
+.variety-episode-rich { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.variety-episode-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 8px; color: var(--text); font-size: .88rem; }
+.variety-episode-head svg { margin-top: 3px; }
+.variety-episode-head:hover strong { color: var(--accent-text); }
+.variety-episode-titles { display: grid; gap: 3px; min-width: 0; }
+.variety-episode-titles strong { font-size: .92rem; line-height: 1.4; overflow-wrap: anywhere; }
+.variety-episode-origin { color: var(--muted); font-size: .74rem; line-height: 1.45; overflow-wrap: anywhere; }
+.variety-episode-summary { margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.55; }
+.variety-highlights { display: flex; flex-wrap: wrap; gap: 6px; }
+.variety-highlight-link { display: inline-flex; align-items: center; padding: 3px 9px; border: 1px solid var(--hero-line); border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); font-size: .75rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.variety-highlight-link:hover { border-color: var(--accent); }
 .official-matrix { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 11px; }
 .official-chip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
 .official-chip:hover { border-color: var(--accent); }
@@ -557,6 +581,7 @@ svg { flex: none; }
   .member-label { justify-content: space-between; }
   .album-grid, .photo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .era-body { grid-template-columns: 1fr; }
+  .variety-episodes-rich { grid-template-columns: 1fr; }
   .official-matrix, .position-lines-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -624,6 +649,10 @@ svg { flex: none; }
   .timeline-year li > div { grid-column: 1 / -1; grid-row: 2; }
   .timeline-year .text-link { grid-column: 2; grid-row: 1; }
   .timeline-year { --axis-dot-top: 16px; }
+  .member-activity-item { grid-template-columns: 1fr; padding: 12px; }
+  .member-activity-date { display: flex; align-items: baseline; gap: 8px; }
+  .variety-episode-head { grid-template-columns: auto minmax(0, 1fr); }
+  .variety-episode-head time { grid-column: 2; }
 }
 
 @media (max-width: 370px) {

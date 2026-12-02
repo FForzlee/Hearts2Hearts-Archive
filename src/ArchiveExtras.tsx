@@ -236,20 +236,56 @@ function ArchiveVariety() {
         <Heading label="团综与自制节目" chineseFirst>Variety &amp; <i>Series</i></Heading>
       </div>
       <div className="backup-grid variety-grid">
-        {varietySeries.map((series) => <article className="backup-panel variety-card" key={series.id}>
-          <div className="collection-panel-head">
-            <div><span className="timeline-type">{series.subtitle}</span><h2><Tv size={17} aria-hidden="true" /> {series.title}</h2></div>
-            <SourceLink href={`https://www.youtube.com/playlist?list=${series.playlistId}`}>播放列表</SourceLink>
-          </div>
-          <p>{series.description}</p>
-          <div className="variety-episodes">
-            {series.episodes.map((ep) => <a className="variety-episode" key={ep.videoId} href={`https://www.youtube.com/watch?v=${ep.videoId}`} target="_blank" rel="noreferrer">
-              <Play size={14} aria-hidden="true" />
-              <span>{ep.label}</span>
-              <time dateTime={ep.date}>{displayDate(ep.date)}</time>
-            </a>)}
-          </div>
-        </article>)}
+        {varietySeries.map((series) => {
+          const hasEpisodeGuide = series.episodes.some((ep) => Boolean(ep.summary || ep.originalTitle || ep.highlights?.length))
+          return (
+            <article className={hasEpisodeGuide ? 'backup-panel variety-card variety-card-featured' : 'backup-panel variety-card'} key={series.id}>
+              <div className="collection-panel-head">
+                <div><span className="timeline-type">{series.subtitle}</span><h2><Tv size={17} aria-hidden="true" /> {series.title}</h2></div>
+                <SourceLink href={`https://www.youtube.com/playlist?list=${series.playlistId}`}>播放列表</SourceLink>
+              </div>
+              <p>{series.description}</p>
+              <div className={hasEpisodeGuide ? 'variety-episodes variety-episodes-rich' : 'variety-episodes'}>
+                {series.episodes.map((ep) => (
+                  hasEpisodeGuide ? (
+                    <div className="variety-episode-rich" key={ep.videoId}>
+                      <a className="variety-episode-head" href={`https://www.youtube.com/watch?v=${ep.videoId}`} target="_blank" rel="noreferrer">
+                        <Play size={14} aria-hidden="true" />
+                        <div className="variety-episode-titles">
+                          <strong>{ep.label}</strong>
+                          {ep.originalTitle && <span className="variety-episode-origin" lang="ko">{ep.originalTitle}</span>}
+                        </div>
+                        <time dateTime={ep.date}>{displayDate(ep.date)}</time>
+                      </a>
+                      {ep.summary && <p className="variety-episode-summary">{ep.summary}</p>}
+                      {ep.highlights && ep.highlights.length > 0 && (
+                        <div className="variety-highlights" aria-label="精彩片段时间戳">
+                          {ep.highlights.map((item) => (
+                            <a
+                              className="variety-highlight-link"
+                              key={item.seconds}
+                              href={`https://www.youtube.com/watch?v=${ep.videoId}&t=${item.seconds}s`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {item.label}
+                            </a>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <a className="variety-episode" key={ep.videoId} href={`https://www.youtube.com/watch?v=${ep.videoId}`} target="_blank" rel="noreferrer">
+                      <Play size={14} aria-hidden="true" />
+                      <span>{ep.label}</span>
+                      <time dateTime={ep.date}>{displayDate(ep.date)}</time>
+                    </a>
+                  )
+                ))}
+              </div>
+            </article>
+          )
+        })}
       </div>
     </section>
   )
