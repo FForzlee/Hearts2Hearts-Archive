@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProp
 import { ChevronLeft, ChevronRight, Disc3, ExternalLink, ImageOff, Sparkles, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { displayDate, media, mediaThumbnail, memberPhotoSets, memberPhotoVariant, memberPhotoVariantForSource, resolveMediaUrl, type Member, type MemberPhotoSet, type Release } from './data'
-import { webUrl, type Entry } from './collection'
+import { webUrl, type MediaEntry } from './mediaCatalog'
 import type { MemberPhotoSwap } from './memberPhotos'
 
 export function EyesHeart({ className = '' }: { className?: string }) {
@@ -78,27 +78,12 @@ const bundledCollectionThumbnails = new Map(
     .map((name) => [media(name), mediaThumbnail(name)]),
 )
 
-function useCollectionImage(entry?: Entry) {
-  const upload = entry?.imageFile
-  const [file, setFile] = useState<{ source: Blob; url: string } | null>(null)
-  useEffect(() => {
-    if (!upload) {
-      setFile(null)
-      return
-    }
-    const url = URL.createObjectURL(upload)
-    setFile({ source: upload, url })
-    return () => URL.revokeObjectURL(url)
-  }, [upload])
-  if (upload) {
-    const url = file?.source === upload ? file.url : undefined
-    return { thumb: url, gallery: undefined, detail: url, original: url }
-  }
+function useCollectionImage(entry?: MediaEntry) {
   const src = entry?.imageUrl ?? ''
   return memberPhotoVariantForSource(src) ?? { thumb: bundledCollectionThumbnails.get(src) ?? src, gallery: undefined, detail: src, original: undefined }
 }
 
-export function CollectionImage({ entry, eager = false, size = 'thumb' }: { entry: Entry; eager?: boolean; size?: 'thumb' | 'gallery' | 'detail' }) {
+export function CollectionImage({ entry, eager = false, size = 'thumb' }: { entry: MediaEntry; eager?: boolean; size?: 'thumb' | 'gallery' | 'detail' }) {
   const image = useCollectionImage(entry)
   return <Photo src={size === 'gallery' ? image.gallery ?? image.thumb : image[size]} alt={entry.title} eager={eager} />
 }
@@ -117,7 +102,7 @@ function galleryOriginTransform(dialog: HTMLDialogElement, stage: HTMLElement | 
   return `translate(${x}px, ${y}px) scale(${xScale}, ${yScale})`
 }
 
-export function PhotoLightbox({ photos, selected, onSelect, onClose, origin }: { photos: Entry[]; selected: string; onSelect: (id: string) => void; onClose: () => void; origin?: HTMLButtonElement }) {
+export function PhotoLightbox({ photos, selected, onSelect, onClose, origin }: { photos: MediaEntry[]; selected: string; onSelect: (id: string) => void; onClose: () => void; origin?: HTMLButtonElement }) {
   const touch = useRef<{ x: number; y: number } | null>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const dialogRef = useRef<HTMLDialogElement | null>(null)

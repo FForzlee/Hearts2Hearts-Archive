@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { calendarUrl, displayDate } from './data'
-import { webUrl } from './collection'
+import { webUrl } from './mediaCatalog'
 import calendar from './h2hCalendarEvents.json'
 import { Heading, SourceLink } from './ui'
 
