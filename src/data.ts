@@ -1216,3 +1216,141 @@ export const varietySeries: VarietySeries[] = [
     ],
   },
 ]
+
+export type ProductionNoteEvidenceKind = '当事人亲述' | '画面可见'
+
+export type ProductionNotePoint = {
+  kind: ProductionNoteEvidenceKind
+  speaker?: string
+  text: string
+  sources: readonly Source[]
+}
+
+export type ProductionNoteSection = {
+  id: string
+  title: string
+  subtitle: string
+  points: readonly ProductionNotePoint[]
+}
+
+export type ComebackProductionNote = {
+  title: string
+  lead: string
+  sections: readonly ProductionNoteSection[]
+}
+
+export const releaseProductionNotes: Partial<Record<string, ComebackProductionNote>> = {
+  focus: {
+    title: '《FOCUS》制作手记',
+    lead: '整理自《FOCUS》录音室幕后、编舞练习室、MV 三日实拍花絮，以及发行媒体 Showcase 与 Wonderland 专访等公开一手资料。每条记录按「当事人亲述」与「画面可见」区分证据，并附可直接定位至原视频分秒或报道原文的来源。',
+    sections: [
+      {
+        id: 'vocal-recording',
+        title: '一、冷冽 House 音色与录音室雕琢',
+        subtitle: '声音录制 · 女低音本音契合与英文咬字打磨',
+        points: [
+          {
+            kind: '当事人亲述',
+            speaker: 'JIWOO · YE-ON',
+            text: 'JIWOO 在 Wonderland 专访中将首张迷你专辑《FOCUS》形容为“一张记录 Hearts2Hearts 真实模样的快照（a snapshot of who Hearts2Hearts really are）”，称主打曲是“冷酷又时髦的 House 曲目（cool and chic house track）”；YE-ON 则解释曲名代表“全世界把目光聚焦到我们身上的瞬间”。',
+            sources: [{ label: 'Wonderland 专访（2025.10.29）', url: 'https://www.wonderlandmagazine.com/2025/10/29/interview-hearts2hearts/' }],
+          },
+          {
+            kind: '当事人亲述',
+            speaker: 'JIWOO',
+            text: 'JIWOO 在录音室亲述，自己的本音原本偏向女低音，练习生时期声乐老师便常让她跟唱低音歌曲；但从《The Chase》到《STYLE》曲风偏明亮轻快，她一直努力抬高音调贴合歌曲。直到录完《FOCUS》，指导老师肯定道“幸好这个组合里有女低音”，让她首次真正发挥出自己的音域优势。',
+            sources: [{ label: 'FOCUS 录音幕后 · 27:14', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=1634s' }],
+          },
+          {
+            kind: '当事人亲述',
+            speaker: 'YE-ON · A-NA · CARMEN · STELLA · IAN',
+            text: 'YE-ON 点名感谢合作多次且氛围亲切的声乐指导 JSONG 老师（同见于《Flutter》作曲署名）；负责前奏的 A-NA 监棚时自问 Intro Chorus 是否“听起来太善良”并加气泡音录出对比版；CARMEN 坦言不能唱得太开朗、须以平淡感消化，直言“真的是最难的歌曲”；STELLA 获作曲老师与 A&R 赞为“王牌（Ace）”，称 Pre-Chorus 1“世界减去你 那太无趣”是写给 S2U 的告白；IAN 指出老师要求带着“Queen / Chic / Dodo / 冰冷”的心态去唱。',
+            sources: [
+              { label: 'YE-ON 谈 JSONG · 06:30', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=390s' },
+              { label: 'A-NA 前奏试唱 · 13:28', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=808s' },
+              { label: 'CARMEN 访谈 · 18:18', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=1098s' },
+              { label: 'STELLA 解读歌词 · 23:45', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=1425s' },
+              { label: 'IAN 谈心态 · 31:59', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=1919s' },
+            ],
+          },
+          {
+            kind: '画面可见',
+            speaker: 'YUHA · YE-ON · JUUN · CARMEN · STELLA',
+            text: '第一棒 YUHA 身穿红字白 T 恤在蓝紫灯光棚内反复微调“My subject”气泡音并去掉“那~色调”颤音；YE-ON 练唱“but you”因连读听感偏“Few”而伴着节拍重录“view”；JUUN 与压轴的 IAN 各自在棚内反复攻克“anything”的“th”送气咬字；CARMEN 戴棒球帽与黑框眼镜在紫光棚内对照歌词扣紧“I cannot”的“n”音，随后留下来与 STELLA 合录发力版“Hey”chant。',
+            sources: [
+              { label: 'YUHA 首棒调音 · 00:22', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=22s' },
+              { label: 'YE-ON 节拍咬字 · 04:57', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=297s' },
+              { label: 'JUUN 反复练 th · 07:46', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=466s' },
+              { label: 'CARMEN 棚内 · 15:45', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=945s' },
+              { label: 'STELLA 合唱 chant · 19:38', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=1178s' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'choreo-sync',
+        title: '二、锁舞根底与八人刀群舞细节对齐',
+        subtitle: '编舞与舞台 · 练习室构图与手势角度统一',
+        points: [
+          {
+            kind: '当事人亲述',
+            speaker: 'JUUN · YUHA',
+            text: '录音时尚未学习编舞的 JUUN 在棚内已听感预判舞蹈会加入 House steps 与 Voguing 等元素；进入正式练习室后，YUHA 介绍“我们的《FOCUS》编舞是以锁舞（Locking）为基础的编舞”，并回忆练习生时期上完锁舞课全员胳膊酸痛，还曾与 JUUN 两人一起上过 Crump 舞蹈课。',
+            sources: [
+              { label: 'JUUN 录音期预判 · 10:41', url: 'https://www.youtube.com/watch?v=XVdM_RZGnok&t=641s' },
+              { label: 'YUHA 谈锁舞基础 · 14:03', url: 'https://www.youtube.com/watch?v=_xqnBLjzdzQ&t=843s' },
+            ],
+          },
+          {
+            kind: '当事人亲述',
+            speaker: 'A-NA · JIWOO · CARMEN · STELLA（媒体 Showcase）',
+            text: '2025 年 10 月 20 日首尔发行媒体 Showcase 上，A-NA 表示“多成员阵容爆发的能量与‘刀群舞’正是 Hearts2Hearts 的魅力”；JIWOO 对比出道初称守住刀群舞的同时学会了更从容地享受舞台；CARMEN 把配合归功于练习生时期共同积淀的信任；STELLA 则提到出道初忙着找镜头，如今懂得和观众眼神互动、带动呼应。',
+            sources: [{ label: 'iMBC 媒体 Showcase 报道（2025.10.20）', url: 'https://www.imbc.com/broad/enews/view.html?idx=480929' }],
+          },
+          {
+            kind: '画面可见',
+            speaker: '全体成员 · 练习室细节课',
+            text: '浅灰白色镜面练习室内，全员身穿私服围绕 A-NA 连手列阵起手前奏队形；进入细节校准课，队长 JIWOO 询问手臂放落动作走直线还是波浪，指导老师拍板“按肩线直接放下来”；另一段镜前核对中，团队把原本握拳、摊掌不一的动作统一改为“手掌并竖起食指”。',
+            sources: [
+              { label: '前奏围绕 A-NA 列阵 · 00:27', url: 'https://www.youtube.com/watch?v=_xqnBLjzdzQ&t=27s' },
+              { label: 'JIWOO 确认肩线 · 08:21', url: 'https://www.youtube.com/watch?v=_xqnBLjzdzQ&t=501s' },
+              { label: '统一竖起食指手势 · 23:18', url: 'https://www.youtube.com/watch?v=_xqnBLjzdzQ&t=1398s' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'mv-filming',
+        title: '三、威亚动作戏与三日实拍的视觉蜕变',
+        subtitle: '视觉概念 · 从校园设定到暗色芭蕾与烟花尾场',
+        points: [
+          {
+            kind: '当事人亲述',
+            speaker: 'A-NA · JUUN · CARMEN',
+            text: 'A-NA 谈及这是团队首次在 MV 加入动作戏并提前练威亚，想借此展现“我也可以成为很酷的女生”；JUUN 透露自己看到 aespa 前辈在 MV 里吊威亚的花絮后便一直向往；次日更换造型后，CARMEN 欣喜地表示暗黑帅气风是早就想尝试的概念；A-NA 与成员们在末场烟花布景旁对比过往“清纯校园少女”MV，坦言动作戏、暗色变身与焰火收尾带来了新鲜蜕变。',
+            sources: [
+              { label: '动作戏初体验 · 00:42', url: 'https://www.youtube.com/watch?v=WyeJAh9iIIY&t=42s' },
+              { label: 'JUUN 谈威亚憧憬 · 06:26', url: 'https://www.youtube.com/watch?v=WyeJAh9iIIY&t=386s' },
+              { label: 'A-NA 威亚心声 · 19:20', url: 'https://www.youtube.com/watch?v=WyeJAh9iIIY&t=1160s' },
+              { label: 'CARMEN 谈新造型 · 09:54', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=594s' },
+              { label: '对比清纯前作 · 23:56', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=1436s' },
+            ],
+          },
+          {
+            kind: '画面可见',
+            speaker: '全体成员 · MV 三日实拍现场',
+            text: '全片共拍三天，辗转坡州片场、酒店及乘船抵达的末场外景：包含 JIWOO 与 A-NA 的吊威亚对峙、以 0.5 倍速慢放拍摄的群舞镜头；中后期切换至 JUUN 长美甲变身特写、CARMEN 与 A-NA 同款妆发镜像“双胞胎”及全员“芭蕾 CORE”群舞；JIWOO 顶着强风机吹来的试卷反复补拍，最后全员在仅有 10 次烟花机会的限制下完成夜间焰火群舞收官。',
+            sources: [
+              { label: 'JIWOO 威亚对峙 · 21:05', url: 'https://www.youtube.com/watch?v=WyeJAh9iIIY&t=1265s' },
+              { label: '0.5 倍速慢放群舞 · 24:15', url: 'https://www.youtube.com/watch?v=WyeJAh9iIIY&t=1455s' },
+              { label: 'JUUN 长美甲变身 · 06:11', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=371s' },
+              { label: '双胞胎与芭蕾风 · 11:01', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=661s' },
+              { label: '强风机试卷镜头 · 20:33', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=1233s' },
+              { label: '限 10 次烟花尾场 · 22:38', url: 'https://www.youtube.com/watch?v=RE89HeUXOSM&t=1358s' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+}
