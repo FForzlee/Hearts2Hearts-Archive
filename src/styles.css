@@ -379,6 +379,16 @@ svg { flex: none; }
 .edition-config ul { margin: 0; padding-inline-start: 1.1em; }
 .edition-benefits > ul { display: grid; gap: 9px; margin: 8px 0 0; padding-inline-start: 1.1em; font-size: .9rem; }
 .edition-benefits p { margin-bottom: 2px; }
+
+.tracklist li { min-width: 0; overflow-wrap: anywhere; }
+.tracklist li + li { margin-top: 5px; }
+.track-lyrics-link { display: block; width: fit-content; font-size: .875rem; }
+.track-lyrics-details { margin-block: 3px 8px; }
+.track-lyrics-details summary { width: fit-content; color: var(--accent-text); cursor: pointer; font-size: .875rem; font-weight: 750; }
+.track-lyrics-details summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.track-lyrics-content { display: grid; gap: 8px; margin-top: 6px; padding-block-start: 8px; border-block-start: 1px solid var(--line); }
+.track-lyrics-content iframe { display: block; width: 100%; min-height: 200px; aspect-ratio: 16 / 9; border: 0; background: var(--accent-soft); }
+.track-lyrics-text { white-space: pre-wrap; }
 .timeline { max-width: 1010px; }
 .timeline-year + .timeline-year { margin-top: 25px; }
 .timeline-year h2 { font: 400 3.4rem/1 var(--display); color: var(--accent-text); }
@@ -555,6 +565,8 @@ svg { flex: none; }
 .stage-list .panel-links { margin-top: 2px; }
 .era-tracks { grid-template-columns: minmax(68px, .4fr) minmax(0, 1fr); gap: 12px; }
 .era-cover { width: 100%; }
+.era-tracks:has(.track-lyrics-details) { grid-template-columns: minmax(0, 1fr); }
+.era-tracks:has(.track-lyrics-details) .era-cover { width: min(100%, 112px); }
 .collection-panel-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px; width: 100%; }
 .collection-panel-head h2 { display: inline-flex; align-items: center; gap: 5px; }
 .collection-panel-head h2 svg { color: var(--accent-text); }
@@ -656,6 +668,7 @@ svg { flex: none; }
   .album-booklet { grid-template-columns: minmax(0, 1fr); }
   .album-booklet .release-detail-cover { width: min(52%, 174px); justify-self: center; }
   .album-paper { border-inline-start-width: 1px; border-top: 4px double var(--foil-violet); border-radius: 4px 4px 12px 12px; }
+  .album-dialog:has(.track-lyrics-details) > .modal-body { padding-inline: 12px; }
   .collection-header { align-items: start; flex-direction: column; }
   .collection-tools { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: stretch; gap: 8px; margin-bottom: 14px; }
   .collection-tools .search-box { min-width: 0; }

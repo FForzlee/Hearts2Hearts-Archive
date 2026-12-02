@@ -1,9 +1,10 @@
 import { useCallback, useRef, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
+import { ReleaseTracks } from './ReleaseTracks'
 import type { Release } from './data'
 import { Cover, Modal, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
-const creditRoles = [['lyrics', '作词'], ['composition', '作曲'], ['arrangement', '编曲']] as const
+
 
 type AlbumMotion = {
   dialog: HTMLDialogElement
@@ -143,24 +144,7 @@ export function AlbumDetails({ release, grid, fromList, onClose }: {
         <p>{release.description}</p>
         <ReleaseSources release={release} />
         <h3>曲目</h3>
-        {release.tracks ? <ol className={release.trackDetails ? 'tracklist tracklist-detailed' : 'tracklist'}>
-          {release.tracks.map((track) => {
-            if (!release.trackDetails) return <li key={track}>{track}</li>
-            const details = release.trackDetails[track]
-            const history = details?.releaseHistory
-            return <li key={track}>
-              <strong lang="en">{track}</strong>
-              <dl className="track-credits">{creditRoles.map(([role, label]) => <div key={role}>
-                <dt>{label}</dt><dd>{details?.[role]?.join(' / ') || '暂未核实'}</dd>
-              </div>)}</dl>
-              {details && <div className="panel-links">{details.creditSources.map(({ label, url }) => <SourceLink href={url} key={url}>{label}</SourceLink>)}</div>}
-              {history && <div className="track-release-history">
-                <p>{history.description}</p>
-                <div className="panel-links">{history.sources.map(({ label, url }) => <SourceLink href={url} key={url}>{label}</SourceLink>)}</div>
-              </div>}
-            </li>
-          })}
-        </ol> : <p className="muted">曲目列表待补充</p>}
+        <ReleaseTracks tracks={release.tracks} trackDetails={release.trackDetails} />
         {release.editions && <><h3>发行版本与配置</h3><ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
           {release.editionDetails && <div className="edition-details">
             {release.editionDetails.map(({ name, note, fixed, random, source }) => <details key={name}>

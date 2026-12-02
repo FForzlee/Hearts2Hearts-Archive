@@ -1,5 +1,9 @@
 # CHANGELOG.md — 历史验收记录
 
+## 2026-12-02 本地集成验收
+
+本地 main 合并提交为 `6d99577`，包含 Sol `7541dc4` 与 Gemini `03fe78e`。恢复未提交的歌词功能后，两个构建均通过。在 Pages 子路径用无头 Chrome 核对 16 个入口，覆盖九项内容、八位成员，以及专辑与回归专题的歌词和署名展示。
+
 ## 01 歌曲档案
 
 2026-12-02 在 `/albums?release=focus` 补齐《FOCUS》数字版逐曲资料。以发行方数字版曲目顺序为准，每项署名跟随所列来源的原文。
@@ -99,6 +103,38 @@
 
 - 四首的作词、作曲、编曲及收录关系均已核实。日语版以官方日本发行日为准。实体内页及各平台录音标识（ISRC）待核查，未判断各次收录的母带是否相同。
 - `pnpm build` 通过。Chrome 1440 和 390 px 下测试 `/albums?release=rude`、`/albums?release=rude-jp` 和 `/albums?release=rude-remixes`，核对四首曲名、来源链接、署名和发行关系。复查三个弹窗关闭后回到列表，以及其他发行的原简版曲目。
+
+## 2026-12-02 歌词收录
+
+收录 18 首歌的 21 个正式演唱版本。按页面首选展示方式统计，站内全文 0、官方嵌入 2、站外可读 19、待补 0。两项官方嵌入也提供独立的 Bugs 文字歌词链接。本站尚未取得歌词全文刊载许可。Bugs、Melon 与歌ネット的下列曲目页均在无登录会话中核对到正文，各地区的访问情况仍待实地复测。
+
+| # | 曲目 | 版本 | 展示方式 | 已核对来源 | 核对日期 |
+| --- | --- | --- | --- | --- | --- |
+| 1 | The Chase | 原版 | 官方嵌入 | [YouTube 官方歌词视频](https://www.youtube.com/watch?v=80-Q7b1qaFg) · [Bugs](https://music.bugs.co.kr/track/6290027?wl_ref=list_tr_08_chart) | 2026-12-02 |
+| 2 | Butterflies | 原版 | 官方嵌入 | [YouTube 官方卡拉 OK 歌词视频](https://www.youtube.com/watch?v=baEB2UduZ_M) · [Bugs](https://music.bugs.co.kr/track/6290028?wl_ref=list_tr_08_mab) | 2026-12-02 |
+| 3 | STYLE | 原版 | 站外可读 | [Bugs 单曲版](https://music.bugs.co.kr/track/6316614?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 4 | Pretty Please | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6351094?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 5 | FOCUS | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6363774?wl_ref=list_tr_08_mab) | 2026-12-02 |
+| 6 | Apple Pie | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6363775?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 7 | Flutter | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6363776?wl_ref=list_tr_08_mab) | 2026-12-02 |
+| 8 | Blue Moon | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6363777?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 9 | RUDE! | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6426604?wl_ref=list_tr_08_ar) | 2026-12-02 |
+| 10 | Lemon Tang | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6480884?wl_ref=list_tr_08_chart) | 2026-12-02 |
+| 11 | 15-LOVE | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6480885?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 12 | Baby Steps | 原版 | 站外可读 | [Melon](https://www.melon.com/song/detail.htm?songId=602313596) | 2026-12-02 |
+| 13 | heart emoji (♡) | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6480887?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 14 | Secret Recipe | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6480888?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 15 | ICONIC HEART | 日语原版 | 站外可读 | [歌ネット](https://www.uta-net.com/song/397441/) | 2026-12-02 |
+| 16 | Moonride | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6506509?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 17 | Candy Box Lover | 日语原版 | 站外可读 | [Melon](https://www.melon.com/song/detail.htm?songId=603348000) | 2026-12-02 |
+| 18 | Next Chapter | 原版 | 站外可读 | [Bugs](https://music.bugs.co.kr/track/6512360?wl_ref=list_tr_08_ab) | 2026-12-02 |
+| 19 | RUDE! (Japanese Ver.) | 日语版 | 站外可读 | [歌ネット](https://www.uta-net.com/song/389850/) | 2026-12-02 |
+| 20 | Lemon Tang (Japanese Ver.) | 日语版 | 站外可读 | [歌ネット](https://www.uta-net.com/song/397440/) | 2026-12-02 |
+| 21 | ICONIC HEART (Korean Version) | 韩语版 | 站外可读 | [Melon](https://www.melon.com/song/detail.htm?songId=603284438) | 2026-12-02 |
+
+- 两支视频均由 Hearts2Hearts 官方频道发布，YouTube 的 oEmbed 响应返回对应视频的 iframe。展开后创建 iframe，收起时卸载。原始视频与文字歌词链接始终可在展开内容中使用。
+- Pages 子路径下，用无头 Chrome 对照 15 个发行的专辑弹窗与回归专题。Pretty Please、RUDE! 和日语版的重复收录共用同一条来源，异语版跳转不同页面。《FOCUS (Remixes)》末尾的原版 FOCUS 有歌词链接，11 首混音和 Next Chapter 纯伴奏保留普通曲目行。
+- 在 320、360 和 390 px 模拟视口下检查两种主题、Enter 展开、空格收起，以及长文本示例的分段与换行。阻断播放器后，可用键盘打开原视频链接。Esc 从展开状态关闭专辑弹窗后，焦点返回对应封面。`pnpm build` 与 `pnpm build:pages` 通过。
 
 ## 已完成
 

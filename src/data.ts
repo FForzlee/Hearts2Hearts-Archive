@@ -560,6 +560,59 @@ export const releases: Release[] = [
   },
 ]
 
+export type LyricVersion = {
+  id: string
+  track: string
+  version: '原版' | '日语原版' | '日语版' | '韩语版'
+  checkedOn: string
+} & (
+  | { mode: 'pending'; reason: string }
+  | { mode: 'external'; platform: string; url: string }
+  | { mode: 'embed'; platform: string; url: string; embedUrl: string; videoLabel: string; readingSource: Source }
+  | { mode: 'text'; platform: string; url: string; text: string; credit: string; permission: Source }
+)
+
+const lyricsCheckedOn = '2026-12-02'
+
+const lyricVersions: LyricVersion[] = [
+  {
+    id: 'the-chase', track: 'The Chase', version: '原版', checkedOn: lyricsCheckedOn,
+    mode: 'embed', platform: 'YouTube', videoLabel: '官方歌词视频',
+    url: 'https://www.youtube.com/watch?v=80-Q7b1qaFg',
+    embedUrl: 'https://www.youtube.com/embed/80-Q7b1qaFg?feature=oembed',
+    readingSource: { label: '在 Bugs 查看歌词', url: 'https://music.bugs.co.kr/track/6290027?wl_ref=list_tr_08_chart' },
+  },
+  {
+    id: 'butterflies', track: 'Butterflies', version: '原版', checkedOn: lyricsCheckedOn,
+    mode: 'embed', platform: 'YouTube', videoLabel: '官方卡拉 OK 歌词视频',
+    url: 'https://www.youtube.com/watch?v=baEB2UduZ_M',
+    embedUrl: 'https://www.youtube.com/embed/baEB2UduZ_M?feature=oembed',
+    readingSource: { label: '在 Bugs 查看歌词', url: 'https://music.bugs.co.kr/track/6290028?wl_ref=list_tr_08_mab' },
+  },
+  { id: 'style', track: 'STYLE', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6316614?wl_ref=list_tr_08_ab' },
+  { id: 'pretty-please', track: 'Pretty Please', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6351094?wl_ref=list_tr_08_ab' },
+  { id: 'focus', track: 'FOCUS', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6363774?wl_ref=list_tr_08_mab' },
+  { id: 'apple-pie', track: 'Apple Pie', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6363775?wl_ref=list_tr_08_ab' },
+  { id: 'flutter', track: 'Flutter', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6363776?wl_ref=list_tr_08_mab' },
+  { id: 'blue-moon', track: 'Blue Moon', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6363777?wl_ref=list_tr_08_ab' },
+  { id: 'rude', track: 'RUDE!', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6426604?wl_ref=list_tr_08_ar' },
+  { id: 'lemon-tang', track: 'Lemon Tang', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6480884?wl_ref=list_tr_08_chart' },
+  { id: '15-love', track: '15-LOVE', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6480885?wl_ref=list_tr_08_ab' },
+  { id: 'baby-steps', track: 'Baby Steps', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Melon', url: 'https://www.melon.com/song/detail.htm?songId=602313596' },
+  { id: 'heart-emoji', track: 'heart emoji (♡)', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6480887?wl_ref=list_tr_08_ab' },
+  { id: 'secret-recipe', track: 'Secret Recipe', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6480888?wl_ref=list_tr_08_ab' },
+  { id: 'iconic-heart', track: 'ICONIC HEART', version: '日语原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: '歌ネット', url: 'https://www.uta-net.com/song/397441/' },
+  { id: 'moonride', track: 'Moonride', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6506509?wl_ref=list_tr_08_ab' },
+  { id: 'candy-box-lover', track: 'Candy Box Lover', version: '日语原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Melon', url: 'https://www.melon.com/song/detail.htm?songId=603348000' },
+  { id: 'next-chapter', track: 'Next Chapter', version: '原版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Bugs', url: 'https://music.bugs.co.kr/track/6512360?wl_ref=list_tr_08_ab' },
+  { id: 'rude-jp', track: 'RUDE! (Japanese Ver.)', version: '日语版', checkedOn: lyricsCheckedOn, mode: 'external', platform: '歌ネット', url: 'https://www.uta-net.com/song/389850/' },
+  { id: 'lemon-tang-jp', track: 'Lemon Tang (Japanese Ver.)', version: '日语版', checkedOn: lyricsCheckedOn, mode: 'external', platform: '歌ネット', url: 'https://www.uta-net.com/song/397440/' },
+  { id: 'iconic-heart-kr', track: 'ICONIC HEART (Korean Version)', version: '韩语版', checkedOn: lyricsCheckedOn, mode: 'external', platform: 'Melon', url: 'https://www.melon.com/song/detail.htm?songId=603284438' },
+]
+
+// 按现有曲目名精确关联同一录音，异语版各有独立条目。
+export const lyricsByTrack = new Map(lyricVersions.map((lyrics) => [lyrics.track, lyrics]))
+
 export const featuredReleases = ['chase', 'focus', 'lemon'].map((id) => releases.find((release) => release.id === id)!)
 export const latestRelease = releases.reduce((latest, release) => release.date > latest.date ? release : latest)
 

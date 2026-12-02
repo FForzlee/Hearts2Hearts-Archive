@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from 'react-router-dom'
 import { emptyRewatch, readEntries, readEntry, readRewatch, saveRewatch, type Entry, type Rewatch } from './collection'
 import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
 import { useRevealOnView } from './motion'
+import { ReleaseTracks } from './ReleaseTracks'
 import { CollectionImage, Cover, Heading, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
 const CalendarSchedule = lazy(() => import('./CalendarSchedule'))
@@ -72,7 +73,7 @@ export function EraPage() {
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
         <div>
           <h2>曲目</h2>
-          {release.tracks ? <ol className="tracklist">{release.tracks.map((track) => <li key={track}>{track}</li>)}</ol> : <p>曲目列表待补充</p>}
+          <ReleaseTracks key={release.id} tracks={release.tracks} trackDetails={release.trackDetails} />
           {release.editions && <>
             <h3 className="era-subhead">发行版本与配置</h3>
             <ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
