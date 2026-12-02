@@ -86,6 +86,20 @@
 - 三个指定版本的盒内清单均有官方规格。本次范围为这三版及已核的渠道特典，Heart Locket 和其他店铺批次留待扩充。
 - `pnpm build` 通过。Chrome 1440 和 390 px 下通过专辑深链、三版展开、键盘展开、渠道特典及无横向溢出检查。其他发行仍显示简版版本清单。
 
+## 08 RUDE! 发行版本小史
+
+2026-12-02 复用 01 的专辑曲目署名和发行关系展示。在原版内页按先后链接到后续发行资料，另外在日语版和 Remix 内页标明原曲、曲序及收录作品。
+
+| 官方曲名 | 首次发行与后续收录 | 作词、作曲与编曲 |
+| --- | --- | --- |
+| RUDE! | 2026.02.20 韩语数位单曲，2026.06.22 收录为《Lemon Tang》数字版第 6 首。[原版公告](https://www.universal-music.co.jp/hearts2hearts/news/2026-02-18/)、[收录曲目](https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/) | 作词 박태원 / danke / 이형석。作曲 Sebastian Thott / Maya Rose / Arineh Karimi，编曲 Sebastian Thott。[Genie 逐曲署名](https://www.genie.co.kr/detail/albumInfo?axnm=87287901) |
+| RUDE! (Japanese Ver.) | 2026.03.18 日语数位单曲，后收录为《ICONIC HEART》第 3 首。2026.08.10 数字发行，2026.08.12 发行实体 CD。[首发](https://hearts2heartsofficial.jp/discography/rude_japan/)、[数字收录](https://music.bugs.co.kr/album/4153263?wl_ref=list_ab_01)、[实体收录](https://www.universal-music.co.jp/hearts2hearts/products/upch-80640/) | 原词 Park taewon / danke / Hyungsuk Lee，日语词 Miri / YAGO。作曲 Sebastian Thott / Maya Rose / Arineh Karimi，编曲 Sebastian Thott。[Bugs 逐曲署名](https://music.bugs.co.kr/album/4143410?wl_ref=list_ab_01) |
+| RUDE! (Silly Silky Remix) | 2026.03.27 发行，为《iScreaM Vol.39 : RUDE! Remixes》第 1 首。 | 沿用韩语词曲署名，编曲与编程 Silly Silky，混音 IMLAY / Silly Silky，母带 IMLAY。[Melon 逐曲制作名单](https://www.melon.com/album/detail.htm?albumId=13105373) |
+| RUDE! (yunji Remix) | 2026.03.27 发行，为同张混音单曲第 2 首。 | 沿用韩语词曲署名，编曲、编程与混音 yunji，母带 박경선 @Boost Knob。[Melon 逐曲制作名单](https://www.melon.com/album/detail.htm?albumId=13105373) |
+
+- 四首的作词、作曲、编曲及收录关系均已核实。日语版以官方日本发行日为准。实体内页及各平台录音标识（ISRC）待核查，未判断各次收录的母带是否相同。
+- `pnpm build` 通过。Chrome 1440 和 390 px 下测试 `/albums?release=rude`、`/albums?release=rude-jp` 和 `/albums?release=rude-remixes`，核对四首曲名、来源链接、署名和发行关系。复查三个弹窗关闭后回到列表，以及其他发行的原简版曲目。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。

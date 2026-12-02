@@ -229,6 +229,11 @@ export type Release = {
 
 const focusCreditsUrl = 'https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01'
 const focusJapanBenefits = { label: '环球音乐日本限定特典公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-10-21-2/' }
+const rudeOriginalCredits = { label: 'Genie 韩语原版单曲与署名', url: 'https://www.genie.co.kr/detail/albumInfo?axnm=87287901' }
+const rudeJapaneseRelease = { label: '日本官网日语单曲发行页', url: 'https://hearts2heartsofficial.jp/discography/rude_japan/' }
+const rudeRemixRelease = { label: 'Melon 混音单曲发行页', url: 'https://www.melon.com/album/detail.htm?albumId=13105373' }
+const rudeKoreanLyrics = ['박태원', 'danke', '이형석']
+const rudeComposition = ['Sebastian Thott', 'Maya Rose', 'Arineh Karimi']
 
 export const releases: Release[] = [
   {
@@ -394,6 +399,23 @@ export const releases: Release[] = [
     source: 'https://music.apple.com/us/album/rude-single/1875146814',
     additionalSources: [{ label: '日本官网成绩资料', url: profileSource }],
     tracks: ['RUDE!'],
+    trackDetails: {
+      'RUDE!': {
+        lyrics: rudeKoreanLyrics,
+        composition: rudeComposition,
+        arrangement: ['Sebastian Thott'],
+        creditSources: [rudeOriginalCredits],
+        releaseHistory: {
+          description: '2026.02.20 以韩语数位单曲发行。2026.03.18 推出《RUDE! (Japanese Ver.)》。2026.03.27，《iScreaM Vol.39 : RUDE! Remixes》收录《RUDE! (Silly Silky Remix)》和《RUDE! (yunji Remix)》。韩语原版于 2026.06.22 收录为《Lemon Tang》数字版第 6 首。',
+          sources: [
+            { label: '环球音乐韩语单曲公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2026-02-18/' },
+            rudeJapaneseRelease,
+            rudeRemixRelease,
+            { label: '环球音乐《Lemon Tang》曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/' },
+          ],
+        },
+      },
+    },
   },
   {
     id: 'rude-jp',
@@ -402,8 +424,25 @@ export const releases: Release[] = [
     type: '日语数位单曲',
     description: '组合发行的第一首日语歌曲，先行以数位单曲推出，后收录于日本出道单曲《ICONIC HEART》，并登上《THE FIRST TAKE》。',
     image: 'rude-jp',
-    source: 'https://hearts2heartsofficial.jp/discography/rude_japan/',
+    source: rudeJapaneseRelease.url,
     tracks: ['RUDE! (Japanese Ver.)'],
+    trackDetails: {
+      'RUDE! (Japanese Ver.)': {
+        lyrics: ['原词 Park taewon、danke、Hyungsuk Lee', '日语词 Miri、YAGO'],
+        composition: rudeComposition,
+        arrangement: ['Sebastian Thott'],
+        creditSources: [{ label: 'Bugs 日语版唱片说明', url: 'https://music.bugs.co.kr/album/4143410?wl_ref=list_ab_01' }],
+        releaseHistory: {
+          description: '改编自 2026.02.20 的韩语原版，2026.03.18 首次以日语数位单曲发行。后收录为日本出道单曲《ICONIC HEART》第 3 首，2026.08.10 上线数字版，2026.08.12 发行实体 CD。',
+          sources: [
+            rudeOriginalCredits,
+            rudeJapaneseRelease,
+            { label: '《ICONIC HEART》数字版曲目与日期', url: 'https://music.bugs.co.kr/album/4153263?wl_ref=list_ab_01' },
+            { label: '环球音乐《ICONIC HEART》CD 曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/upch-80640/' },
+          ],
+        },
+      },
+    },
   },
   {
     id: 'rude-remixes',
@@ -412,8 +451,30 @@ export const releases: Release[] = [
     type: '混音发行',
     description: 'ScreaM Records 的 iScreaM 系列第 39 辑，由 Silly Silky 和 yunji 分别为《RUDE!》制作混音。',
     image: 'rude-remixes',
-    source: 'https://www.melon.com/album/detail.htm?albumId=13105373',
+    source: rudeRemixRelease.url,
     tracks: ['RUDE! (Silly Silky Remix)', 'RUDE! (yunji Remix)'],
+    trackDetails: {
+      'RUDE! (Silly Silky Remix)': {
+        lyrics: rudeKoreanLyrics,
+        composition: rudeComposition,
+        arrangement: ['Silly Silky'],
+        creditSources: [{ label: 'Melon 发行资料与制作名单 · 第 1 首', url: rudeRemixRelease.url }],
+        releaseHistory: {
+          description: '以 2026.02.20 的韩语原版为基础，2026.03.27 收录为《iScreaM Vol.39 : RUDE! Remixes》第 1 首。Silly Silky 负责乐器演奏及编程，与 IMLAY 共同混音，IMLAY 负责母带。',
+          sources: [rudeOriginalCredits],
+        },
+      },
+      'RUDE! (yunji Remix)': {
+        lyrics: rudeKoreanLyrics,
+        composition: rudeComposition,
+        arrangement: ['yunji'],
+        creditSources: [{ label: 'Melon 发行资料与制作名单 · 第 2 首', url: rudeRemixRelease.url }],
+        releaseHistory: {
+          description: '以 2026.02.20 的韩语原版为基础，2026.03.27 收录为《iScreaM Vol.39 : RUDE! Remixes》第 2 首。yunji 负责乐器演奏、编程及混音，박경선 @Boost Knob 负责母带。',
+          sources: [rudeOriginalCredits],
+        },
+      },
+    },
   },
   {
     id: 'lemon',

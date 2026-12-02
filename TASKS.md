@@ -6,7 +6,6 @@
 
 ## 待完成
 
-- 08 RUDE! 发行版本小史。
 - 接收 [05 回归制作手记](docs/plans/05-comeback-production-notes.md)后，完成双构建、五个入口验收与交接。
 
 ## 已取消
@@ -16,6 +15,7 @@
 
 ## 最近里程碑
 
+- 08 RUDE! 发行版本小史已完成。[发行与署名核查](docs/CHANGELOG.md#08-rude-发行版本小史)
 - 07 FOCUS 实体唱片版本档案已完成。[配置核查](docs/CHANGELOG.md#07-focus-实体唱片版本档案)
 - 03 成员活动年表与 04 团综分集志已本地集成。
 - 09 打歌一位记录已完成。[节目结果核查](docs/CHANGELOG.md#09-打歌一位记录)
