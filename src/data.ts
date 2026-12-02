@@ -922,26 +922,147 @@ export const milestones: Milestone[] = [
   ...additionalMilestones,
 ]
 
+export type VarietyEpisodeHighlight = {
+  label: string
+  seconds: number
+}
+
+export type VarietyEpisode = {
+  label: string
+  videoId: string
+  date: string
+  originalTitle?: string
+  summary?: string
+  highlights?: VarietyEpisodeHighlight[]
+}
+
 export type VarietySeries = {
   id: string
   title: string
   subtitle: string
   description: string
   playlistId: string
-  episodes: { label: string; videoId: string; date: string }[]
+  episodes: VarietyEpisode[]
 }
 
 export const varietySeries: VarietySeries[] = [
   {
     id: 'twothree-h2h',
     title: '둘셋하투하 (Two-Three H2H)',
-    subtitle: '2026 团体综艺系列',
-    description: '充满欢笑与胜负欲的团体自制综艺，从突袭两天一夜旅行到爆笑教室特辑。',
+    subtitle: '2026 团体综艺系列 · 公开正片 EP.0–EP.9',
+    description: '充满欢笑与胜负欲的团体自制综艺：从改版命名会议出发，经历突袭两天一夜旅行、超能力名牌追击、神明品格考验与爆笑女高教室特辑。',
     playlistId: 'PLHhitGId-8_96Mutvd_sIurOZ9ueBrL-3',
     episodes: [
-      { label: 'EP.1 · 突袭两天一夜旅行！밤새놀자탱', videoId: 'E9aYK1-8m04', date: '2026-06-17' },
-      { label: 'EP.8 · 高考特辑：课堂猜谜与偷吃零食', videoId: 'Dl23K3PGiI4', date: '2026-11-23' },
-      { label: 'EP.9 · 教室大骚动：水果大福接力与木头人', videoId: 'pw83vg3mW-4', date: '2026-11-30' },
+      {
+        label: 'EP.0 · 改版命名会议：是女团吗？猜猜看吧',
+        originalTitle: '걸그룹 맞을까요? 아닐까요? 맞혀 봐~🎶 새 단장 기념! 얼렁뚱땅 개편 회의 | 둘셋하투하 EP.0',
+        videoId: 'VWUfiEFptYY',
+        date: '2026-06-13',
+        summary: '《Hearts Chase》正式更名为《둘셋하투하》的改版筹备会议，成员们轮番提案新节目名并即兴录制开场口播歌。',
+        highlights: [
+          { label: '08:09 提案定名“二三 Hearts2Hearts”', seconds: 489 },
+          { label: '14:56 即兴创作并试唱开场口播歌', seconds: 896 },
+        ],
+      },
+      {
+        label: 'EP.1 · 突袭两天一夜旅行！밤새놀자탱',
+        originalTitle: '아니 어디 가는 거예요? ˗ˏˋ대충격ˎˊ˗ 미치게 놀 준비 되셨습니끄아아악📣 1박 2일 깜짝 올나잇 여행! 밤새놀자탱🍋 | 둘셋하투하 EP.1',
+        videoId: 'E9aYK1-8m04',
+        date: '2026-06-17',
+        summary: '《밤새놀자탱》通宵旅行上篇：结束 5 月 30 日 MEGA 演唱会后成员们被假通告“拐”上巴士，在民宿通过游戏保卫宵夜菜单。',
+        highlights: [
+          { label: '07:52 大巴突袭揭晓两天一夜通宵企划', seconds: 472 },
+          { label: '15:45 民宿宵夜菜单保卫战正式打响', seconds: 945 },
+        ],
+      },
+      {
+        label: 'EP.2 · 凌晨练歌房狂欢与深夜 Girls Talk',
+        originalTitle: '이게 진짜 미라클 모닝? 충격 밤새서 노는 소녀들 실존☀️ 새벽 광기와 함께한 노래방&걸스토크💬 밤새놀자탱🍋 | 둘셋하투하 EP.2',
+        videoId: 'M3bXQeTZOmI',
+        date: '2026-06-24',
+        summary: '《밤새놀자탱》通宵旅行中篇：宵夜大餐之后开启熄灯凌晨练歌房接力，随后在深夜深聊练习生回忆与团队羁绊。',
+        highlights: [
+          { label: '03:20 熄灯凌晨练歌房舞台开唱', seconds: 200 },
+          { label: '12:31 凌晨走心问答：练习生时期与出道心境', seconds: 751 },
+        ],
+      },
+      {
+        label: 'EP.3 · 通宵旅行第二天：早午餐、院子游戏与吃播',
+        originalTitle: '다들 놀랄 수도 있어 내 배 보면😱 밥 먹다 말고 전국 올챙이배 대회(?) 둘째 날 야외 활동&먹방🍽️ 밤새놀자탱🍋 | 둘셋하투하 EP.3',
+        videoId: '9iz0o7qiRX4',
+        date: '2026-07-01',
+        summary: '《밤새놀자탱》通宵旅行完结篇：一觉睡到中午后的悠闲早午餐、庭院羽毛球对战，以及热热闹闹的第二天吃播收尾。',
+        highlights: [
+          { label: '22:02 庭院羽毛球双打混战', seconds: 1322 },
+          { label: '34:42 吃播聊出“全国蝌蚪肚大赛”与酒店趣事', seconds: 2082 },
+        ],
+      },
+      {
+        label: 'EP.4 · 超能力名牌追击赛上篇：结盟与心理战',
+        originalTitle: '시간을 거스르는 자!!! 김종국 선배님처럼 다 뜯어버리는 거죠😏 과연 최강의 초능력자는?! ICONIC POWER RACE🔮 | 둘셋하투하 EP.4',
+        videoId: 'J3jGBOMU7oU',
+        date: '2026-08-26',
+        summary: '《ICONIC POWER RACE》上篇：八位成员在楼内搜寻各自隐藏超能力并缔结真假同盟，展开充满试探的撕名牌心理战。',
+        highlights: [
+          { label: '02:56 A-NA 激活“猴猴军团”护卫', seconds: 176 },
+          { label: '12:10 双重姓名线索与跨楼层试探', seconds: 730 },
+        ],
+      },
+      {
+        label: 'EP.5 · 超能力名牌追击赛下篇：背叛与终局反转',
+        originalTitle: '나 절대 안 뜯길 거야↗!!! 절대 안 죽어!!! 이름표 뜯다 머리채 뜯긴(?) 썰 푼다😱 배신이 난무하는 초능력 레이스! ICONIC POWER RACE🔮 | 둘셋하투하 EP.5',
+        videoId: 'n2dxWmAuhbM',
+        date: '2026-09-02',
+        summary: '《ICONIC POWER RACE》完结篇：能力掠夺与猴猴护卫“倒戈”接连上演，成员们在反转与追逐中角逐最强超能力者。',
+        highlights: [
+          { label: '00:26 A-NA 与猴猴军团开局混战', seconds: 26 },
+          { label: '28:46 猴猴军团倒戈与自动警卫反转', seconds: 1726 },
+        ],
+      },
+      {
+        label: 'EP.6 · 哈里斯罗马神话上篇：众神登场与预知对决',
+        originalTitle: '오디세이를 이을 새로운 신화🏛️ 누가 가장 아름다운 신이지?! ˗ˏˋ 숭프로디테 등장ˎˊ˗ 하리스로마신화🏹 | 둘셋하투하 EP.6',
+        videoId: 's6V262NBfhg',
+        date: '2026-10-12',
+        summary: '《하리스로마신화》上篇：八位成员化身神话诸神华丽登场，接连挑战“看封面猜剧情”预知力与脑洞平衡博弈辩论。',
+        highlights: [
+          { label: '06:08 神话角色入场与花式情景剧互夸', seconds: 368 },
+          { label: '20:03 第二项“众神的判断力”平衡博弈辩论', seconds: 1203 },
+        ],
+      },
+      {
+        label: 'EP.7 · 哈里斯罗马神话下篇：饿肚子诸神的义气分食战',
+        originalTitle: '나 이러면 다 먹어 진짜!!! 절제력 0 배신력 100 배고픈 신들의 처절한 의리 게임🍴하리스로마신화🏹 | 둘셋하투하 EP.7',
+        videoId: 'CjQkg-CQGKY',
+        date: '2026-10-19',
+        summary: '《하리스로마신화》完结篇：诸神迎来终极“节制力”考验，按抽签座号依次传盘分食全套大餐，诱惑与义气正面交锋。',
+        highlights: [
+          { label: '03:18 第一轮抢座定序：美食义气游戏开启', seconds: 198 },
+          { label: '13:07 蛤蜊意面登场：传盘克制力拉扯', seconds: 787 },
+        ],
+      },
+      {
+        label: 'EP.8 · 高考特辑：课堂猜谜与偷吃零食',
+        originalTitle: '이안이 혓바닥이 왜…그래?👅 충격! 수업 중 몰래 두쫀 먹는 학생들이 있다? 나를 맞혀봐부터 선생님 몰래 간식 먹기까지! 🏫수능 특집🏫 대환장 배꼽빠지高 | 둘셋하투하 EP.8',
+        videoId: 'Dl23K3PGiI4',
+        date: '2026-11-23',
+        summary: '《笑破肚皮女高》高考特辑上篇：迎来转学生 STELLA 的班级开展“猜猜我”趣事问答，并在特邀老师银赫课堂上挑战秘密任务。',
+        highlights: [
+          { label: '11:05 第二节课“猜猜我”童年与练习生趣事爆料', seconds: 665 },
+          { label: '25:20 特邀老师银赫登场，开启秘密换座与偷吃任务', seconds: 1520 },
+        ],
+      },
+      {
+        label: 'EP.9 · 教室大骚动：水果大福接力与木头人',
+        originalTitle: '떡이 왜 이렇게 커? 🗣️야 너나 잘해!!! 우당탕탕 교실 대소동! 릴레이 과일 찹쌀떡 & 무궁화꽃이 피었습니다 🏫수능 특집🏫 대환장 배꼽빠지高 | 둘셋하투하 EP.9',
+        videoId: 'pw83vg3mW-4',
+        date: '2026-11-30',
+        summary: '《笑破肚皮女高》高考特辑下篇：午休汉堡聚餐之后，八人流水线接力为考生手工制作水果糯米糍，再移步操场狂玩木头人。',
+        highlights: [
+          { label: '05:11 第四节课：八人接力制作水果糯米糍', seconds: 311 },
+          { label: '18:20 户外大课间“木槿花开了”搞怪定格大战', seconds: 1100 },
+        ],
+      },
     ],
   },
   {
