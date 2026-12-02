@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
+import { Award, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReleaseMedia } from './mediaCatalog'
 import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
@@ -176,7 +176,7 @@ export function ArchivePage() {
   const section = archiveSections.find(([id]) => id === requested)?.[0] ?? (hash === '#calendar' ? 'calendar' : 'milestones')
 
   return <section className="interior-page archive-page">
-    <Heading label="组合资料" heading="h1" chineseFirst>S2U <i>Archive</i></Heading>
+    <Heading label="组合资料" heading="h1">S2U <i>Archive</i></Heading>
     <nav className="archive-nav" aria-label="资料分区">
       {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
     </nav>

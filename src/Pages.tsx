@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Lo
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
-import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
+import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
@@ -137,7 +137,7 @@ export function MembersPage() {
   const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
   return <section className="interior-page">
     <Heading label="成员档案" heading="h1">Meet the <i>Hearts</i></Heading>
-    <p className="page-description">点开成员卡片，查看生日、官方照片与相关收藏，也可一键切换全部成员的回归定妆照。</p>
+    <p className="page-description">点开成员卡片，查看生日、活动年表、照片与舞台直拍，也可一键切换全部成员的回归定妆照。</p>
     <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} />
     <div ref={gridRef} className="member-grid expanded-grid">
       {members.map((member, order) => <MemberCard key={member.id} member={member} order={order} photoSet={displaySet} failedSrcs={failedSrcs} swap={swap} />)}
@@ -180,7 +180,6 @@ export function MemberPage() {
         <dl className="profile-facts">
           <div><dt>团体</dt><dd>Hearts2Hearts</dd></div>
           <div><dt>生日</dt><dd><time dateTime={member.birth}>{displayDate(member.birth)}</time></dd></div>
-          <div><dt>出道日期</dt><dd><time dateTime={debutDate}>{displayDate(debutDate)}</time></dd></div>
           <div><dt>队内定位</dt><dd>{member.role}</dd></div>
           {member.origin.hometown && <div><dt>出身地</dt><dd>{member.origin.hometown}</dd></div>}
           {member.origin.birthplace && <div><dt>出生地</dt><dd>{member.origin.birthplace}</dd></div>}
