@@ -2,12 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
-import { readMemberEntries, webUrl, type Entry } from './collection'
+import { getMemberMedia, webUrl } from './mediaCatalog'
 import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
-import { RewatchSection } from './ArchiveExtras'
 
 const heroPhotoSources = [
   { src: '/media/rude-group-640.webp', width: 640 },
@@ -106,7 +105,6 @@ export function Home() {
         </Link>,
       )}</div>
     </section>
-    <RewatchSection />
     <section className="home-section home-s2u">
       <div className="section-header">
         <Heading label="S2U 档案室">Archive &amp; <i>Channels</i></Heading>
@@ -126,8 +124,8 @@ export function Home() {
       </div>
     </section>
     <div className="explore-grid">
-      <Link to="/fancams"><Video aria-hidden="true" /><span><strong>直拍收藏</strong><span>把喜欢的舞台留在这里</span></span><ChevronRight size={18} aria-hidden="true" /></Link>
-      <Link to="/gallery"><Images aria-hidden="true" /><span><strong>照片墙</strong><span>翻看团体照与个人收藏</span></span><ChevronRight size={18} aria-hidden="true" /></Link>
+      <Link to="/fancams"><Video aria-hidden="true" /><span><strong>舞台直拍</strong><span>按成员与回归浏览官方舞台直拍</span></span><ChevronRight size={18} aria-hidden="true" /></Link>
+      <Link to="/gallery"><Images aria-hidden="true" /><span><strong>照片墙</strong><span>翻看团体照与各时期个人肖像</span></span><ChevronRight size={18} aria-hidden="true" /></Link>
     </div>
     <div className="credit-row"><SourceLink href={groupSource}>团体资料来源</SourceLink><SourceLink href="https://kpopping.com/kpics/hearts2hearts-digital-single-rude-concept-photos">RUDE! 宣传照出处</SourceLink></div>
   </>
@@ -155,27 +153,16 @@ export function MemberPage() {
   const member = members[index]
   const portraitRef = useRef<HTMLDivElement>(null)
   const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'detail', memberId: member?.id ?? 'jiwoo', photoRef: portraitRef })
-  const [entries, setEntries] = useState<Entry[] | null>(null)
-  const [error, setError] = useState(false)
   const [selected, setSelected] = useState<string | null>(null)
 
   useEffect(() => {
     setSelected(null)
   }, [memberId])
 
-  useEffect(() => {
-    if (!member) return
-    let active = true
-    setEntries(null)
-    setError(false)
-    readMemberEntries(member.id).then((data) => { if (active) setEntries(data) }).catch(() => { if (active) setError(true) })
-    return () => { active = false }
-  }, [member])
-
   if (!member) return <MissingPage />
   const previous = members[(index + members.length - 1) % members.length]
   const next = members[(index + 1) % members.length]
-  const related = (entries ?? []).filter((entry) => entry.member === member.id)
+  const related = getMemberMedia(member.id)
   const fancams = related.filter((entry) => entry.kind === 'fancam')
   const photos = related.filter((entry) => entry.kind === 'photo')
   const stagePick = memberStagePicks[member.id]
@@ -259,7 +246,7 @@ export function MemberPage() {
       )}
     </section>
     <div className="era-collections member-collections">
-      <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 成员直拍</h2><Link className="text-link" to={`/fancams?member=${member.id}&add=1`}>添加直拍</Link></div>
+      <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 成员直拍</h2><Link className="text-link" to={`/fancams?member=${member.id}`}>查看全部</Link></div>
         {fancams.map((entry) => {
           const era = releases.find((item) => item.id === entry.releaseId)?.title
           return <div className="member-fancam-row" key={entry.id}>
@@ -267,11 +254,11 @@ export function MemberPage() {
             {(era || entry.date) && <span className="muted">{[era, entry.date ? displayDate(entry.date) : ''].filter(Boolean).join(' · ')}</span>}
           </div>
         })}
-        {fancams.length === 0 && <p>{error ? '无法读取本地收藏。' : entries ? '还没有关联的直拍。' : '正在读取收藏…'}</p>}
+        {fancams.length === 0 && <p>暂未收录关联直拍。</p>}
       </section>
-      <section className="backup-panel"><div className="collection-panel-head"><h2><Images size={18} aria-hidden="true" /> 成员照片</h2><Link className="text-link" to={`/gallery?member=${member.id}&add=1`}>添加照片</Link></div>
+      <section className="backup-panel"><div className="collection-panel-head"><h2><Images size={18} aria-hidden="true" /> 成员照片</h2><Link className="text-link" to={`/gallery?member=${member.id}`}>查看全部</Link></div>
         {photos.length > 0 ? <div className="era-thumbnails">{photos.map((entry) => <button className="collection-image" key={entry.id} onClick={() => setSelected(entry.id)} aria-label={`查看照片：${entry.title}`}><CollectionImage entry={entry} /></button>)}</div>
-          : <p>{error ? '无法读取本地收藏。' : entries ? '还没有关联的照片。' : '正在读取收藏…'}</p>}
+          : <p>暂未收录关联照片。</p>}
       </section>
     </div>
     {selected && <PhotoLightbox photos={photos} selected={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}

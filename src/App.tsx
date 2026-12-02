@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, Heart, Moon, Sun } from 'lucide-react'
-import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { CollectionPage } from './CollectionPage'
 import { ArchivePage, EraPage } from './ArchiveExtras'
-import { BackupPage } from './BackupPage'
 import { AlbumsPage, Home, MemberPage, MembersPage, MissingPage, TimelinePage } from './Pages'
 import { officialSite, officialYouTube, profileSource, releases } from './data'
 import { EyesHeart, SectionLink, SourceLink } from './ui'
@@ -16,9 +15,8 @@ const navigation = [
 ]
 
 const collectionNavigation = [
-  ['/fancams', '直拍收藏'],
+  ['/fancams', '舞台直拍'],
   ['/gallery', '照片墙'],
-  ['/backup', '收藏备份'],
 ]
 
 type Theme = 'light' | 'dark'
@@ -104,7 +102,7 @@ function SiteNavigation() {
       }
     }}>
       <button className={`nav-trigger${collectionActive ? ' active' : ''}`} ref={trigger} type="button" aria-expanded={open} aria-controls="collection-nav" onClick={() => setOpen(!open)}>
-        收藏 <ChevronDown size={14} aria-hidden="true" />
+        影像 <ChevronDown size={14} aria-hidden="true" />
       </button>
       <div className="nav-panel" id="collection-nav" hidden={!open}>
         {collectionNavigation.map(([to, label]) => <NavLink key={to} to={to} onClick={closeAndRestoreFocus}>{label}</NavLink>)}
@@ -165,14 +163,14 @@ export function App() {
         <Route path="/archive" element={<ArchivePage />} />
         <Route path="/fancams" element={<CollectionPage key="fancam" kind="fancam" />} />
         <Route path="/gallery" element={<CollectionPage key="photo" kind="photo" />} />
-        <Route path="/backup" element={<BackupPage />} />
+        <Route path="/backup" element={<Navigate to="/fancams" replace />} />
         <Route path="*" element={<MissingPage />} />
       </Routes>
     </main>
     <footer className="site-footer">
       <div className="footer-inner">
         <div><Link className="footer-brand" to="/"><Heart size={15} aria-hidden="true" /> Hearts2Hearts</Link><p>个人粉丝档案 · 图片与音乐权益归原权利方所有</p></div>
-        <div className="footer-links"><Link className="text-link" to="/archive">资料</Link><Link className="text-link" to="/backup">收藏备份</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
+        <div className="footer-links"><Link className="text-link" to="/archive">资料</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
       </div>
     </footer>
   </>
