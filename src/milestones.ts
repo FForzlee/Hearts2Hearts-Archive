@@ -343,59 +343,85 @@ const ceremonyMilestones: Milestone[] = [
 
 const musicShowMilestones: Milestone[] = [
   {
-    date: '2025-10-28', category: '获奖',
-    title: '《FOCUS》获首个音乐节目一位',
-    detail: '在《THE SHOW》获得该曲首个音乐节目冠军。',
+    date: '2025-03-11', category: '获奖',
+    title: '《The Chase》获《THE SHOW》一位',
+    detail: 'SBS M《THE SHOW》3 月 11 日播出，Hearts2Hearts 凭出道曲《The Chase》拿到组合首个打歌一位。',
     sources: [
-      { label: '获奖结果', url: 'https://www.youtube.com/watch?v=Afo8g6dPNoA' },
+      { label: 'THE SHOW CHOICE 官方片段', url: 'https://www.youtube.com/watch?v=1ob4zE2jE50' },
+      { label: 'SM 首冠资料', url: 'https://cdn2.smentertainment.com/wp-content/uploads/2025/05/1Q25_ScriptENG_CEO-Message_250507_vF-1.pdf#page=2' },
+    ],
+  },
+  {
+    date: '2025-10-28', category: '获奖',
+    title: '《FOCUS》获《THE SHOW》一位',
+    detail: 'SBS M《THE SHOW》10 月 28 日播出，节目官方结果片段标注获奖曲为《FOCUS》。',
+    sources: [
+      { label: 'THE SHOW CHOICE 官方片段', url: 'https://www.youtube.com/watch?v=Afo8g6dPNoA' },
     ],
   },
   {
     date: '2026-03-05', category: '获奖',
-    title: '《RUDE!》获首个音乐节目一位',
-    detail: '在《M COUNTDOWN》获得该曲首个音乐节目冠军。',
+    title: '《RUDE!》获《M COUNTDOWN》一位',
+    detail: 'Mnet《M COUNTDOWN》第 918 期，3 月 5 日播出。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1823164wpp/watch-hearts2hearts-takes-1st-win-for-rude-on-m-countdown-performances-by-woodz-tunexx-and-more' },
+      { label: 'Mnet 第 918 期预告', url: 'https://www.youtube.com/watch?v=nWH7ikytoPQ' },
+      { label: 'STELLA 当日确认一位', url: 'https://weverse.io/hearts2hearts/artist/4-222017660' },
+      { label: 'iMBC 回顾《M COUNTDOWN》结果', url: 'https://enews.imbc.com/News/RetrieveNewsInfo/498026' },
     ],
   },
   {
     date: '2026-03-14', category: '获奖',
-    title: '《RUDE!》获第二个音乐节目一位',
-    detail: '在《Show! Music Core》获得该曲第二个音乐节目冠军。',
+    title: '《RUDE!》获《Show! Music Core》一位',
+    detail: 'MBC《Show! Music Core》3 月 14 日播出，组合首次获得无线电视台音乐节目一位。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1824999wpp/watch-hearts2hearts-takes-1st-ever-public-broadcast-network-music-show-win-on-music-core-with-rude-performances-by-yena-and-more' },
+      { label: 'MBC 3 月 14 日榜单', url: 'https://imbbs.imbc.com/v2/view.aspx?bid=chart_ranking&list_id=7183258&list_use=1&next_list_id=7183099&page=1&pre_list_id=6824557' },
+      { label: 'MBC 官方安可', url: 'https://www.youtube.com/watch?v=U2ZBXw_f0t0' },
+      { label: 'iMBC 首个无线台一位报道', url: 'https://enews.imbc.com/News/RetrieveNewsInfo/498026' },
     ],
   },
   {
     date: '2026-03-19', category: '获奖',
-    title: '《RUDE!》获第三个音乐节目一位',
-    detail: '在《M COUNTDOWN》获得该曲第三个音乐节目冠军。',
+    title: '《RUDE!》获《M COUNTDOWN》一位',
+    detail: 'Mnet《M COUNTDOWN》第 920 期，3 月 19 日播出。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1826437wpp/watch-hearts2hearts-takes-3rd-win-for-rude-on-m-countdown-performances-by-itzy-ab6ix-and-more' },
+      { label: '第 920 期节目资料', url: 'https://tv.apple.com/kr/episode/episode-920/umc.cmc.vy78aldofba9kpl0m7x6aymw?l=en&showId=umc.cmc.513unqy7bd24b1fsh1xat907j' },
+      { label: 'Circle Chart 节目结果回顾', url: 'https://www.youtube.com/watch?v=3vo4Aiyyt-0' },
+      { label: 'YE-ON 确认一位', url: 'https://weverse.io/hearts2hearts/artist/2-171599324' },
     ],
   },
   {
     date: '2026-03-21', category: '获奖',
-    title: '《RUDE!》获第四个音乐节目一位',
-    detail: '在《Show! Music Core》获得该曲第四个音乐节目冠军。',
+    title: '《RUDE!》获《Show! Music Core》一位',
+    detail: 'MBC《Show! Music Core》3 月 21 日播出，官方榜单列为第 1 名。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1826804wpp/watch-hearts2hearts-takes-4th-win-for-rude-on-music-core-performances-by-yena-p1harmony-and-more' },
+      { label: 'MBC 3 月 21 日榜单', url: 'https://imbbs.imbc.com/v2/view.aspx?bid=chart_ranking&list_id=7183413&list_use=1&next_list_id=7183258&page=1&pre_list_id=6824557' },
+    ],
+  },
+  {
+    date: '2026-03-22', category: '获奖',
+    title: '《RUDE!》获 SBS《人气歌谣》一位',
+    detail: 'SBS《人气歌谣》3 月 22 日播出。',
+    sources: [
+      { label: 'SBS 3 月第 4 周榜单', url: 'https://programs.sbs.co.kr/enter/gayo/board/54771?board_no=419353&cmd=view&page=1' },
+      { label: 'Circle Chart 节目结果回顾', url: 'https://www.youtube.com/watch?v=3vo4Aiyyt-0' },
     ],
   },
   {
     date: '2026-07-02', category: '获奖',
-    title: '《Lemon Tang》获首个音乐节目一位',
-    detail: '在《M COUNTDOWN》获得该曲首个音乐节目冠军。',
+    title: '《Lemon Tang》获《M COUNTDOWN》一位',
+    detail: 'Mnet《M COUNTDOWN》第 935 期，7 月 2 日播出。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1851894wpp/watch-hearts2hearts-takes-1st-win-for-lemon-tang-on-m-countdown-performances-by-seventeens-v8-riize-and-more' },
+      { label: 'M2 官方一位安可', url: 'https://www.youtube.com/watch?v=d2B1pbf4vzw' },
+      { label: 'Mnet 第 935 期节目舞台', url: 'https://www.youtube.com/watch?v=WW_cCmhqNI8' },
     ],
   },
   {
     date: '2026-07-08', category: '获奖',
-    title: '《Lemon Tang》获第二个音乐节目一位',
-    detail: '在《SHOW CHAMPION》获得该曲第二个音乐节目冠军。',
+    title: '《Lemon Tang》获《SHOW CHAMPION》一位',
+    detail: 'MBC M《SHOW CHAMPION》第 602 期，7 月 8 日播出。',
     sources: [
-      { label: '获奖结果', url: 'https://www.soompi.com/article/1853210wpp/watch-hearts2hearts-takes-2nd-win-for-lemon-tang-on-show-champion-performances-by-choi-yoojung-keyveatz-and-more' },
+      { label: 'MBC PLUS 官方一位与获奖感言', url: 'https://www.youtube.com/watch?v=t5bJmsLcj5g' },
+      { label: 'MBC PLUS 第 602 期节目舞台', url: 'https://www.youtube.com/watch?v=UW8uzoxOqnA' },
     ],
   },
 ]

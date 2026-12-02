@@ -47,6 +47,26 @@
 - 首尔回顾为两场共用，北美两站已找到成员在官方平台发表的合并回顾，单站官方回顾视频待查。演出按公告中的当地日历日期记录。
 - `pnpm build` 通过。Chrome 1440 和 390 px 下从 `/archive?section=milestones` 打开「标志性事件」，核对五条日期、场馆、演后链接与原条目去重，另核对获奖筛选能正常切换。
 
+## 09 打歌一位记录
+
+2026-12-02 盘点原有九条打歌一位，将 `src/data.ts` 里两条移入 `src/milestones.ts`，并按歌曲集中维护。已有页面仍按日期倒序，「获奖」中每场节目仅显示一条。组合首冠和首个无线台一位有官方回顾支持，页面其余场次以曲名、节目、播出日或期次标识。
+
+| 歌曲 | 节目与播出日 | 结果、节目资料与安可 |
+| --- | --- | --- |
+| The Chase | SBS M THE SHOW · 2025.03.11 | [官方结果视频](https://www.youtube.com/watch?v=1ob4zE2jE50)、[SM 首冠资料](https://cdn2.smentertainment.com/wp-content/uploads/2025/05/1Q25_ScriptENG_CEO-Message_250507_vF-1.pdf#page=2) |
+| FOCUS | SBS M THE SHOW · 2025.10.28 | [官方结果视频](https://www.youtube.com/watch?v=Afo8g6dPNoA) |
+| RUDE! | Mnet M COUNTDOWN 第 918 期 · 2026.03.05 | [节目预告](https://www.youtube.com/watch?v=nWH7ikytoPQ)、[STELLA 当日确认](https://weverse.io/hearts2hearts/artist/4-222017660)、[iMBC 播出机构回顾](https://enews.imbc.com/News/RetrieveNewsInfo/498026) |
+| RUDE! | MBC Show! Music Core · 2026.03.14 | [节目榜单](https://imbbs.imbc.com/v2/view.aspx?bid=chart_ranking&list_id=7183258&list_use=1&next_list_id=7183099&page=1&pre_list_id=6824557)、[官方安可](https://www.youtube.com/watch?v=U2ZBXw_f0t0) |
+| RUDE! | Mnet M COUNTDOWN 第 920 期 · 2026.03.19 | [期次资料](https://tv.apple.com/kr/episode/episode-920/umc.cmc.vy78aldofba9kpl0m7x6aymw?l=en&showId=umc.cmc.513unqy7bd24b1fsh1xat907j)、[Circle Chart 节目结果](https://www.youtube.com/watch?v=3vo4Aiyyt-0)、[YE-ON 确认](https://weverse.io/hearts2hearts/artist/2-171599324) |
+| RUDE! | MBC Show! Music Core · 2026.03.21 | [节目榜单](https://imbbs.imbc.com/v2/view.aspx?bid=chart_ranking&list_id=7183413&list_use=1&next_list_id=7183258&page=1&pre_list_id=6824557) |
+| RUDE! | SBS 人气歌谣 · 2026.03.22 | [节目榜单](https://programs.sbs.co.kr/enter/gayo/board/54771?board_no=419353&cmd=view&page=1)、[Circle Chart 节目结果](https://www.youtube.com/watch?v=3vo4Aiyyt-0) |
+| Lemon Tang | Mnet M COUNTDOWN 第 935 期 · 2026.07.02 | [M2 官方一位安可](https://www.youtube.com/watch?v=d2B1pbf4vzw)、[第 935 期舞台](https://www.youtube.com/watch?v=WW_cCmhqNI8) |
+| Lemon Tang | MBC M SHOW CHAMPION 第 602 期 · 2026.07.08 | [MBC PLUS 官方一位与获奖感言](https://www.youtube.com/watch?v=t5bJmsLcj5g)、[第 602 期舞台](https://www.youtube.com/watch?v=UW8uzoxOqnA) |
+
+- Mnet 3 月 5 日和 19 日的节目方独立结果视频待查。3 月 22 日原视频在当前环境要求登录，以节目榜单和数据提供方回顾替换。其余场次的独立官方安可待查，结果或感言链接按原用途标注。
+- 复查《STYLE》《Pretty Please》《ICONIC HEART (Korean Ver.)》及《Lemon Tang》后续候选，未取得可新增的一位证据。九条对应已有可核查记录，歌曲和组合的全期累计冠次待核完整范围。
+- `pnpm build` 通过。Chrome 1440 和 390 px 下在 `/archive?section=milestones` 切换「获奖」，核对九条曲名、日期、节目、来源及安可、无重复记录，其他颁奖礼仍可见。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。

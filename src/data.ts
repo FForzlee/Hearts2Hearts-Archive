@@ -637,16 +637,6 @@ export const milestones: Milestone[] = [
     ],
   },
   {
-    date: '2025-03-11',
-    category: '获奖',
-    title: '出道第 15 天斩获音乐节目初一位',
-    detail: '凭《The Chase》在 SBS M《THE SHOW》获得组合的首个音乐节目冠军。',
-    sources: [
-      { label: 'THE SHOW 冠军片段', url: 'https://www.youtube.com/watch?v=1ob4zE2jE50' },
-      { label: 'SM 首冠资料', url: groupSource },
-    ],
-  },
-  {
     date: '2025-05-07',
     dateNote: '公布日',
     category: '实体成绩',
@@ -675,16 +665,6 @@ export const milestones: Milestone[] = [
     sources: [
       { label: '日本官网成绩资料', url: profileSource },
       { label: '3 月 9 日数据报道', url: 'https://biz.chosun.com/en/en-entertainment/2026/03/09/DTJTPPBW6FDPVILG23T6OPA7UI/?outputType=amp' },
-    ],
-  },
-  {
-    date: '2026-03-22',
-    category: '获奖',
-    title: '《RUDE!》获第五个音乐节目一位',
-    detail: '凭《RUDE!》在 3 月 22 日的 SBS《人气歌谣》获得该曲第五个音乐节目冠军。',
-    sources: [
-      { label: '日本官网五冠纪录', url: profileSource },
-      { label: '《人气歌谣》获奖片段', url: 'https://www.youtube.com/watch?v=_K_UNzFHAaI' },
     ],
   },
   {
