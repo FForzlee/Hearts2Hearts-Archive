@@ -8,6 +8,7 @@ import { officialSite, officialYouTube, profileSource, releases } from './data'
 import { EyesHeart, SectionLink, SourceLink } from './ui'
 
 const navigation = [
+  ['/', '首页'],
   ['/members', '成员'],
   ['/albums', '专辑'],
   ['/timeline', '时间线'],
@@ -41,20 +42,23 @@ function AlbumRoute() {
   const selected = releases.find(({ id }) => id === requestedRelease)?.id
   const requestedYear = params.get('year')
   const year = requestedYear && releases.some(({ date }) => date.slice(0, 4) === requestedYear) ? requestedYear : 'all'
+  const requestedCategory = params.get('category')
+  const category = requestedCategory === 'comeback' || requestedCategory === 'other' ? requestedCategory : 'all'
   const origin: { id?: unknown; scrollY?: unknown } | undefined = state?.album
   const listScroll = origin?.id === selected && typeof origin?.scrollY === 'number' ? origin.scrollY : undefined
 
   useEffect(() => { closing.current = false }, [key])
 
-  function updateParams(key: 'year' | 'release', value: string | null, fromCard?: { id: string; scrollY: number }) {
+  function updateParams(key: 'year' | 'category' | 'release', value: string | null, fromCard?: { id: string; scrollY: number }) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
     navigate({ pathname, search: next.toString(), hash }, { replace: !fromCard, state: fromCard ? { album: fromCard } : null })
   }
 
-  return <AlbumsPage selected={selected} year={year} listScroll={listScroll}
+  return <AlbumsPage selected={selected} year={year} category={category} listScroll={listScroll}
     onYearChange={(value) => updateParams('year', value === 'all' ? null : value)}
+    onCategoryChange={(value) => updateParams('category', value === 'all' ? null : value)}
     onOpen={(id) => updateParams('release', id, { id, scrollY: window.scrollY })}
     onClose={() => {
       if (listScroll === undefined) updateParams('release', null)
@@ -92,7 +96,7 @@ function SiteNavigation() {
   }
 
   return <nav className="site-nav" aria-label="主要导航">
-    {navigation.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
+    {navigation.map(([to, label]) => <NavLink key={to} to={to} end={to === '/'}>{label}</NavLink>)}
     <div className="nav-disclosure" ref={disclosure} onBlur={(event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false)
     }} onKeyDown={(event) => {
@@ -128,7 +132,7 @@ export function App() {
   }, [pathname, archiveSearch, hash])
 
   useEffect(() => {
-    const section = [...navigation, ...collectionNavigation].find(([path]) => pathname === path || pathname.startsWith(`${path}/`))
+    const section = [...navigation, ...collectionNavigation].find(([path]) => path !== '/' && (pathname === path || pathname.startsWith(`${path}/`)))
     document.title = section ? `${section[1]} · Hearts2Hearts` : 'Hearts2Hearts · Fan Archive'
   }, [pathname])
 

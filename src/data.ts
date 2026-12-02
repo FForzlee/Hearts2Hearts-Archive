@@ -210,12 +210,15 @@ type EditionDetails = {
   source: Source
 }
 
+export type ReleaseCategory = 'comeback' | 'other'
+
 export type Release = {
   id: string
   title: string
   date: string
   dateLabel?: string
   type: string
+  category: ReleaseCategory
   description: string
   source: string
   additionalSources?: Source[]
@@ -238,6 +241,7 @@ const rudeComposition = ['Sebastian Thott', 'Maya Rose', 'Arineh Karimi']
 export const releases: Release[] = [
   {
     id: 'chase',
+    category: 'comeback',
     title: 'The Chase',
     date: debutDate,
     type: '出道单曲专辑',
@@ -248,6 +252,7 @@ export const releases: Release[] = [
   },
   {
     id: 'style',
+    category: 'comeback',
     title: 'STYLE',
     date: '2025-06-18',
     type: '数位单曲',
@@ -258,6 +263,7 @@ export const releases: Release[] = [
   },
   {
     id: 'pretty',
+    category: 'comeback',
     title: 'Pretty Please',
     date: '2025-09-24',
     type: '先行单曲',
@@ -268,6 +274,7 @@ export const releases: Release[] = [
   },
   {
     id: 'focus',
+    category: 'comeback',
     title: 'FOCUS',
     date: '2025-10-20',
     type: '第一张迷你专辑',
@@ -370,6 +377,7 @@ export const releases: Release[] = [
   },
   {
     id: 'focus-remixes',
+    category: 'other',
     title: 'FOCUS (Remixes)',
     date: '2025-11-21',
     type: '混音发行',
@@ -381,6 +389,7 @@ export const releases: Release[] = [
   },
   {
     id: 'chase-remixes',
+    category: 'other',
     title: 'ScreaM Rookies : The Chase (Remixes)',
     date: '2025-12-17',
     type: '混音发行',
@@ -391,6 +400,7 @@ export const releases: Release[] = [
   },
   {
     id: 'rude',
+    category: 'comeback',
     title: 'RUDE!',
     date: '2026-02-20',
     type: '数位单曲',
@@ -419,6 +429,7 @@ export const releases: Release[] = [
   },
   {
     id: 'rude-jp',
+    category: 'comeback',
     title: 'RUDE! (Japanese Ver.)',
     date: '2026-03-18',
     type: '日语数位单曲',
@@ -446,6 +457,7 @@ export const releases: Release[] = [
   },
   {
     id: 'rude-remixes',
+    category: 'other',
     title: 'iScreaM Vol.39 : RUDE! Remixes',
     date: '2026-03-27',
     type: '混音发行',
@@ -478,6 +490,7 @@ export const releases: Release[] = [
   },
   {
     id: 'lemon',
+    category: 'comeback',
     title: 'Lemon Tang',
     date: '2026-06-22',
     type: '第二张迷你专辑',
@@ -495,6 +508,7 @@ export const releases: Release[] = [
   },
   {
     id: 'iconic',
+    category: 'comeback',
     title: 'ICONIC HEART',
     date: '2026-08-10',
     dateLabel: '数字发行',
@@ -518,6 +532,7 @@ export const releases: Release[] = [
   },
   {
     id: 'moonride',
+    category: 'other',
     title: 'Moonride',
     date: '2026-09-09',
     type: '合作单曲',
@@ -528,6 +543,7 @@ export const releases: Release[] = [
   },
   {
     id: 'iconic-kr',
+    category: 'comeback',
     title: 'ICONIC HEART (Korean Ver.)',
     date: '2026-10-05',
     type: '数位单曲',
@@ -538,6 +554,7 @@ export const releases: Release[] = [
   },
   {
     id: 'candy',
+    category: 'other',
     title: 'Candy Box Lover',
     date: '2026-10-11',
     type: '动画片尾曲',
@@ -549,6 +566,7 @@ export const releases: Release[] = [
   },
   {
     id: 'next',
+    category: 'other',
     title: 'Next Chapter',
     date: '2026-10-16',
     type: '合作单曲',

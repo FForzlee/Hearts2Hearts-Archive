@@ -59,7 +59,6 @@ export function EraPage() {
       </ol>
     </section>}
     {stages.length > 0 && <StageChronicle stages={stages} />}
-    {notes && <ProductionNotes notes={notes} />}
     <div className="era-body">
       <section className="backup-panel era-tracks">
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
@@ -93,6 +92,7 @@ export function EraPage() {
         </a>)}
       </div>
     </section>}
+    {notes && <ProductionNotes key={release.id} notes={notes} />}
     {selected && <PhotoLightbox photos={photos} selected={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}
   </section>
 }
@@ -133,38 +133,43 @@ function StageChronicle({ stages }: { stages: EraStage[] }) {
 }
 
 function ProductionNotes({ notes }: { notes: ComebackProductionNote }) {
+  const [expanded, setExpanded] = useState(false)
+
   return (
     <section className="backup-panel production-notes" aria-labelledby="production-notes-heading">
-      <div className="collection-panel-head">
-        <h2 id="production-notes-heading"><Pencil size={18} aria-hidden="true" /> {notes.title}</h2>
-        <span className="muted">{notes.sections.length} 节一手制作档案</span>
-      </div>
-      <p>{notes.lead}</p>
-      <div className="production-sections">
-        {notes.sections.map((section) => (
-          <article className="production-section" key={section.id}>
-            <div className="production-section-head">
-              <h3>{section.title}</h3>
-              <span className="timeline-type">{section.subtitle}</span>
-            </div>
-            <ul className="production-point-list">
-              {section.points.map((point, index) => (
-                <li className="production-point" key={`${section.id}-${point.kind}-${index}`}>
-                  <div className="production-point-meta">
-                    <span className="production-point-kind">{point.kind}</span>
-                    {point.speaker && <span className="production-point-speaker">{point.speaker}</span>}
-                  </div>
-                  <p>{point.text}</p>
-                  <div className="panel-links">
-                    {point.sources.map((source) => (
-                      <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </article>
-        ))}
+      <h2 id="production-notes-heading">{notes.title}</h2>
+      <p>好奇《FOCUS》是怎么做出来的？翻翻手记吧。</p>
+      <button type="button" className="button secondary" aria-expanded={expanded} aria-controls="production-notes-content" onClick={() => setExpanded(!expanded)}>
+        <Pencil size={16} aria-hidden="true" /> {expanded ? '收起手记' : '翻开手记'}
+      </button>
+      <div id="production-notes-content" hidden={!expanded}>
+        <p>{notes.lead}</p>
+        <div className="production-sections">
+          {notes.sections.map((section) => (
+            <article className="production-section" key={section.id}>
+              <div className="production-section-head">
+                <h3>{section.title}</h3>
+                <span className="timeline-type">{section.subtitle}</span>
+              </div>
+              <ul className="production-point-list">
+                {section.points.map((point, index) => (
+                  <li className="production-point" key={`${section.id}-${point.kind}-${index}`}>
+                    <div className="production-point-meta">
+                      <span className="production-point-kind">{point.kind}</span>
+                      {point.speaker && <span className="production-point-speaker">{point.speaker}</span>}
+                    </div>
+                    <p>{point.text}</p>
+                    <div className="panel-links">
+                      {point.sources.map((source) => (
+                        <SourceLink key={source.url} href={source.url}>{source.label}</SourceLink>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   )

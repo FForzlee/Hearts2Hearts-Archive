@@ -1,9 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
-import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
+import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
@@ -12,7 +12,6 @@ const heroPhotoSources = [
   { src: '/media/rude-group-640.webp', width: 640 },
   { src: '/media/rude-group-1280.webp', width: 1280 },
 ]
-let homeCoverSeen = false
 
 function MemberPhotoSetSwitch({ value, displayValue, loading, onChange, compact = false }: { value: MemberPhotoSet['id']; displayValue: MemberPhotoSet['id']; loading: boolean; onChange: (next: MemberPhotoSet['id']) => void; compact?: boolean }) {
   const requested = memberPhotoSets.find((item) => item.id === value) ?? memberPhotoSets[0]
@@ -46,12 +45,10 @@ function PositionLinesPanel() {
 export function Home() {
   const gridRef = useRef<HTMLDivElement>(null)
   useRevealOnView(gridRef)
-  const [animateCover] = useState(() => !homeCoverSeen)
-  useLayoutEffect(() => { homeCoverSeen = true }, [])
   const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
   const coverRelease = releases.find(({ id }) => id === 'rude')
   return <>
-    <section className={`hero${animateCover ? ' hero-entrance' : ''}`} aria-labelledby="hero-title">
+    <section className="hero hero-entrance" aria-labelledby="hero-title">
       <div className="hero-orbit orbit-one" aria-hidden="true" />
       <div className="hero-orbit orbit-two" aria-hidden="true" />
       <span className="hero-star star-one" aria-hidden="true">✦</span>
@@ -268,15 +265,26 @@ export function MemberPage() {
   </section>
 }
 
-export function AlbumsPage({ selected, year, listScroll, onYearChange, onOpen, onClose }: {
-  selected?: string; year: string; listScroll?: number
-  onYearChange: (year: string) => void; onOpen: (id: string) => void; onClose: () => void
+type AlbumCategory = 'all' | ReleaseCategory
+
+const albumCategories = [
+  ['all', '全部'],
+  ['comeback', '正式回归'],
+  ['other', '其他发行'],
+] as const
+
+export function AlbumsPage({ selected, year, category, listScroll, onYearChange, onCategoryChange, onOpen, onClose }: {
+  selected?: string; year: string; category: AlbumCategory; listScroll?: number
+  onYearChange: (year: string) => void; onCategoryChange: (category: AlbumCategory) => void
+  onOpen: (id: string) => void; onClose: () => void
 }) {
   const grid = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const previous = useRef<{ id: string; scroll?: number } | undefined>(undefined)
   const release = releases.find((entry) => entry.id === selected)
-  const shown = releases.filter((entry) => year === 'all' || entry.date.startsWith(year)).reverse()
+  const shown = releases.filter((entry) =>
+    (year === 'all' || entry.date.startsWith(year)) && (category === 'all' || entry.category === category),
+  ).reverse()
 
   useEffect(() => {
     if (selected) {
@@ -294,6 +302,12 @@ export function AlbumsPage({ selected, year, listScroll, onYearChange, onOpen, o
   return <section className="interior-page">
     <Heading label="专辑与单曲" heading="h1" focusRef={heading}>Discography</Heading>
     <p className="page-description">已收录的音乐发行。选择封面可查看简介、曲目和来源。</p>
+    <div className="filter-pills album-category-filter" role="radiogroup" aria-label="按发行类型筛选">
+      {albumCategories.map(([value, label]) => <label key={value}>
+        <input type="radio" name="album-category" value={value} checked={category === value} onChange={() => onCategoryChange(value)} />
+        <span>{label}</span>
+      </label>)}
+    </div>
     <YearFilter year={year} setYear={onYearChange} />
     <div className="album-grid" ref={grid}>
       {shown.map((entry) => <button className="album-card" key={entry.id} data-release={entry.id} type="button" onClick={() => onOpen(entry.id)}>

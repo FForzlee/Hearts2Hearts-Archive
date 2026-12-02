@@ -1,7 +1,8 @@
 import { useCallback, useRef, type RefObject } from 'react'
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ReleaseTracks } from './ReleaseTracks'
-import type { Release } from './data'
+import { featuredReleases, type Release } from './data'
 import { Cover, Modal, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
 
@@ -143,6 +144,9 @@ export function AlbumDetails({ release, grid, fromList, onClose }: {
         <p className="release-meta">{release.type} · <ReleaseDate release={release} /></p>
         <p>{release.description}</p>
         <ReleaseSources release={release} />
+        {featuredReleases.some(({ id }) => id === release.id) && <Link className="button secondary album-era-link" to={`/timeline/${release.id}`}>
+          查看回归专题 <ChevronRight size={18} aria-hidden="true" />
+        </Link>}
         <h3>曲目</h3>
         <ReleaseTracks tracks={release.tracks} trackDetails={release.trackDetails} />
         {release.editions && <><h3>发行版本与配置</h3><ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
@@ -166,7 +170,6 @@ export function AlbumDetails({ release, grid, fromList, onClose }: {
             </li>)}</ul>
           </details>}
         </>}
-        <Link className="text-link" to={`/timeline/${release.id}`}>查看回归专题</Link>
       </div>
     </div>
   </Modal>
