@@ -2,7 +2,7 @@
 
 ## 需求
 
-Hearts2Hearts 粉丝档案站：成员资料、专辑与单曲资料库、回归专题、大事记、团综与官方链接、行程日历、个人收藏（含图片本地存储）及备份导入导出。纯前端、中文界面、深浅双主题、桌面与移动端适配，静态托管于 GitHub Pages。
+Hearts2Hearts 粉丝档案站：成员资料、专辑与单曲资料库、逐曲歌词入口、回归专题、大事记、团综与官方链接、行程日历、个人收藏（含图片本地存储）及备份导入导出。纯前端、中文界面、深浅双主题、桌面与移动端适配，静态托管于 GitHub Pages。
 
 ## 技术栈
 
@@ -16,7 +16,7 @@ React 19 + TypeScript 5.8（`strict`）+ Vite 6 + react-router-dom 7；图标 lu
 | `pnpm dev` | 开发服务器 127.0.0.1:5173 |
 | `pnpm optimize:photos` | 生成 720px 缩略图与 1200px 成员大图；加 `--gallery-only` 只重建照片墙裁切图和其他内置缩略图 |
 | `pnpm build` | `tsc --noEmit` 后构建到 `dist/`（根路径） |
-| `pnpm build:pages` | 同上，`base=/hearts2hearts-fan-archive/` |
+| `pnpm build:pages` | 同上，本地默认路径为 `/Hearts2Hearts-Archive/`，GitHub Actions 读取 Pages 配置 |
 | `pnpm preview` | 预览构建产物 127.0.0.1:4173（Pages 构建可加 `-- --mode pages`） |
 
 推送到 `main` 触发 `.github/workflows/pages.yml` 部署 GitHub Pages。
@@ -29,6 +29,7 @@ src/
   main.tsx             入口，根路径使用 BrowserRouter，Pages 使用 HashRouter
   Pages.tsx            首页、成员列表/详情、专辑、时间线、404
   AlbumDetails.tsx     专辑内页与封面抽出、收回动效
+  ReleaseTracks.tsx    专辑内页与回归专题共用的曲目和歌词入口
   CollectionPage.tsx   收藏页（CRUD、筛选、编辑器、灯箱）
   BackupPage.tsx       备份导出与导入
   ArchiveExtras.tsx    回归专题页、资料页（大事记/团综/官方矩阵）、最近重温
@@ -36,7 +37,7 @@ src/
   memberPhotos.ts      成员时期切换预加载、解码与防竞态 Hook
   motion.ts            成员卡与时间线的视口揭示和焦点回退
   ui.tsx               通用组件（Photo、Modal、灯箱、MemberCard 等）
-  data.ts              成员/发行/大事记/团综/链接等静态资料
+  data.ts              成员/发行/歌词版本/大事记/团综/链接等静态资料
   milestones.ts        大事记追加条目
   h2hCalendarEvents.json 行程快照
   collection.ts        IndexedDB 收藏与偏好
@@ -63,6 +64,7 @@ scripts/optimize-member-photos.mjs  成员定妆照和照片墙 WebP 生成脚�
 - 图片统一放 `public/media/`，经 `import.meta.env.BASE_URL` 拼接，保证 Pages 子路径可用。
 - 资料页沿用 `/archive`，以 `?section=milestones|variety|calendar|channels` 分享分区，默认显示大事记，旧 `/archive#calendar` 仍可打开行程。页头的收藏菜单集中直拍、照片墙与备份入口。
 - 专辑列表的 `year` 和详情弹窗的 `release` 使用查询参数。点击封面创建可前进、后退的详情历史项，关闭恢复封面焦点与列表滚动位置。直接访问详情链接时，关闭在当前历史项显示列表。
+- 同一演唱录音跨发行复用歌词条目，官方异语版分别关联，混音和纯伴奏保留普通曲目行。全文须有明确的本站刊载许可，官方歌词嵌入在展开时加载，并同时提供原始视频和逐曲阅读入口。
 - 行程日历用 JSON 快照（来源 h2hcalendar.com），进入行程分区时懒加载。按首尔时间选默认月份，快照无该月时回退至快照月。年度活动在指定月份投影到该年，跨月单列周年日期。筛选覆盖完整快照，按月分组并每批展示 30 条。
 - Phase 2 追加内容集中在整页组件，不回改既有页面结构。
 - 成员卡、相关收藏、内置团照与封面的缩略图使用 720px WebP。照片墙的成员照片使用按卡片比例裁切的 720px 版本。成员详情和成员照片灯箱使用 1200px，条目及备份沿用原图路径。外链与上传图片使用其来源提供的文件。

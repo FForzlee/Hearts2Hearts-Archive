@@ -15,6 +15,8 @@
 
 ## 最近里程碑
 
+- 三个工作区统一存放在 `Hearts2Hearts-Archive` 下，GPT 分支为 `codex/content-gpt`。
+
 - 05 FOCUS 制作手记已随 01–09 合入本地 main。
 
 - 08 RUDE! 发行版本小史已完成。[发行与署名核查](docs/CHANGELOG.md#08-rude-发行版本小史)

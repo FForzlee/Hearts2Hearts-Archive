@@ -1,5 +1,9 @@
 # CHANGELOG.md — 历史验收记录
 
+## 2026-12-02 工作区与 Pages 迁移
+
+三个工作区移至 `Hearts2Hearts-Archive`，保留同一 Git 仓库、分支历史与 stash。原 Sol 分支改为 `codex/content-gpt`，保持提交 `7541dc4`。三个工作区的 `pnpm build` 均通过，主站的 Pages 构建核对了本地默认路径及工作流传入的路径。
+
 ## 2026-12-02 本地集成验收
 
 本地 main 合并提交为 `6d99577`，包含 Sol `7541dc4` 与 Gemini `03fe78e`。恢复未提交的歌词功能后，两个构建均通过。在 Pages 子路径用无头 Chrome 核对 16 个入口，覆盖九项内容、八位成员，以及专辑与回归专题的歌词和署名展示。

@@ -4,13 +4,21 @@
 
 ## GitHub Pages
 
-仓库的 Settings → Pages 使用 GitHub Actions 作为发布来源。推送到 `main` 后，工作流运行 `pnpm build:pages` 并发布 `dist`。
+[线上档案站](https://fforzlee.github.io/Hearts2Hearts-Archive/)由 [GitHub 仓库](https://github.com/FForzlee/Hearts2Hearts-Archive)的 GitHub Actions 发布。推送到 `main` 后，工作流读取 Pages 路径，运行 `pnpm build:pages` 并发布 `dist`。
 
 从本地网站迁移到线上网站时，在本地的「收藏备份」导出 JSON，再在线上网站导入并选择「换设备迁移」。收藏和偏好各自保存在访问该网站的浏览器里。
 
 ## 本地运行
 
 需要 Node.js 22 或更高版本与 pnpm。
+
+本地 `Hearts2Hearts-Archive` 下有三个共用 Git 历史的工作区。进入目标目录后运行下方命令。
+
+| 目录 | 分支 |
+| --- | --- |
+| `main` | `main` |
+| `gpt` | `codex/content-gpt` |
+| `gemini` | `codex/content-gemini` |
 
 ```powershell
 pnpm install

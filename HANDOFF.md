@@ -4,26 +4,22 @@
 
 ## 当前进度
 
-- Sol 工作分支为 `codex/content-sol`，共享基线为 `2337b7d`。
-- 01 已提交为 `edef12c`。《FOCUS》数字版五首歌的署名与《Pretty Please》发行关系可在 `/albums?release=focus` 查看。
-- 02 已提交为 `d0692e0`。`/timeline/chase` 收录四场首周节目舞台，可查看播出日、上传日和带时间戳的画面看点。
-- 06 已提交为 `b10ee15`。大事记收录《HEARTS 2 HOUSE》首尔两场、北美两站和雅加达站的当地日期、场馆及演后证据。
-- 09 已提交为 `56abd07`。大事记将四首歌的九场打歌一位集中在 `src/milestones.ts`，补入节目榜单、官方结果片段和可定位的安可。
-- 已把 Gemini 的 03 `7895cff` 和 04 `22b79bc` 合入 `codex/content-sol`。本次合并保留两个原提交，合并提交可作为 05 的接入基线。
-- 07 已提交为 `369da35`。FOCUS 专辑内页的「发行版本与配置」可展开查看三版盒内清单及另列的渠道特典。
-- 08 已完成。RUDE! 三张对应发行的专辑内页显示韩语原版、日语版及两首正式 Remix 的发行关系和制作署名。
+- GPT 与 Gemini 的 01–09 已合入 `main`，包含制作手记、舞台编年、实体配置与发行关系。
+- 本地 `Hearts2Hearts-Archive` 下的 `main`、`gpt`、`gemini` 分别对应 `main`、`codex/content-gpt`、`codex/content-gemini`。
+- GitHub 仓库为 `FForzlee/Hearts2Hearts-Archive`，Pages 由 `main` 发布。[线上档案站](https://fforzlee.github.io/Hearts2Hearts-Archive/)
+- 专辑详情弹窗与回归专题共用曲目展示。18 首歌的 21 个正式版本均有逐曲歌词来源，其中官方嵌入 2、站外可读 19、站内全文 0、待补 0。两支官方视频旁均有文字歌词入口。
+- 歌词来源和版本映射维护在 `src/data.ts`。完整的逐曲核对结果见[歌词收录验收](docs/CHANGELOG.md#2026-12-02-歌词收录)。
 
 ## 验收结果
 
-- 01 的 `pnpm build` 通过。Chrome 1440 和 390 px 下通过封面和深链打开、曲序、署名、来源、关闭及焦点恢复检查。《STYLE》简版曲目正常。五首歌三类署名齐全，实体内页页码待查。[署名核查表](docs/CHANGELOG.md#01-歌曲档案)
-- 02 的 `pnpm build` 通过。Chrome 1440 和 390 px 下通过场次顺序、日期标签、正片地址、时间戳、原影音选录和 FOCUS 观看路线检查。看点依据正片时间轴预览帧，本地浏览器未稳定连续播放四支。 [舞台核查表](docs/CHANGELOG.md#02-舞台编年)
-- 06 的 `pnpm build` 通过。Chrome 1440 和 390 px 下核对五场、类别筛选、当地日期、场馆和来源链接。[场次核查表](docs/CHANGELOG.md#06-hearts-2-house-现场档案)
-- 09 的 `pnpm build` 通过。Chrome 1440 和 390 px 下核对获奖分类、九场唯一性、节目日期、安可入口及颁奖礼原条目。[按歌曲的核查表](docs/CHANGELOG.md#09-打歌一位记录)
-- 01–04 集成后的 `pnpm build` 通过。Chrome 1440 和 390 px 复查 01 与 02；03 覆盖八位成员和一组跨页同场记录，04 核对 EP.0–EP.9 共十条、时间戳链接参数和其他简版团综。
-- 07 的 `pnpm build` 通过。Chrome 1440 和 390 px 下通过专辑入口、三版展开、店铺特典、键盘操作及其他发行的简版版本区检查。[配置核查表](docs/CHANGELOG.md#07-focus-实体唱片版本档案)
-- 08 的 `pnpm build` 通过。Chrome 1440 和 390 px 下核对三个专辑深链、四首曲名与署名、原版后续发行链接、两次收录日期和弹窗回退。[发行核查表](docs/CHANGELOG.md#08-rude-发行版本小史)
+- 迁移后，三个工作区的 `pnpm build` 通过。`main` 的 Pages 构建通过，并核对了默认路径和工作流传入路径下的资源 URL。
+
+- 本地 main 合并提交为 `6d99577`，包含 GPT `7541dc4` 与 Gemini `03fe78e`。恢复未提交的歌词功能后，两个构建均通过。在 Pages 子路径用无头 Chrome 核对 16 个入口，覆盖九项内容、八位成员，以及专辑与回归专题的歌词和署名展示。
+- 以下为此前的歌词专项验收记录。
+
+- `pnpm build` 与 `pnpm build:pages` 均通过。本地 Pages 子路径下，15 个发行的两处曲目表一致，重复收录、异语版、混音盘中的原版和纯伴奏均已核对。
+- 在 320、360 和 390 px 无头 Chrome 模拟视口中验证深浅主题、键盘展开与收起、模拟长文本换行、播放器阻断时打开备用链接，以及弹窗关闭后的焦点返回。
 
 ## 待办
 
-- Gemini 接入 01–04 的合并提交 `ba3bf69` 后继续 05。
-- 05 交回后运行 `pnpm build`、`pnpm build:pages`，验收五个入口并更新交接。所有提交保留在本地。
+- 逐曲来源无缺项。后续取得明确的原文刊载许可时，可按录音版本补充站内全文及署名。跨地区访问与真实移动设备的 YouTube 播放尚待复测。
