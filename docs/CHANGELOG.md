@@ -16,6 +16,22 @@
 - 五首歌的三种角色均已核实。实体唱片内页及页码待查。《FOCUS》的自动音源简介把编曲署名写为 `Micahel Matosic`，页面采用逐曲唱片说明里的 `Michael Matosic`。[SM 音源简介](https://www.youtube.com/watch?v=eqKhhG4FVoQ)、[Bugs 专辑介绍第 01 首](https://music.bugs.co.kr/album/4128980?wl_ref=list_ab_01)
 - `pnpm build` 通过。Chrome 1440 和 390 px 各从封面和深链打开，五首顺序、三类署名及来源链接一致。检查弹窗横向溢出、关闭后回到列表和封面焦点恢复。《STYLE》仍能从封面打开简版曲目并关闭。
 
+## 02 舞台编年
+
+2026-12-02 在 `/timeline/chase` 新增四场首周官方节目舞台。按已核实的播出日升序显示，播出和上传统一换算为韩国时间。四场均有播出资料。
+
+| 节目 | 播出日 | YouTube 上传日 | 看点与定位 | 播出日依据 |
+| --- | --- | --- | --- | --- |
+| M COUNTDOWN 第 877 期 | 2025.02.27 | 2025.02.27 | 全景中有圆形花架和粉色拖车。[1:22](https://www.youtube.com/watch?v=WK8c3dC1x78&t=82s) | [Mnet 正片标题](https://www.youtube.com/watch?v=WK8c3dC1x78)、[第 877 期节目资料](https://tv.apple.com/kr/episode/episode-877/umc.cmc.75uh1494yhu6ve9c0dg6hhimg?l=en&showId=umc.cmc.513unqy7bd24b1fsh1xat907j) |
+| KBS Music Bank | 2025.02.28 | 2025.02.28 | 蓝白街景分列两侧，成员在彩色 H2H 标志前换队形。[0:46](https://www.youtube.com/watch?v=VRFX3zpauzA&t=46s) | [KBS 正片标题](https://www.youtube.com/watch?v=VRFX3zpauzA) |
+| MBC Show! Music Core 第 890 期 | 2025.03.01 | 2025.03.01 | 镜头贴近前排成员，粉色店面布景前垂着金色亮线。[2:50](https://www.youtube.com/watch?v=HyvJ9Pfl7_o&t=170s) | [MBC 节目页](https://playvod.imbc.com/Vod/ClipPlay?broadcastId=1000788102701100004) |
+| SBS Inkigayo 第 1258 期 | 2025.03.02 | 2025.03.02 | 开场全景可见粉色厅景、中间的圆形台面和后方拱窗。[0:04](https://www.youtube.com/watch?v=HqiaTnoApwk&t=4s) | [SBS 正片](https://programs.sbs.co.kr/enter/gayo/clip/54768/OC474002392?div=live_end)、[SBS 第 1258 期条目](https://programs.sbs.co.kr/enter/gayo/clip/54768/22000554961) |
+
+- MBC 的 YouTube 上传元数据原值为 `2025-02-28T23:25:34-08:00`，换算为韩国时间是 `2025-03-01 16:25:34`。KBS 场的日期以官方正片标题为据，未录入期号。[MBC 正片](https://www.youtube.com/watch?v=HyvJ9Pfl7_o)
+- 同一期的 Mnet IAN 直拍、KBS WORLD 8D 版及 SBS 单镜头另录版均未增加场次。原有组合 Performance Video、练习室、MV 和幕后仍可在影音选录找到。[Mnet 直拍](https://www.youtube.com/watch?v=GU8Z83GcrYI)、[KBS WORLD 8D](https://www.youtube.com/watch?v=IlKlmsKvIXs)、[SBS 单镜头版](https://www.youtube.com/watch?v=-ellBgRNf04)、[组合 Performance Video](https://www.youtube.com/watch?v=GtPPT-qSXj8)
+- 四支官方视频的公开播放状态、时长及看点前后预览帧均已核对。当前浏览器环境未稳定完成四支视频的连续播放，画面核查依据各正片的时间轴预览帧。
+- `pnpm build` 通过。Chrome 1440 和 390 px 下核对四场顺序、日期标签、正片及时间戳链接和横向溢出。《The Chase》原七支影音选录仍显示，FOCUS 的三条观看推荐与理由正常，FOCUS 和 STYLE 专题均不显示舞台编年。
+
 ## 已完成
 
 - 全站内置缩略图统一为 720px。包含 48 张成员原比例图、48 张照片墙裁切图和 17 张团照及封面。已移除旧缩略图目录，两种构建通过，浏览器复查首页、成员列表及时期切换、成员详情、回归专题、专辑列表和照片墙。

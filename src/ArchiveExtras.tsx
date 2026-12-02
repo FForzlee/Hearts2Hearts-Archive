@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'rea
 import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { emptyRewatch, readEntries, readEntry, readRewatch, saveRewatch, type Entry, type Rewatch } from './collection'
-import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releases, releaseVideoLabels, releaseVideos, varietySeries, type Milestone } from './data'
+import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type EraStage, type Milestone } from './data'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, Heading, Modal, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
@@ -39,8 +39,9 @@ export function EraPage() {
   const video = releaseVideos[release.id]
   const videoLabel = releaseVideoLabels[release.id] ?? '官方 MV'
   const mediaList = releaseMedia[release.id] ?? []
+  const stages = releaseStages[release.id] ?? []
   const guide = mediaList.filter((item) => item.watchReason)
-  const otherMedia = mediaList.filter((item) => !item.watchReason)
+  const otherMedia = mediaList.filter((item) => !item.watchReason && !stages.some(({ videoId }) => videoId === item.id))
   const banner = release.id === 'chase' ? 'debut-group' : release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
   return <section className="interior-page era-page">
     <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 回归时间线</Link>
@@ -63,6 +64,7 @@ export function EraPage() {
         </li>)}
       </ol>
     </section>}
+    {stages.length > 0 && <StageChronicle stages={stages} />}
     <div className="era-body">
       <section className="backup-panel era-tracks">
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
@@ -97,6 +99,41 @@ export function EraPage() {
       </div>
     </section>}
     {selected && <PhotoLightbox photos={photos} selected={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}
+  </section>
+}
+
+function StageChronicle({ stages }: { stages: EraStage[] }) {
+  const dateOf = (stage: EraStage) => stage.broadcast ? stage.broadcast.date : stage.uploadDate
+  const ordered = [...stages].sort((first, second) => dateOf(first).localeCompare(dateOf(second)))
+  const groups = [
+    { id: 'broadcast', stages: ordered.filter(({ broadcast }) => broadcast) },
+    { id: 'upload', title: '仅确认上传日', stages: ordered.filter(({ broadcast }) => !broadcast) },
+  ]
+
+  return <section className="backup-panel stage-chronicle" aria-labelledby="stage-chronicle-heading">
+    <h2 id="stage-chronicle-heading">舞台编年</h2>
+    <p>日期按韩国时间记录。</p>
+    {groups.map((group) => group.stages.length > 0 && <div className="stage-chronicle-group" key={group.id}>
+      {group.title && <h3>{group.title}</h3>}
+      <ol className="stage-list">
+        {group.stages.map(({ program, videoId, broadcast, uploadDate, highlight }) => {
+          const videoUrl = `https://www.youtube.com/watch?v=${videoId}`
+          const time = `${Math.floor(highlight.seconds / 60)}:${String(highlight.seconds % 60).padStart(2, '0')}`
+          return <li key={videoId}>
+            <strong>{program}</strong>
+            <p className="stage-dates">
+              {broadcast && <span>播出日 <time dateTime={broadcast.date}>{displayDate(broadcast.date)}</time></span>}
+              {uploadDate && <span>上传日 <time dateTime={uploadDate}>{displayDate(uploadDate)}</time></span>}
+            </p>
+            <p><SourceLink href={`${videoUrl}&t=${highlight.seconds}s`}>{time} 看点</SourceLink>{' '}{highlight.description}</p>
+            <div className="panel-links">
+              <SourceLink href={videoUrl}>{broadcast && !broadcast.source ? '官方正片（标题含播出日）' : '官方正片'}</SourceLink>
+              {broadcast?.source && <SourceLink href={broadcast.source.url}>{broadcast.source.label}</SourceLink>}
+            </div>
+          </li>
+        })}
+      </ol>
+    </div>)}
   </section>
 }
 

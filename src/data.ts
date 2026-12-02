@@ -571,6 +571,48 @@ export const releaseMedia: Partial<Record<string, EraMediaItem[]>> = {
   ],
 }
 
+export type EraStage = {
+  program: string
+  videoId: EraMediaItem['id']
+  highlight: { seconds: number; description: string }
+} & (
+  | { broadcast: { date: string; source?: Source }; uploadDate?: string }
+  | { broadcast?: never; uploadDate: string }
+)
+
+export const releaseStages: Partial<Record<string, EraStage[]>> = {
+  chase: [
+    {
+      program: 'M COUNTDOWN · 第 877 期',
+      videoId: 'WK8c3dC1x78',
+      broadcast: { date: '2025-02-27', source: { label: '第 877 期节目资料', url: 'https://tv.apple.com/kr/episode/episode-877/umc.cmc.75uh1494yhu6ve9c0dg6hhimg?l=en&showId=umc.cmc.513unqy7bd24b1fsh1xat907j' } },
+      uploadDate: '2025-02-27',
+      highlight: { seconds: 82, description: '全景里，成员在圆形花架下起舞，画面右侧停着粉色拖车。' },
+    },
+    {
+      program: 'KBS Music Bank',
+      videoId: 'VRFX3zpauzA',
+      broadcast: { date: '2025-02-28' },
+      uploadDate: '2025-02-28',
+      highlight: { seconds: 46, description: '全景里，蓝白色街景布板分列两侧，成员在彩色 H2H 标志前变换队形。' },
+    },
+    {
+      program: 'MBC Show! Music Core · 第 890 期',
+      videoId: 'HyvJ9Pfl7_o',
+      broadcast: { date: '2025-03-01', source: { label: 'MBC 第 890 期正片资料', url: 'https://playvod.imbc.com/Vod/ClipPlay?broadcastId=1000788102701100004' } },
+      uploadDate: '2025-03-01',
+      highlight: { seconds: 170, description: '镜头贴近前排成员，身后的粉色店面布景前垂着一束束金色亮线。' },
+    },
+    {
+      program: 'SBS Inkigayo · 第 1258 期',
+      videoId: 'HqiaTnoApwk',
+      broadcast: { date: '2025-03-02', source: { label: 'SBS 第 1258 期正片资料', url: 'https://programs.sbs.co.kr/enter/gayo/clip/54768/OC474002392?div=live_end' } },
+      uploadDate: '2025-03-02',
+      highlight: { seconds: 4, description: '开场全景像一间粉色大厅，成员站在中间的圆形台面，后方可见拱窗布景。' },
+    },
+  ],
+}
+
 export const milestoneCategories = ['标志性事件', '获奖', '音源与播放', '实体成绩'] as const
 
 export type Milestone = {
