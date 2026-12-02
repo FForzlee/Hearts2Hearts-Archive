@@ -143,7 +143,7 @@ export function ArchivePage() {
   const section = archiveSections.find(([id]) => id === requested)?.[0] ?? (hash === '#calendar' ? 'calendar' : 'milestones')
 
   return <section className="interior-page archive-page">
-    <Heading label="组合资料" heading="h1" chineseFirst>S2U <i>Archive</i></Heading>
+    <Heading label="组合资料" heading="h1">S2U <i>Archive</i></Heading>
     <nav className="archive-nav" aria-label="资料分区">
       {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
     </nav>

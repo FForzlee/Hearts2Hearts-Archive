@@ -260,7 +260,8 @@ svg { flex: none; }
 .profile-title .heading { animation: reveal-profile-name .46s .18s ease-out backwards; }
 @keyframes set-portrait { from { transform: perspective(870px) rotateY(-15deg) translateX(-9px) scale(.95); opacity: .68; } to { transform: none; opacity: 1; } }
 @keyframes reveal-profile-name { from { transform: translate(-16px, 14px); opacity: .2; } to { transform: none; opacity: 1; } }
-.profile-photo img { height: 100%; max-height: 570px; object-fit: cover; object-position: center 20%; }
+.profile-photo :is(img, .image-placeholder) { position: absolute; inset: 0; height: 100%; }
+.profile-photo img { object-fit: cover; object-position: center 20%; }
 .profile-info { padding: clamp(24px, 4.5vw, 65px); }
 .profile-korean { font-size: 1.1rem; color: var(--accent-text); margin-top: 10px; }
 .profile-facts { margin-top: 26px; }
@@ -637,7 +638,7 @@ svg { flex: none; }
   .expanded-grid .member-label strong { font-size: .85rem; }
   .profile-card { grid-template-columns: 1fr; }
   .profile-photo { max-height: 410px; }
-  .profile-photo img { max-height: 410px; }
+  .profile-photo :is(img, .image-placeholder) { position: static; max-height: 410px; }
   .profile-info { padding: 20px; }
   .album-grid, .collection-grid, .photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .album-card { padding: 6px; }

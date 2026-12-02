@@ -3,7 +3,7 @@ import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Lo
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { readMemberEntries, webUrl, type Entry } from './collection'
-import { debutDate, displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
+import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
@@ -193,7 +193,6 @@ export function MemberPage() {
         <dl className="profile-facts">
           <div><dt>团体</dt><dd>Hearts2Hearts</dd></div>
           <div><dt>生日</dt><dd><time dateTime={member.birth}>{displayDate(member.birth)}</time></dd></div>
-          <div><dt>出道日期</dt><dd><time dateTime={debutDate}>{displayDate(debutDate)}</time></dd></div>
           <div><dt>队内定位</dt><dd>{member.role}</dd></div>
           {member.origin.hometown && <div><dt>出身地</dt><dd>{member.origin.hometown}</dd></div>}
           {member.origin.birthplace && <div><dt>出生地</dt><dd>{member.origin.birthplace}</dd></div>}
