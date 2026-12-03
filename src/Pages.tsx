@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
@@ -144,6 +144,16 @@ export function MembersPage() {
   </section>
 }
 
+const MEMBER_PREVIEW_LIMIT = 10
+
+function ListToggleButton({ expanded, remaining, unit, onToggle }: { expanded: boolean; remaining: number; unit: string; onToggle: () => void }) {
+  return <div className="list-toggle-wrap">
+    <button type="button" className="button secondary list-toggle-btn" aria-expanded={expanded} onClick={onToggle}>
+      {expanded ? <>收起部分{unit} <ChevronUp size={16} aria-hidden="true" /></> : <>展开其余 {remaining} {unit} <ChevronDown size={16} aria-hidden="true" /></>}
+    </button>
+  </div>
+}
+
 export function MemberPage() {
   const { memberId } = useParams()
   const index = members.findIndex((member) => member.id === memberId)
@@ -151,9 +161,13 @@ export function MemberPage() {
   const portraitRef = useRef<HTMLDivElement>(null)
   const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'detail', memberId: member?.id ?? 'jiwoo', photoRef: portraitRef })
   const [selected, setSelected] = useState<string | null>(null)
+  const [activitiesExpanded, setActivitiesExpanded] = useState(false)
+  const [fancamsExpanded, setFancamsExpanded] = useState(false)
 
   useEffect(() => {
     setSelected(null)
+    setActivitiesExpanded(false)
+    setFancamsExpanded(false)
   }, [memberId])
 
   if (!member) return <MissingPage />
@@ -166,6 +180,8 @@ export function MemberPage() {
   const activities = memberActivities
     .filter((item) => item.members.includes(member.id))
     .sort((first, second) => second.date.localeCompare(first.date))
+  const visibleActivities = activitiesExpanded ? activities : activities.slice(0, MEMBER_PREVIEW_LIMIT)
+  const visibleFancams = fancamsExpanded ? fancams : fancams.slice(0, MEMBER_PREVIEW_LIMIT)
   return <section className="interior-page">
     <Link to="/members" className="text-link back-link"><ChevronLeft size={16} aria-hidden="true" /> 全部成员</Link>
     <div className="profile-card" key={member.id}>
@@ -204,53 +220,76 @@ export function MemberPage() {
         <span className="muted">{activities.length > 0 ? `${activities.length} 项公开记录` : '待补充'}</span>
       </div>
       {activities.length > 0 ? (
-        <ol className="member-activity-list">
-          {activities.map((item) => {
-            const coParticipants = item.members
-              .filter((id) => id !== member.id)
-              .map((id) => members.find((person) => person.id === id))
-              .filter((person): person is Member => Boolean(person))
-            return <li className="member-activity-item" key={item.id}>
-              <div className="member-activity-date">
-                <time dateTime={item.date}>{displayDate(item.date)}</time>
-                <span className="milestone-date-note">{item.dateNote}</span>
-              </div>
-              <div className="member-activity-body">
-                <div className="member-activity-tags">
-                  <span className="timeline-type">{item.category}</span>
-                  <span className="member-activity-role">{item.role}</span>
+        <>
+          <ol className="member-activity-list">
+            {visibleActivities.map((item) => {
+              const coParticipants = item.members
+                .filter((id) => id !== member.id)
+                .map((id) => members.find((person) => person.id === id))
+                .filter((person): person is Member => Boolean(person))
+              return <li className="member-activity-item" key={item.id}>
+                <div className="member-activity-date">
+                  <time dateTime={item.date}>{displayDate(item.date)}</time>
+                  <span className="milestone-date-note">{item.dateNote}</span>
                 </div>
-                <h3>{item.title}</h3>
-                <p>{item.summary}</p>
-                {coParticipants.length > 0 && (
-                  <div className="member-activity-partners">
-                    <span className="muted">同场成员：</span>
-                    {coParticipants.map((partner) => (
-                      <Link className="position-member-pill" key={partner.id} to={`/members/${partner.id}`}>{partner.name}</Link>
-                    ))}
+                <div className="member-activity-body">
+                  <div className="member-activity-tags">
+                    <span className="timeline-type">{item.category}</span>
+                    <span className="member-activity-role">{item.role}</span>
                   </div>
-                )}
-                <div className="panel-links timeline-sources">
-                  {item.sources.map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
+                  <h3>{item.title}</h3>
+                  <p>{item.summary}</p>
+                  {coParticipants.length > 0 && (
+                    <div className="member-activity-partners">
+                      <span className="muted">同场成员：</span>
+                      {coParticipants.map((partner) => (
+                        <Link className="position-member-pill" key={partner.id} to={`/members/${partner.id}`}>{partner.name}</Link>
+                      ))}
+                    </div>
+                  )}
+                  <div className="panel-links timeline-sources">
+                    {item.sources.map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
+                  </div>
                 </div>
-              </div>
-            </li>
-          })}
-        </ol>
+              </li>
+            })}
+          </ol>
+          {activities.length > MEMBER_PREVIEW_LIMIT && (
+            <ListToggleButton
+              expanded={activitiesExpanded}
+              remaining={activities.length - MEMBER_PREVIEW_LIMIT}
+              unit="条记录"
+              onToggle={() => setActivitiesExpanded((prev) => !prev)}
+            />
+          )}
+        </>
       ) : (
         <p className="muted">该成员的公开活动资料待补充</p>
       )}
     </section>
     <div className="era-collections member-collections">
       <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 成员直拍</h2><Link className="text-link" to={`/fancams?member=${member.id}`}>查看全部</Link></div>
-        {fancams.map((entry) => {
-          const era = releases.find((item) => item.id === entry.releaseId)?.title
-          return <div className="member-fancam-row" key={entry.id}>
-            <SourceLink href={webUrl(entry.url)}>{entry.title}</SourceLink>
-            {(era || entry.date) && <span className="muted">{[era, entry.date ? displayDate(entry.date) : ''].filter(Boolean).join(' · ')}</span>}
-          </div>
-        })}
-        {fancams.length === 0 && <p>暂未收录关联直拍。</p>}
+        {fancams.length > 0 ? (
+          <>
+            <div className="member-fancam-list">
+              {visibleFancams.map((entry) => {
+                const era = releases.find((item) => item.id === entry.releaseId)?.title
+                return <div className="member-fancam-row" key={entry.id}>
+                  <SourceLink href={webUrl(entry.url)}>{entry.title}</SourceLink>
+                  {(era || entry.date) && <span className="muted">{[era, entry.date ? displayDate(entry.date) : ''].filter(Boolean).join(' · ')}</span>}
+                </div>
+              })}
+            </div>
+            {fancams.length > MEMBER_PREVIEW_LIMIT && (
+              <ListToggleButton
+                expanded={fancamsExpanded}
+                remaining={fancams.length - MEMBER_PREVIEW_LIMIT}
+                unit="条直拍"
+                onToggle={() => setFancamsExpanded((prev) => !prev)}
+              />
+            )}
+          </>
+        ) : <p>暂未收录关联直拍。</p>}
       </section>
       <section className="backup-panel"><div className="collection-panel-head"><h2><Images size={18} aria-hidden="true" /> 成员照片</h2><Link className="text-link" to={`/gallery?member=${member.id}`}>查看全部</Link></div>
         {photos.length > 0 ? <div className="era-thumbnails">{photos.map((entry) => <button className="collection-image" key={entry.id} onClick={() => setSelected(entry.id)} aria-label={`查看照片：${entry.title}`}><CollectionImage entry={entry} /></button>)}</div>

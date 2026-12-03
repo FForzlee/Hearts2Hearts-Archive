@@ -280,9 +280,12 @@ svg { flex: none; }
 .member-activity-body p { line-height: 1.6; font-size: .9rem; }
 .member-activity-partners { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 2px; font-size: .82rem; }
 .member-collections { max-width: 1010px; margin-top: 20px; }
+.member-fancam-list { display: grid; gap: 10px; width: 100%; }
 .member-fancam-row { display: grid; gap: 3px; width: 100%; padding-bottom: 8px; border-bottom: 1px dashed var(--line); }
 .member-fancam-row:last-child { border-bottom: 0; padding-bottom: 0; }
 .member-fancam-row > span { font-size: .78rem; }
+.list-toggle-wrap { display: flex; justify-content: center; width: 100%; margin-top: 16px; }
+.list-toggle-btn { min-height: 40px; padding-inline: 18px; }
 .panel-links { display: inline-flex; flex-wrap: wrap; gap: 12px; }
 .era-subhead { font-size: .95rem; margin-top: 14px; margin-bottom: 6px; }
 .edition-list { padding-left: 18px; margin: 0 0 12px; color: var(--muted); font-size: .88rem; line-height: 1.65; }

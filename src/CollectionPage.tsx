@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronDown, Film, ImageIcon, Play, Search, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, Film, ImageIcon, Play, Search, SlidersHorizontal, X } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { displayDate, members, releases } from './data'
 import { getMediaByKind, webUrl, type MediaKind } from './mediaCatalog'
@@ -8,6 +8,20 @@ import { CollectionImage, Heading, PhotoLightbox, SourceLink } from './ui'
 const settings = {
   fancam: { title: '舞台直拍', english: 'Stage', accent: 'Archive', thing: '直拍', description: '按成员与回归时期浏览精选舞台直拍与官方视频出处。', icon: Film },
   photo: { title: '照片墙', english: 'Photo', accent: 'Wall', thing: '照片', description: '按成员与回归时期浏览团体宣传照、概念照与个人肖像。', icon: ImageIcon },
+}
+
+const remixReleaseIds = new Set(['focus-remixes', 'chase-remixes', 'rude-remixes'])
+
+function useNarrowGrid() {
+  const [narrow, setNarrow] = useState(() => (typeof window !== 'undefined' ? window.matchMedia('(max-width: 680px)').matches : false))
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 680px)')
+    const onChange = () => setNarrow(media.matches)
+    onChange()
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+  return narrow
 }
 
 function MemberSelect({ value, onChange, firstOption }: { value: string; onChange: (value: string) => void; firstOption: string }) {
@@ -23,13 +37,21 @@ function MemberSelect({ value, onChange, firstOption }: { value: string; onChang
 export function CollectionPage({ kind }: { kind: MediaKind }) {
   const content = settings[kind]
   const Icon = content.icon
+  const availableReleases = kind === 'fancam' ? releases.filter((release) => !remixReleaseIds.has(release.id)) : releases
   const [params, setParams] = useSearchParams()
   const member = members.find((person) => person.id === params.get('member'))?.id ?? ''
-  const releaseId = releases.find((release) => release.id === params.get('release'))?.id ?? ''
+  const releaseId = availableReleases.find((release) => release.id === params.get('release'))?.id ?? ''
   const [query, setQuery] = useState('')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [viewing, setViewing] = useState<string | null>(null)
   const [sort, setSort] = useState('default')
+  const [expanded, setExpanded] = useState(false)
+  const isNarrow = useNarrowGrid()
+  const previewLimit = (isNarrow ? 2 : 3) * 3
+
+  useEffect(() => {
+    setExpanded(false)
+  }, [kind])
   const searchInput = useRef<HTMLInputElement>(null)
   const filterButton = useRef<HTMLButtonElement>(null)
   const galleryTrigger = useRef<HTMLButtonElement | null>(null)
@@ -60,6 +82,8 @@ export function CollectionPage({ kind }: { kind: MediaKind }) {
   if (kind === 'fancam' && sort === 'date') {
     filtered.sort((first, second) => second.date.localeCompare(first.date))
   }
+  const canCollapse = kind === 'fancam' && filtered.length > previewLimit
+  const visibleEntries = canCollapse && !expanded ? filtered.slice(0, previewLimit) : filtered
 
   const filterCount = Number(Boolean(member)) + Number(Boolean(releaseId))
   const activeFilter = filterCount > 0 || Boolean(query.trim())
@@ -102,7 +126,7 @@ export function CollectionPage({ kind }: { kind: MediaKind }) {
       </button>
       <div className="collection-filter-fields" id="collection-filters" data-expanded={filtersOpen}>
         <MemberSelect firstOption="全部成员" value={member} onChange={(value) => setFilter('member', value)} />
-        <span className="select-wrap"><select aria-label="按回归筛选" value={releaseId} onChange={(event) => setFilter('release', event.target.value)}><option value="">全部回归</option>{releases.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span>
+        <span className="select-wrap"><select aria-label="按回归筛选" value={releaseId} onChange={(event) => setFilter('release', event.target.value)}><option value="">全部回归</option>{availableReleases.map((release) => <option key={release.id} value={release.id}>{release.title}</option>)}</select><ChevronDown size={16} aria-hidden="true" /></span>
         {kind === 'fancam' && <span className="select-wrap"><select aria-label="直拍排序" value={sort} onChange={(event) => setSort(event.target.value)}><option value="default">默认排序</option><option value="date">演出日期</option></select><ChevronDown size={16} aria-hidden="true" /></span>}
         {(activeFilter || sort !== 'default') && <button className="button secondary" type="button" onClick={clearFilters}>清除筛选</button>}
       </div>
@@ -112,7 +136,7 @@ export function CollectionPage({ kind }: { kind: MediaKind }) {
       {activeFilter && <button type="button" className="button secondary" onClick={clearFilters}><X size={16} aria-hidden="true" /> 清除筛选</button>}
     </div>}
     <div className={`collection-grid ${kind === 'photo' ? 'photo-grid' : ''}`}>
-      {filtered.map((entry) => {
+      {visibleEntries.map((entry) => {
         const person = members.find((item) => item.id === entry.member)
         const release = releases.find((item) => item.id === entry.releaseId)
         const sourceHref = webUrl(entry.url)
@@ -135,6 +159,13 @@ export function CollectionPage({ kind }: { kind: MediaKind }) {
         </article>
       })}
     </div>
+    {canCollapse && (
+      <div className="list-toggle-wrap">
+        <button type="button" className="button secondary list-toggle-btn" aria-expanded={expanded} onClick={() => setExpanded((prev) => !prev)}>
+          {expanded ? <>收起至前三行 <ChevronUp size={16} aria-hidden="true" /></> : <>展开其余 {filtered.length - previewLimit} 项 <ChevronDown size={16} aria-hidden="true" /></>}
+        </button>
+      </div>
+    )}
     {viewing && <PhotoLightbox photos={filtered} selected={viewing} origin={galleryTrigger.current ?? undefined} onSelect={setViewing} onClose={() => setViewing(null)} />}
   </section>
 }
