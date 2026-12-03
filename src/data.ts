@@ -153,12 +153,12 @@ export type MemberPhotoSet = {
 }
 
 export const memberPhotoSets: readonly MemberPhotoSet[] = [
-  { id: 'official', label: 'ICONIC HEART', subtitle: 'ICONIC HEART 时期日本官网肖像', source: profileSource },
   { id: 'chase', label: 'The Chase', subtitle: 'The Chase 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-the-1st-single-the-chase-concept-photos', prefix: 'chase-' },
   { id: 'style', label: 'STYLE', subtitle: 'STYLE 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-2nd-single-album-style-concept-photos', prefix: 'style-' },
   { id: 'focus', label: 'FOCUS', subtitle: 'FOCUS MV 预告照', source: 'https://kpopping.com/kpics/hearts2hearts-1st-mini-album-focus-mv-teaser-photos', prefix: 'focus-' },
   { id: 'rude', label: 'RUDE!', subtitle: 'RUDE! 概念照', source: 'https://kpopping.com/kpics/hearts2hearts-digital-single-rude-concept-photos', prefix: 'rude-' },
   { id: 'lemon', label: 'Lemon Tang', subtitle: 'Lemon Tang 概念照（Lemon Sun）', source: 'https://kpopping.com/kpics/hearts2hearts-lemon-tang-concept-photos', prefix: 'lemon-' },
+  { id: 'official', label: 'ICONIC HEART', subtitle: 'ICONIC HEART 时期日本官网肖像', source: profileSource },
 ] as const
 
 export function memberPhoto(memberId: MemberId, setId: MemberPhotoSet['id'] = 'official') {
@@ -237,6 +237,73 @@ const rudeJapaneseRelease = { label: '日本官网日语单曲发行页', url: '
 const rudeRemixRelease = { label: 'Melon 混音单曲发行页', url: 'https://www.melon.com/album/detail.htm?albumId=13105373' }
 const rudeKoreanLyrics = ['박태원', 'danke', '이형석']
 const rudeComposition = ['Sebastian Thott', 'Maya Rose', 'Arineh Karimi']
+const chaseLyrics = ['KENZIE']
+const chaseComposition = ['Lauren Faith', 'Hannah Yadi', 'Jorja Douglas', 'Renee Downer', 'Stella Quaresma', 'KENZIE', 'no2zcat']
+const focusLyrics = ['KENZIE']
+const focusComposition = ['David Wilson', 'Michael Matosic', 'Dewain Whitmore', 'Hailey Collier']
+const iconicComposition = ['KENZIE', 'Ronny Svendsen', 'Adrian Thesen', 'Anne Judith Wik', 'Bobii Lewis']
+const iconicArrangement = ['KENZIE', 'Ronny Svendsen', 'Pizzapunk']
+
+const chaseTrackDetails: TrackDetails = {
+  lyrics: chaseLyrics,
+  composition: chaseComposition,
+  arrangement: ['KENZIE', 'no2zcat', 'Lauren Faith'],
+  creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6290027?wl_ref=list_tr_08_chart' }],
+}
+
+const prettyPleaseDetails: TrackDetails = {
+  lyrics: ['SAAY (SOULTRiii)'],
+  composition: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)', 'SAAY (SOULTRiii)'],
+  arrangement: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)'],
+  creditSources: [{ label: 'Bugs 专辑介绍 · 第 3 首', url: focusCreditsUrl }],
+  releaseHistory: {
+    description: '2025.09.24 作为先行单曲发行，随后收录为 2025.10.20 发行的《FOCUS》数字版第 3 首。',
+    sources: [
+      { label: '先行单曲发行页', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/' },
+      { label: '先行发行公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-09-24-3/' },
+      { label: '专辑曲目与发行日', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01021/' },
+    ],
+  },
+}
+
+const focusTitleDetails: TrackDetails = {
+  lyrics: focusLyrics,
+  composition: focusComposition,
+  arrangement: ['dwilly', 'Michael Matosic'],
+  creditSources: [{ label: 'Bugs 专辑介绍 · 第 1 首', url: focusCreditsUrl }],
+}
+
+const rudeTrackDetails: TrackDetails = {
+  lyrics: rudeKoreanLyrics,
+  composition: rudeComposition,
+  arrangement: ['Sebastian Thott'],
+  creditSources: [rudeOriginalCredits],
+  releaseHistory: {
+    description: '2026.02.20 以韩语数位单曲发行。2026.03.18 推出《RUDE! (Japanese Ver.)》。2026.03.27，《iScreaM Vol.39 : RUDE! Remixes》收录《RUDE! (Silly Silky Remix)》和《RUDE! (yunji Remix)》。韩语原版于 2026.06.22 收录为《Lemon Tang》数字版第 6 首。',
+    sources: [
+      { label: '环球音乐韩语单曲公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2026-02-18/' },
+      rudeJapaneseRelease,
+      rudeRemixRelease,
+      { label: '环球音乐《Lemon Tang》曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/' },
+    ],
+  },
+}
+
+const rudeJpTrackDetails: TrackDetails = {
+  lyrics: ['原词 Park taewon、danke、Hyungsuk Lee', '日语词 Miri、YAGO'],
+  composition: rudeComposition,
+  arrangement: ['Sebastian Thott'],
+  creditSources: [{ label: 'Bugs 日语版唱片说明', url: 'https://music.bugs.co.kr/album/4143410?wl_ref=list_ab_01' }],
+  releaseHistory: {
+    description: '改编自 2026.02.20 的韩语原版，2026.03.18 首次以日语数位单曲发行。后收录为日本出道单曲《ICONIC HEART》第 3 首，2026.08.10 上线数字版，2026.08.12 发行实体 CD。',
+    sources: [
+      rudeOriginalCredits,
+      rudeJapaneseRelease,
+      { label: '《ICONIC HEART》数字版曲目与日期', url: 'https://music.bugs.co.kr/album/4153263?wl_ref=list_ab_01' },
+      { label: '环球音乐《ICONIC HEART》CD 曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/upch-80640/' },
+    ],
+  },
+}
 
 export const releases: Release[] = [
   {
@@ -248,7 +315,73 @@ export const releases: Release[] = [
     description: 'Hearts2Hearts 以《The Chase》正式出道，专辑同时收录《Butterflies》，出道 15 天即获得首个音乐节目一位。',
     image: 'chase',
     source: 'https://music.apple.com/us/album/the-chase-single/1796402197',
+    additionalSources: [
+      { label: 'SMTOWN 官方商店（Package Ver.）', url: 'https://global.shop.smtown.com/products/the-1st-single-the-chase-package-ver' },
+      { label: 'UNIVERSAL MUSIC STORE', url: 'https://store.universal-music.co.jp/products/l700001509' },
+    ],
     tracks: ['The Chase', 'Butterflies'],
+    trackDetails: {
+      'The Chase': chaseTrackDetails,
+      Butterflies: {
+        lyrics: ['알맹 (XYXX)', '강은정'],
+        composition: ['Amanda Thomsen', 'Daniel Michael Victor', 'Rasmus Gregersen'],
+        arrangement: ['DMV & Ras'],
+        creditSources: [
+          { label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6290028?wl_ref=list_tr_08_mab' },
+          { label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=plS-KkQr0_s' },
+        ],
+      },
+    },
+    editions: [
+      '数字发行（2025.02.24）',
+      'Package Ver.（2025.02.24）',
+      'Photo Book Ver. · A / B（2025.02.24）',
+      'Mini Book Ver.（Smart Album）',
+    ],
+    editionDetails: [
+      {
+        name: 'Package Ver.',
+        fixed: ['封套包装 1 款（190×210mm）', '写真册 1 册（44 页）', 'CD-R 及盒 1 套', '歌词海报 1 张', '纸皇冠模板 1 张', '贴纸 3 张', '别针徽章 2 枚', '冲印照片 8 张'],
+        random: ['拍立得 1 张（8 选 1）', '明信片 1 张（2 选 1）', '个人小卡 1 张（8 选 1）', '团体小卡 1 张（4 选 1）'],
+        source: { label: 'Ktown4u 规格', url: 'https://www.ktown4u.com/iteminfo?goods_no=132162' },
+      },
+      {
+        name: 'Photo Book Ver.',
+        note: '分为 A（Black）/ B（Orange）双版本封面。',
+        fixed: ['封面 1 款（按版本）', '写真册 1 册（88 页）', 'CD-R 1 张', '歌词海报 1 张'],
+        random: ['明信片 1 张（3 选 1）', '角色贴纸 1 张（4 选 1）', '个人小卡 1 张（8 选 1）', '团体小卡 1 张（4 选 1）'],
+        source: { label: 'Discogs 发行资料', url: 'https://www.discogs.com/release/37574013-Hearts2Hearts-The-Chase' },
+      },
+      {
+        name: 'Mini Book Ver.',
+        note: '70 × 110 mm 包装共两款，每款配对应封面。',
+        fixed: ['对应封面 1 款', '迷你写真册 1 册', 'Music NFC CD 1 枚'],
+        random: ['迷你小卡 1 张（8 选 1）'],
+        source: { label: 'Weverse 官方预售公告', url: 'https://shop.weverse.io/ja/shop/JPY/artists/213/notices/7445' },
+      },
+    ],
+    storeBenefits: [
+      {
+        channel: 'Weverse Shop',
+        detail: '购买活动商品附平台限定个人 / 小分队小卡。',
+        source: { label: 'Weverse Shop 商品页', url: 'https://shop.weverse.io/en/shop/USD/artists/213/sales/35349' },
+      },
+      {
+        channel: 'Ktown4u',
+        detail: '活动商品附 Ktown4u 限定未公开小卡。',
+        source: { label: 'Ktown4u 商品页', url: 'https://www.ktown4u.com/iteminfo?goods_no=132162' },
+      },
+      {
+        channel: 'HMV（日本限定特典）',
+        detail: '日本限定特典版附自拍小卡 1 张（9 选 1，网店与门店图案有别）及日本首次线下活动抽选序列号。',
+        source: { label: 'HMV 发售公告', url: 'https://www.hmv.co.jp/news/article/250204119/' },
+      },
+      {
+        channel: 'UNIVERSAL MUSIC STORE',
+        detail: '日本官方进口渠道上架 Package Ver.（韩国发售日 2025.02.25，日本配送 2025.03.18 起）。',
+        source: { label: 'UNIVERSAL MUSIC STORE 商品页', url: 'https://store.universal-music.co.jp/products/l700001509' },
+      },
+    ],
   },
   {
     id: 'style',
@@ -260,6 +393,14 @@ export const releases: Release[] = [
     image: 'style',
     source: 'https://music.apple.com/us/album/style-single/1819694545',
     tracks: ['STYLE'],
+    trackDetails: {
+      STYLE: {
+        lyrics: ['KENZIE'],
+        composition: ['Mike Daley', 'Mitchell Owens', 'Adrian McKinnon', 'Sara Forsberg'],
+        arrangement: ['Mike Daley', 'Mitchell Owens'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6316614?wl_ref=list_tr_08_ab' }],
+      },
+    },
   },
   {
     id: 'pretty',
@@ -271,6 +412,9 @@ export const releases: Release[] = [
     image: 'pretty',
     source: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/',
     tracks: ['Pretty Please'],
+    trackDetails: {
+      'Pretty Please': prettyPleaseDetails,
+    },
   },
   {
     id: 'focus',
@@ -283,32 +427,14 @@ export const releases: Release[] = [
     source: 'https://music.apple.com/us/album/focus-the-1st-mini-album-ep/1841828519',
     tracks: ['FOCUS', 'Apple Pie', 'Pretty Please', 'Flutter', 'Blue Moon'],
     trackDetails: {
-      FOCUS: {
-        lyrics: ['KENZIE'],
-        composition: ['David Wilson', 'Michael Matosic', 'Dewain Whitmore', 'Hailey Collier'],
-        arrangement: ['dwilly', 'Michael Matosic'],
-        creditSources: [{ label: 'Bugs 专辑介绍 · 第 1 首', url: focusCreditsUrl }],
-      },
+      FOCUS: focusTitleDetails,
       'Apple Pie': {
         lyrics: ['Ondine'],
         composition: ['Micah Gordon', 'Gina Kushka'],
         arrangement: ['Micah Gordon'],
         creditSources: [{ label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=4k_HiMxY_gg' }],
       },
-      'Pretty Please': {
-        lyrics: ['SAAY (SOULTRiii)'],
-        composition: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)', 'SAAY (SOULTRiii)'],
-        arrangement: ['DEEZ (SOULTRiii)', 'SoulFish (SOULTRiii)'],
-        creditSources: [{ label: 'Bugs 专辑介绍 · 第 3 首', url: focusCreditsUrl }],
-        releaseHistory: {
-          description: '2025.09.24 作为先行单曲发行，随后收录为 2025.10.20 发行的《FOCUS》数字版第 3 首。',
-          sources: [
-            { label: '先行单曲发行页', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1as-02630/' },
-            { label: '先行发行公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2025-09-24-3/' },
-            { label: '专辑曲目与发行日', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01021/' },
-          ],
-        },
-      },
+      'Pretty Please': prettyPleaseDetails,
       Flutter: {
         lyrics: ['KENZIE'],
         composition: ['KENZIE', 'Andrew Choi', 'no2zcat', 'JSONG'],
@@ -386,6 +512,33 @@ export const releases: Release[] = [
     source: 'https://music.apple.com/us/album/focus-remixes-single/1853487058',
     additionalSources: [{ label: 'Spotify 曲目表', url: 'https://open.spotify.com/album/1yGMnRXU8uehPFHHZTXQZZ' }],
     tracks: ['FOCUS (Jaebin Remix)', 'FOCUS (DJ Seinfeld Remix)', 'FOCUS (Young Franco Remix)', 'FOCUS (sooyeon Remix)', 'FOCUS'],
+    trackDetails: {
+      'FOCUS (Jaebin Remix)': {
+        lyrics: focusLyrics,
+        composition: focusComposition,
+        arrangement: ['Jaebin'],
+        creditSources: [{ label: 'Apple Music 混音专辑资料', url: 'https://music.apple.com/us/album/focus-remixes-single/1853487058' }],
+      },
+      'FOCUS (DJ Seinfeld Remix)': {
+        lyrics: focusLyrics,
+        composition: focusComposition,
+        arrangement: ['DJ Seinfeld'],
+        creditSources: [{ label: 'Apple Music 混音专辑资料', url: 'https://music.apple.com/us/album/focus-remixes-single/1853487058' }],
+      },
+      'FOCUS (Young Franco Remix)': {
+        lyrics: focusLyrics,
+        composition: focusComposition,
+        arrangement: ['Young Franco'],
+        creditSources: [{ label: 'Apple Music 混音专辑资料', url: 'https://music.apple.com/us/album/focus-remixes-single/1853487058' }],
+      },
+      'FOCUS (sooyeon Remix)': {
+        lyrics: focusLyrics,
+        composition: focusComposition,
+        arrangement: ['sooyeon'],
+        creditSources: [{ label: 'Apple Music 混音专辑资料', url: 'https://music.apple.com/us/album/focus-remixes-single/1853487058' }],
+      },
+      FOCUS: focusTitleDetails,
+    },
   },
   {
     id: 'chase-remixes',
@@ -397,6 +550,38 @@ export const releases: Release[] = [
     image: 'chase-remixes',
     source: 'https://www.melon.com/album/detail.htm?albumId=12442542',
     tracks: ['The Chase (0to Remix)', 'The Chase (YOHAN Remix)', 'The Chase (SONGUN Remix)', 'The Chase (Arti & Suchan Kim Remix)', 'The Chase (SOR Remix)'],
+    trackDetails: {
+      'The Chase (0to Remix)': {
+        lyrics: chaseLyrics,
+        composition: chaseComposition,
+        arrangement: ['0to'],
+        creditSources: [{ label: 'Melon 混音专辑资料', url: 'https://www.melon.com/album/detail.htm?albumId=12442542' }],
+      },
+      'The Chase (YOHAN Remix)': {
+        lyrics: chaseLyrics,
+        composition: chaseComposition,
+        arrangement: ['YOHAN'],
+        creditSources: [{ label: 'Melon 混音专辑资料', url: 'https://www.melon.com/album/detail.htm?albumId=12442542' }],
+      },
+      'The Chase (SONGUN Remix)': {
+        lyrics: chaseLyrics,
+        composition: chaseComposition,
+        arrangement: ['SONGUN'],
+        creditSources: [{ label: 'Melon 混音专辑资料', url: 'https://www.melon.com/album/detail.htm?albumId=12442542' }],
+      },
+      'The Chase (Arti & Suchan Kim Remix)': {
+        lyrics: chaseLyrics,
+        composition: chaseComposition,
+        arrangement: ['Arti', 'Suchan Kim'],
+        creditSources: [{ label: 'Melon 混音专辑资料', url: 'https://www.melon.com/album/detail.htm?albumId=12442542' }],
+      },
+      'The Chase (SOR Remix)': {
+        lyrics: chaseLyrics,
+        composition: chaseComposition,
+        arrangement: ['SOR'],
+        creditSources: [{ label: 'Melon 混音专辑资料', url: 'https://www.melon.com/album/detail.htm?albumId=12442542' }],
+      },
+    },
   },
   {
     id: 'rude',
@@ -410,21 +595,7 @@ export const releases: Release[] = [
     additionalSources: [{ label: '日本官网成绩资料', url: profileSource }],
     tracks: ['RUDE!'],
     trackDetails: {
-      'RUDE!': {
-        lyrics: rudeKoreanLyrics,
-        composition: rudeComposition,
-        arrangement: ['Sebastian Thott'],
-        creditSources: [rudeOriginalCredits],
-        releaseHistory: {
-          description: '2026.02.20 以韩语数位单曲发行。2026.03.18 推出《RUDE! (Japanese Ver.)》。2026.03.27，《iScreaM Vol.39 : RUDE! Remixes》收录《RUDE! (Silly Silky Remix)》和《RUDE! (yunji Remix)》。韩语原版于 2026.06.22 收录为《Lemon Tang》数字版第 6 首。',
-          sources: [
-            { label: '环球音乐韩语单曲公告', url: 'https://www.universal-music.co.jp/hearts2hearts/news/2026-02-18/' },
-            rudeJapaneseRelease,
-            rudeRemixRelease,
-            { label: '环球音乐《Lemon Tang》曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/' },
-          ],
-        },
-      },
+      'RUDE!': rudeTrackDetails,
     },
   },
   {
@@ -438,21 +609,7 @@ export const releases: Release[] = [
     source: rudeJapaneseRelease.url,
     tracks: ['RUDE! (Japanese Ver.)'],
     trackDetails: {
-      'RUDE! (Japanese Ver.)': {
-        lyrics: ['原词 Park taewon、danke、Hyungsuk Lee', '日语词 Miri、YAGO'],
-        composition: rudeComposition,
-        arrangement: ['Sebastian Thott'],
-        creditSources: [{ label: 'Bugs 日语版唱片说明', url: 'https://music.bugs.co.kr/album/4143410?wl_ref=list_ab_01' }],
-        releaseHistory: {
-          description: '改编自 2026.02.20 的韩语原版，2026.03.18 首次以日语数位单曲发行。后收录为日本出道单曲《ICONIC HEART》第 3 首，2026.08.10 上线数字版，2026.08.12 发行实体 CD。',
-          sources: [
-            rudeOriginalCredits,
-            rudeJapaneseRelease,
-            { label: '《ICONIC HEART》数字版曲目与日期', url: 'https://music.bugs.co.kr/album/4153263?wl_ref=list_ab_01' },
-            { label: '环球音乐《ICONIC HEART》CD 曲目与日期', url: 'https://www.universal-music.co.jp/hearts2hearts/products/upch-80640/' },
-          ],
-        },
-      },
+      'RUDE! (Japanese Ver.)': rudeJpTrackDetails,
     },
   },
   {
@@ -499,6 +656,39 @@ export const releases: Release[] = [
     source: 'https://www.universal-music.co.jp/hearts2hearts/products/uu1aa-01089/',
     additionalSources: [{ label: '日本官网实体版本', url: 'https://hearts2heartsofficial.jp/discography/' }],
     tracks: ['Lemon Tang', '15-LOVE', 'Baby Steps', 'heart emoji (♡)', 'Secret Recipe', 'RUDE!'],
+    trackDetails: {
+      'Lemon Tang': {
+        lyrics: ['KENZIE'],
+        composition: ['KENZIE', 'Andrew Choi', 'no2zcat', 'JSONG', 'Rouno'],
+        arrangement: ['KENZIE', 'no2zcat', 'Rouno'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6480884?wl_ref=list_tr_08_chart' }],
+      },
+      '15-LOVE': {
+        lyrics: ['황현 (MonoTree)'],
+        composition: ['황현 (MonoTree)', 'NILD', '권애진 (MonoTree)', 'Anne Judith Wik', 'Louise Lindberg'],
+        arrangement: ['황현 (MonoTree)', 'NILD'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6480885?wl_ref=list_tr_08_ab' }],
+      },
+      'Baby Steps': {
+        lyrics: ['PAPRIKAA'],
+        composition: ['PAPRIKAA', '임정우'],
+        arrangement: ['임정우', 'PAPRIKAA'],
+        creditSources: [{ label: 'Melon 曲目与署名', url: 'https://www.melon.com/song/detail.htm?songId=602313596' }],
+      },
+      'heart emoji (♡)': {
+        lyrics: ['Ondine'],
+        composition: ['Lewis Jankel', 'Rachel Kanner', 'Frankie Day (THE HUB)'],
+        arrangement: ['Shift K3Y'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6480887?wl_ref=list_tr_08_ab' }],
+      },
+      'Secret Recipe': {
+        lyrics: ['윤마치 (MRCH)'],
+        composition: ['Arineh Karimi', 'Maia Wright', 'Bhavik Pattani'],
+        arrangement: ['808BHAV808'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6480888?wl_ref=list_tr_08_ab' }],
+      },
+      'RUDE!': rudeTrackDetails,
+    },
     editions: [
       'Digital Release（2026.06.22）',
       'Japan Exclusive Ver. CD（PRON-1116 · 2026.07.03）',
@@ -521,6 +711,24 @@ export const releases: Release[] = [
       { label: 'S2U JAPAN 开设公告', url: groupProfile.fanclubSource },
     ],
     tracks: ['ICONIC HEART', 'Lemon Tang (Japanese Ver.)', 'RUDE! (Japanese Ver.)'],
+    trackDetails: {
+      'ICONIC HEART': {
+        lyrics: ['原词 KENZIE', '日语词 小林夏海'],
+        composition: iconicComposition,
+        arrangement: iconicArrangement,
+        creditSources: [
+          { label: '歌ネット 署名与歌词', url: 'https://www.uta-net.com/song/397441/' },
+          { label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=O7s2qbk66qo' },
+        ],
+      },
+      'Lemon Tang (Japanese Ver.)': {
+        lyrics: ['原词 KENZIE', '日语词 Tokio Yano'],
+        composition: ['KENZIE', 'Andrew Choi', 'no2zcat', 'JSONG', 'Rouno'],
+        arrangement: ['KENZIE', 'no2zcat', 'Rouno'],
+        creditSources: [{ label: '歌ネット 署名与歌词', url: 'https://www.uta-net.com/song/397440/' }],
+      },
+      'RUDE! (Japanese Ver.)': rudeJpTrackDetails,
+    },
     editions: [
       'UNIVERSAL MUSIC STORE 限定盘（PDCN-5117 · 8cm CD + 6孔活页手账夹）',
       '初回限定盘 A（UPCH-89638 · 36p 写真册 + 贴纸）',
@@ -540,6 +748,14 @@ export const releases: Release[] = [
     image: 'https://i.ytimg.com/vi/hfftbNrp_lw/maxresdefault.jpg',
     source: 'https://hearts2heartsofficial.jp/news/20260909/',
     tracks: ['Moonride'],
+    trackDetails: {
+      Moonride: {
+        lyrics: ['온딘 (Ondine)'],
+        composition: ['Malibu Babie', 'Stephen Schmuldt', 'Shae Jacobs', 'Arineh Karimi', 'Hailey Collier'],
+        arrangement: ['Malibu Babie', 'beats by breakfast', 'Shae Jacobs'],
+        creditSources: [{ label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6506509?wl_ref=list_tr_08_ab' }],
+      },
+    },
   },
   {
     id: 'iconic-kr',
@@ -551,6 +767,14 @@ export const releases: Release[] = [
     image: 'iconic-kr',
     source: 'https://music.apple.com/us/album/iconic-heart-korean-version-single/6816814497',
     tracks: ['ICONIC HEART (Korean Version)'],
+    trackDetails: {
+      'ICONIC HEART (Korean Version)': {
+        lyrics: ['KENZIE'],
+        composition: iconicComposition,
+        arrangement: iconicArrangement,
+        creditSources: [{ label: 'Melon 曲目与署名', url: 'https://www.melon.com/song/detail.htm?songId=603284438' }],
+      },
+    },
   },
   {
     id: 'candy',
@@ -563,6 +787,17 @@ export const releases: Release[] = [
     source: 'https://hearts2heartsofficial.jp/news/20261010/',
     additionalSources: [{ label: '动画第 14 集起采用的公告', url: 'https://hearts2heartsofficial.jp/news/2026090802/' }],
     tracks: ['Candy Box Lover'],
+    trackDetails: {
+      'Candy Box Lover': {
+        lyrics: ['2tros'],
+        composition: ['2tros'],
+        arrangement: ['2tros', 'HANAEL'],
+        creditSources: [
+          { label: 'Melon 曲目与署名', url: 'https://www.melon.com/song/detail.htm?songId=603348000' },
+          { label: 'SM 官方音源简介', url: 'https://www.youtube.com/watch?v=w4bU0H9DmW8' },
+        ],
+      },
+    },
   },
   {
     id: 'next',
@@ -575,6 +810,23 @@ export const releases: Release[] = [
     source: 'https://hearts2heartsofficial.jp/news/20261016/',
     additionalSources: [{ label: '数字发行完整曲目', url: 'https://www.melon.com/album/detail.htm?albumId=14759020' }],
     tracks: ['Next Chapter', 'Next Chapter (Instrumental)'],
+    trackDetails: {
+      'Next Chapter': {
+        lyrics: ['이리스 (IRIS - MonoTree)', 'Yeow'],
+        composition: ['WARMIT (MonoTree)', 'llosewin', '이리스 (IRIS - MonoTree)', 'Yeow'],
+        arrangement: ['WARMIT (MonoTree)', 'llosewin'],
+        creditSources: [
+          { label: 'Bugs 曲目与署名', url: 'https://music.bugs.co.kr/track/6512360?wl_ref=list_tr_08_ab' },
+          { label: 'Melon 发行资料', url: 'https://www.melon.com/album/detail.htm?albumId=14759020' },
+        ],
+      },
+      'Next Chapter (Instrumental)': {
+        lyrics: ['纯音乐（无作词）'],
+        composition: ['WARMIT (MonoTree)', 'llosewin', '이리스 (IRIS - MonoTree)', 'Yeow'],
+        arrangement: ['WARMIT (MonoTree)', 'llosewin'],
+        creditSources: [{ label: 'Melon 发行资料', url: 'https://www.melon.com/album/detail.htm?albumId=14759020' }],
+      },
+    },
   },
 ]
 

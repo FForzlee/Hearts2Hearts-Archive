@@ -58,8 +58,15 @@ function visibleGridMembers(container: HTMLElement | null): readonly MemberId[] 
  * keeps current images visible while decoding visible target WebPs, and only
  * applies the latest selection when consecutive clicks happen.
  */
-export function useCoordinatedPhotoSet(options: { variant: 'card'; gridRef: RefObject<HTMLDivElement | null> } | { variant: 'detail'; memberId: MemberId; photoRef: RefObject<HTMLDivElement | null> }) {
-  const [requestedSet, setRequestedSet] = useState(readSavedPhotoSet)
+export function useCoordinatedPhotoSet(
+  options: (
+    | { variant: 'card'; gridRef: RefObject<HTMLDivElement | null> }
+    | { variant: 'detail'; memberId: MemberId; photoRef: RefObject<HTMLDivElement | null> }
+  ) & { ignoreSaved?: boolean },
+) {
+  const [requestedSet, setRequestedSet] = useState<MemberPhotoSet['id']>(() =>
+    options.ignoreSaved ? 'official' : readSavedPhotoSet(),
+  )
   const [displaySet, setDisplaySet] = useState(requestedSet)
   const [failedSrcs, setFailedSrcs] = useState<ReadonlySet<string>>(() => new Set())
   const [swap, setSwap] = useState<MemberPhotoSwap | null>(null)
@@ -69,7 +76,9 @@ export function useCoordinatedPhotoSet(options: { variant: 'card'; gridRef: RefO
     if (next === requestedSet) return
     requestIdRef.current += 1
     setRequestedSet(next)
-    try { localStorage.setItem(photoSetStorageKey, next) } catch { /* Preference stays active in this tab. */ }
+    if (!options.ignoreSaved) {
+      try { localStorage.setItem(photoSetStorageKey, next) } catch { /* Preference stays active in this tab. */ }
+    }
   }
 
   const gridRef = options.variant === 'card' ? options.gridRef : undefined

@@ -10,8 +10,9 @@ function ExpandableLyrics({ track, lyrics }: {
 }) {
   const [open, setOpen] = useState(false)
   const label = lyrics.mode === 'embed' ? lyrics.videoLabel : '歌词原文'
+  const summaryLabel = lyrics.mode === 'embed' ? `查看歌词 · ${label}` : label
   return <details className="track-lyrics-details" onToggle={(event) => setOpen(event.currentTarget.open)}>
-    <summary aria-label={`${track} · ${label}`}>{label}</summary>
+    <summary aria-label={`${track} · ${summaryLabel}`}>{summaryLabel}</summary>
     <div className="track-lyrics-content">
       {lyrics.mode === 'text' ? <>
         <div className="track-lyrics-text">{lyrics.text}</div>
@@ -55,4 +56,32 @@ export function ReleaseTracks({ tracks, trackDetails }: Pick<Release, 'tracks' |
       </li>
     })}
   </ol>
+}
+
+export function ReleaseEditions({ release, heading = 'h3' }: { release: Release; heading?: 'h2' | 'h3' }) {
+  if (!release.editions) return null
+  const HeadingTag = heading
+  return <>
+    <HeadingTag className={heading === 'h3' ? 'era-subhead' : undefined}>发行版本与配置</HeadingTag>
+    <ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
+    {release.editionDetails && <div className="edition-details">
+      {release.editionDetails.map(({ name, note, fixed, random, source }) => <details key={name}>
+        <summary>{name}</summary>
+        <div className="edition-config">
+          {note && <p className="muted">{note}</p>}
+          <dl>
+            <dt>固定配置</dt><dd><ul>{fixed.map((item) => <li key={item}>{item}</li>)}</ul></dd>
+            <dt>随机封入</dt><dd><ul>{random.map((item) => <li key={item}>{item}</li>)}</ul></dd>
+          </dl>
+          <SourceLink href={source.url}>{source.label}</SourceLink>
+        </div>
+      </details>)}
+    </div>}
+    {release.storeBenefits && <details className="edition-benefits">
+      <summary>店铺特典</summary>
+      <ul>{release.storeBenefits.map(({ channel, detail, source }) => <li key={channel}>
+        <strong>{channel}</strong><p>{detail}</p><SourceLink href={source.url}>{source.label}</SourceLink>
+      </li>)}</ul>
+    </details>}
+  </>
 }

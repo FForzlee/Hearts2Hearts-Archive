@@ -5,7 +5,7 @@ import { getReleaseMedia, type MediaEntry } from './mediaCatalog'
 import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
 import { useRevealOnView } from './motion'
 import { ListToggleButton } from './ListToggleButton'
-import { ReleaseTracks } from './ReleaseTracks'
+import { ReleaseEditions, ReleaseTracks } from './ReleaseTracks'
 import { CollectionImage, Cover, Heading, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
 const CalendarSchedule = lazy(() => import('./CalendarSchedule'))
@@ -26,7 +26,11 @@ function EraFancamList({ entries }: { entries: MediaEntry[] }) {
   useLayoutEffect(() => {
     const box = area.current
     const links = list.current
-    if (!box || !links || expanded) return
+    if (!box || !links) return
+    if (expanded) {
+      box.style.minHeight = ''
+      return
+    }
     const measure = () => {
       const rows = Array.from(links.children)
       const top = links.getBoundingClientRect().top
@@ -43,11 +47,14 @@ function EraFancamList({ entries }: { entries: MediaEntry[] }) {
     observer.observe(box)
     observer.observe(links)
     return () => observer.disconnect()
-  }, [entries.length, expanded])
+  }, [entries, expanded])
 
   return <div ref={area} className="era-fancam-area" data-expanded={expanded}>
     <div ref={list} className="era-fancam-links">
-      {entries.map((entry, index) => <div key={entry.id} style={{ visibility: expanded || index < limit ? 'visible' : 'hidden' }}><SourceLink href={entry.url}>{entry.title}</SourceLink></div>)}
+      {entries.map((entry, index) => {
+        const visible = expanded || index < limit
+        return <div key={entry.id} data-visible={visible} style={{ visibility: visible ? 'visible' : 'hidden' }}><SourceLink href={entry.url}>{entry.title}</SourceLink></div>
+      })}
     </div>
     {entries.length > 5 && <div className="era-fancam-footer" style={{ visibility: expanded || limit < entries.length ? 'visible' : 'hidden' }}>
       <ListToggleButton expanded={expanded} remaining={entries.length - limit} unit="条直拍" onToggle={() => setExpanded(!expanded)} />
@@ -74,7 +81,7 @@ export function EraPage() {
   const stages = releaseStages[release.id] ?? []
   const notes = releaseProductionNotes[release.id]
   const selectedMedia = mediaList.filter((item) => item.watchReason || !stages.some(({ videoId }) => videoId === item.id))
-  const banner = release.id === 'chase' ? 'debut-group' : release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
+  const banner = release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
   return <section className="interior-page era-page">
     <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 回归时间线</Link>
     <div className="era-hero" key={release.id}>
@@ -89,15 +96,12 @@ export function EraPage() {
     </div>
     {release.id !== 'chase' && stages.length > 0 && <StageChronicle stages={stages} />}
     <div className="era-body">
-      <section className="backup-panel era-tracks">
+      <section className="backup-panel era-tracks" data-era={release.id}>
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
         <div>
           <h2>曲目</h2>
           <ReleaseTracks key={release.id} tracks={release.tracks} trackDetails={release.trackDetails} />
-          {release.editions && <>
-            <h3 className="era-subhead">发行版本与配置</h3>
-            <ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
-          </>}
+          <ReleaseEditions release={release} />
           <ReleaseSources release={release} />
         </div>
       </section>
@@ -211,14 +215,35 @@ export function ArchivePage() {
   const { search, hash } = useLocation()
   const requested = new URLSearchParams(search).get('section')
   const section = archiveSections.find(([id]) => id === requested)?.[0] ?? (hash === '#calendar' ? 'calendar' : 'milestones')
+  const layoutRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useLayoutEffect(() => {
+    const layout = layoutRef.current
+    const content = contentRef.current
+    if (!layout || !content) return
+    const updateOffset = () => {
+      if (section !== 'milestones') {
+        layout.style.setProperty('--directory-offset', '0px')
+        return
+      }
+      const firstCard = content.querySelector<HTMLElement>('.timeline-milestones li')
+      const offset = firstCard ? Math.max(0, firstCard.getBoundingClientRect().top - content.getBoundingClientRect().top) : 0
+      layout.style.setProperty('--directory-offset', `${offset}px`)
+    }
+    updateOffset()
+    const observer = new ResizeObserver(updateOffset)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [section])
 
   return <section className="interior-page directory-page archive-page">
     <Heading label="组合资料" heading="h1">S2U <i>Archive</i></Heading>
-    <div className="section-layout">
+    <div className="section-layout" ref={layoutRef}>
       <nav className="section-directory archive-nav" aria-label="资料分区">
         {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
       </nav>
-      <div className="section-content">
+      <div className="section-content" ref={contentRef}>
         {section === 'milestones' && <ArchiveMilestones />}
         {section === 'variety' && <ArchiveVariety />}
         {section === 'calendar' && <section className="archive-block" id="calendar" tabIndex={-1}>
@@ -278,7 +303,6 @@ function ArchiveMilestones() {
       <div className="section-header">
         <Heading label="里程碑与荣誉" chineseFirst>Milestones &amp; <i>Awards</i></Heading>
       </div>
-      <p className="muted">获奖纪录核查截至 <time dateTime="2026-12-01">2026.12.01</time></p>
       <div className="filter-pills" aria-label="按类别筛选大事记">
         {(['all', ...milestoneCategories] as const).map((option) => <button key={option} type="button" aria-pressed={category === option} onClick={() => setCategory(option)}>{option === 'all' ? '全部' : option}</button>)}
       </div>
@@ -315,7 +339,7 @@ function ArchiveVariety() {
           return (
             <article className={hasEpisodeGuide ? 'backup-panel variety-card variety-card-featured' : 'backup-panel variety-card'} key={series.id}>
               <div className="collection-panel-head">
-                <div><span className="timeline-type">{series.subtitle}</span><h2><Tv size={17} aria-hidden="true" /> {series.title}</h2></div>
+                <div className="variety-card-head"><span className="timeline-type">{series.subtitle}</span><h2><Tv size={18} aria-hidden="true" /><span>{series.title}</span></h2></div>
                 <SourceLink href={`https://www.youtube.com/playlist?list=${series.playlistId}`}>播放列表</SourceLink>
               </div>
               <p>{series.description}</p>

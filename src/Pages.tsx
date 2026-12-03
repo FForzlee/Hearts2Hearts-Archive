@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Archive, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
@@ -46,7 +46,7 @@ function PositionLinesPanel() {
 export function Home() {
   const gridRef = useRef<HTMLDivElement>(null)
   useRevealOnView(gridRef)
-  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
+  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef, ignoreSaved: true })
   const coverRelease = releases.find(({ id }) => id === 'rude')
   return <>
     <section className="hero hero-entrance" aria-labelledby="hero-title">
@@ -132,7 +132,7 @@ export function Home() {
 export function MembersPage() {
   const gridRef = useRef<HTMLDivElement>(null)
   useRevealOnView(gridRef)
-  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef })
+  const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef, ignoreSaved: true })
   return <section className="interior-page">
     <Heading label="成员档案" heading="h1">Meet the <i>Hearts</i></Heading>
     <p className="page-description">点开成员卡片，查看生日、活动年表、照片与舞台直拍，也可一键切换全部成员的回归定妆照。</p>
@@ -360,13 +360,28 @@ function YearFilter({ year, setYear }: { year: string; setYear: (year: string) =
 
 export function TimelinePage() {
   const [year, setYear] = useState('all')
+  const layoutRef = useRef<HTMLDivElement>(null)
   const timeline = useRef<HTMLDivElement>(null)
   useRevealOnView(timeline, year)
+  useLayoutEffect(() => {
+    const layout = layoutRef.current
+    const content = timeline.current
+    if (!layout || !content) return
+    const updateOffset = () => {
+      const firstCard = content.querySelector<HTMLElement>('.timeline-year ol > li')
+      const offset = firstCard ? Math.max(0, firstCard.getBoundingClientRect().top - content.getBoundingClientRect().top) : 0
+      layout.style.setProperty('--directory-offset', `${offset}px`)
+    }
+    updateOffset()
+    const observer = new ResizeObserver(updateOffset)
+    observer.observe(content)
+    return () => observer.disconnect()
+  }, [year])
   const years = [...new Set(releases.map((entry) => entry.date.slice(0, 4)))].filter((entry) => year === 'all' || entry === year).reverse()
   return <section className="interior-page directory-page">
     <Heading label="回归时间线" heading="h1">Through the <i>Eras</i></Heading>
     <p className="page-description">从《The Chase》出道开始，回看主要发行与合作单曲。</p>
-    <div className="section-layout">
+    <div className="section-layout" ref={layoutRef}>
       <YearFilter year={year} setYear={setYear} />
       <div className="section-content timeline" ref={timeline}>{years.map((value) => <section className="timeline-year" key={value}>
         <h2>{value}</h2>

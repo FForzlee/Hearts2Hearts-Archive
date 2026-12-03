@@ -1,9 +1,9 @@
 import { useCallback, useRef, type RefObject } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { ReleaseTracks } from './ReleaseTracks'
+import { ReleaseEditions, ReleaseTracks } from './ReleaseTracks'
 import { featuredReleases, type Release } from './data'
-import { Cover, Modal, ReleaseDate, ReleaseSources, SourceLink } from './ui'
+import { Cover, Modal, ReleaseDate, ReleaseSources } from './ui'
 
 
 
@@ -149,27 +149,7 @@ export function AlbumDetails({ release, grid, fromList, onClose }: {
         </Link>}
         <h3>曲目</h3>
         <ReleaseTracks tracks={release.tracks} trackDetails={release.trackDetails} />
-        {release.editions && <><h3>发行版本与配置</h3><ul className="edition-list">{release.editions.map((edition) => <li key={edition}>{edition}</li>)}</ul>
-          {release.editionDetails && <div className="edition-details">
-            {release.editionDetails.map(({ name, note, fixed, random, source }) => <details key={name}>
-              <summary>{name}</summary>
-              <div className="edition-config">
-                {note && <p className="muted">{note}</p>}
-                <dl>
-                  <dt>固定配置</dt><dd><ul>{fixed.map((item) => <li key={item}>{item}</li>)}</ul></dd>
-                  <dt>随机封入</dt><dd><ul>{random.map((item) => <li key={item}>{item}</li>)}</ul></dd>
-                </dl>
-                <SourceLink href={source.url}>{source.label}</SourceLink>
-              </div>
-            </details>)}
-          </div>}
-          {release.storeBenefits && <details className="edition-benefits">
-            <summary>店铺特典</summary>
-            <ul>{release.storeBenefits.map(({ channel, detail, source }) => <li key={channel}>
-              <strong>{channel}</strong><p>{detail}</p><SourceLink href={source.url}>{source.label}</SourceLink>
-            </li>)}</ul>
-          </details>}
-        </>}
+        <ReleaseEditions release={release} />
       </div>
     </div>
   </Modal>
