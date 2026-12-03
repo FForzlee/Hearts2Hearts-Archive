@@ -761,3 +761,33 @@ svg { flex: none; }
   .member-photo-previous { display: none; }
   .gallery-lightbox::backdrop, .album-dialog::backdrop { transition: none; }
 }
+
+.s2u-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.s2u-stats { margin: 0; font-size: .875rem; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.s2u-stats a { color: var(--accent-text); font-weight: 600; text-decoration: none; }
+.s2u-stats a:hover { text-decoration: underline; }
+.position-lines-note { grid-column: 1 / -1; margin: 2px 0 0; font-size: .84rem; }
+.profile-facts dd { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fact-role-list { flex-direction: column; align-items: flex-start; gap: 6px; }
+.fact-role-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.fact-badge { font-size: .75rem; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text); }
+.fact-note { font-size: .8rem; font-weight: 500; }
+.fact-source { display: inline-flex; flex-wrap: wrap; gap: 8px; font-weight: 500; font-size: .82rem; }
+.calendar-search-hint { margin: 0 0 10px; font-size: .85rem; }
+.calendar-empty { margin-top: 12px; }
+.era-empty-action { display: grid; justify-items: start; gap: 10px; }
+.era-empty-action p { margin: 0; }
+.collection-example-row { margin-bottom: 12px; }
+.collection-example { font-size: .9rem; padding: 0; }
+.empty-state-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.image-retry-btn { min-height: 30px; padding: 4px 12px; font-size: .82rem; }
+@media (max-width: 680px) {
+  .collection-filter-toggle.button { max-width: 100%; }
+  .collection-filter-toggle.button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+.timeline-birthdays .timeline-year > ol > li > time { font-size: 1.08rem; }
+.timeline-birthdays .birthday-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.timeline-birthdays .timeline-year h3 { font-size: 1.28rem; margin: 0; }
+.timeline-birthdays .timeline-year h3 .text-link { font-size: inherit; line-height: inherit; }
+.timeline-birthdays .timeline-year p,
+.timeline-birthdays .timeline-year p time { font-size: 1rem; margin: 0; }

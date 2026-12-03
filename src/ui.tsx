@@ -52,18 +52,39 @@ export function ReleaseSources({ release }: { release: Release }) {
   </div>
 }
 
-export function Photo({ src, alt, eager = false, failed: externalFailed = false, sources, sizes, fetchPriority, onSettled }: {
+export function Photo({ src, alt, eager = false, failed: externalFailed = false, sources, sizes, fetchPriority, onSettled, emptyLabel = '照片暂未收录', canRetry = false, onRetry }: {
   src?: string; alt: string; eager?: boolean; failed?: boolean
   sources?: { src: string; width: number }[]; sizes?: string; fetchPriority?: 'high' | 'low' | 'auto'
-  onSettled?: (src: string) => void
+  onSettled?: (src: string) => void; emptyLabel?: string; canRetry?: boolean; onRetry?: () => void
 }) {
   const [failed, setFailed] = useState<string | undefined>()
   const [failedResponsive, setFailedResponsive] = useState<string | undefined>()
-  if (!src || externalFailed || failed === src) {
-    return <span className="image-placeholder" role="img" aria-label={`${alt} · 图片待补充`}><ImageOff size={20} aria-hidden="true" /><span>图片待补充</span></span>
+  const [retryCount, setRetryCount] = useState(0)
+  if (!src) {
+    return <span className="image-placeholder" role="img" aria-label={`${alt} · ${emptyLabel}`}><ImageOff size={20} aria-hidden="true" /><span>{emptyLabel}</span></span>
+  }
+  if (externalFailed || failed === src) {
+    return <span className="image-placeholder is-error" role="img" aria-label={`${alt} · 图片未能加载`}>
+      <ImageOff size={20} aria-hidden="true" />
+      <span>图片未能加载</span>
+      {canRetry && (
+        <button
+          type="button"
+          className="button secondary image-retry-btn"
+          onClick={() => {
+            setFailed(undefined)
+            setFailedResponsive(undefined)
+            setRetryCount((count) => count + 1)
+            onRetry?.()
+          }}
+        >
+          重试
+        </button>
+      )}
+    </span>
   }
   const srcSet = failedResponsive === src ? undefined : sources?.map((source) => `${resolveMediaUrl(source.src)} ${source.width}w`).join(', ')
-  return <img sizes={srcSet ? sizes : undefined} srcSet={srcSet} src={resolveMediaUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'}
+  return <img key={`${src}-${retryCount}`} sizes={srcSet ? sizes : undefined} srcSet={srcSet} src={resolveMediaUrl(src)} alt={alt} loading={eager ? 'eager' : 'lazy'}
     fetchPriority={fetchPriority} decoding="async" onLoad={() => onSettled?.(src)} onError={() => {
       if (srcSet) setFailedResponsive(src)
       else {
@@ -183,7 +204,7 @@ export function PhotoLightbox({ photos, selected, onSelect, onClose, origin }: {
       const dx = end.clientX - start.x
       if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(end.clientY - start.y) * 1.4) step(dx < 0 ? 1 : -1)
     }}>
-      <Photo key={photo.id} src={image.detail} alt={photo.title} eager onSettled={origin ? setSettledSource : undefined} />
+      <Photo key={photo.id} src={image.detail} alt={photo.title} eager canRetry onSettled={origin ? setSettledSource : undefined} />
       {showPreview && <img className="lightbox-preview" src={preview} alt="" aria-hidden="true" />}
     </div>
     {photos.length > 1 && <div className="lightbox-controls">
@@ -200,6 +221,7 @@ export function PhotoLightbox({ photos, selected, onSelect, onClose, origin }: {
 export function MemberPortrait({ member, photoSet, failedSrcs, swap, variant }: {
   member: Member; photoSet: MemberPhotoSet['id']; failedSrcs: ReadonlySet<string>; swap: MemberPhotoSwap | null; variant: 'card' | 'detail'
 }) {
+  const [retriedSrcs, setRetriedSrcs] = useState<ReadonlySet<string>>(() => new Set())
   const src = memberPhotoVariant(member.id, photoSet, variant)
   const previous = swap?.readySources.has(src) ? swap.previousSet : undefined
   return (previous ? [photoSet, previous] : [photoSet]).map((setId) => {
@@ -207,7 +229,14 @@ export function MemberPortrait({ member, photoSet, failedSrcs, swap, variant }: 
     const label = memberPhotoSets.find((item) => item.id === setId)?.label ?? '官方'
     const outgoing = setId === previous
     return <span className={outgoing ? 'member-photo-previous' : 'member-photo-current'} key={source} aria-hidden={outgoing || undefined}>
-      <Photo src={source} alt={`${member.name} ${label}定妆照`} eager={variant === 'detail'} failed={failedSrcs.has(source)} />
+      <Photo
+        src={source}
+        alt={`${member.name} ${label}定妆照`}
+        eager={variant === 'detail'}
+        failed={failedSrcs.has(source) && !retriedSrcs.has(source)}
+        canRetry={variant === 'detail'}
+        onRetry={() => setRetriedSrcs((prev) => new Set([...prev, source]))}
+      />
     </span>
   })
 }
@@ -240,11 +269,11 @@ export function MemberCard({ member, order, photoSet, failedSrcs, swap }: { memb
   </div>
 }
 
-export function Cover({ title, image, eager = false, thumbnail = false }: { title: string; image?: string; eager?: boolean; thumbnail?: boolean }) {
+export function Cover({ title, image, eager = false, thumbnail = false, canRetry = false }: { title: string; image?: string; eager?: boolean; thumbnail?: boolean; canRetry?: boolean }) {
   const src = image ? (image.startsWith('http://') || image.startsWith('https://') ? image : (thumbnail ? mediaThumbnail(image) : media(image))) : undefined
   return src
-    ? <Photo src={src} alt={`${title} 封面`} eager={eager} />
-    : <span className="cover-placeholder"><Disc3 size={42} strokeWidth={1} aria-hidden="true" /><span>封面待补充</span></span>
+    ? <Photo src={src} alt={`${title} 封面`} eager={eager} emptyLabel="封面暂未收录" canRetry={canRetry} />
+    : <span className="cover-placeholder" role="img" aria-label={`${title} · 封面暂未收录`}><Disc3 size={42} strokeWidth={1} aria-hidden="true" /><span>封面暂未收录</span></span>
 }
 
 export function Modal({ title, onClose, children, className = '', onKeyDown, onOpen }: { title: string; onClose: () => void; children: ReactNode; className?: string; onKeyDown?: KeyboardEventHandler<HTMLDialogElement>; onOpen?: (dialog: HTMLDialogElement) => (() => void) | undefined }) {

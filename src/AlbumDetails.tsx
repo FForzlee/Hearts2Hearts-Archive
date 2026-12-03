@@ -2,7 +2,7 @@ import { useCallback, useRef, type RefObject } from 'react'
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ReleaseEditions, ReleaseTracks } from './ReleaseTracks'
-import { featuredReleases, type Release } from './data'
+import { type Release } from './data'
 import { Cover, Modal, ReleaseDate, ReleaseSources } from './ui'
 
 
@@ -139,14 +139,14 @@ export function AlbumDetails({ release, grid, fromList, onClose }: {
 
   return <Modal title={release.title} className="album-dialog" onOpen={open} onClose={close}>
     <div className="album-booklet">
-      <div className="release-detail-cover" ref={coverRef}><Cover title={release.title} image={release.image} eager /></div>
+      <div className="release-detail-cover" ref={coverRef}><Cover title={release.title} image={release.image} eager canRetry /></div>
       <div className="album-paper" ref={paperRef}>
         <p className="release-meta">{release.type} · <ReleaseDate release={release} /></p>
         <p>{release.description}</p>
         <ReleaseSources release={release} />
-        {featuredReleases.some(({ id }) => id === release.id) && <Link className="button secondary album-era-link" to={`/timeline/${release.id}`}>
-          查看回归专题 <ChevronRight size={18} aria-hidden="true" />
-        </Link>}
+        <Link className="button secondary album-era-link" to={`/timeline/${release.id}`}>
+          查看《{release.title}》发行专题 <ChevronRight size={18} aria-hidden="true" />
+        </Link>
         <h3>曲目</h3>
         <ReleaseTracks tracks={release.tracks} trackDetails={release.trackDetails} />
         <ReleaseEditions release={release} />

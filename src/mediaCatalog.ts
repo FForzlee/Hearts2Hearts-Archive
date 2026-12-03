@@ -8,11 +8,16 @@ export type MediaEntry = {
   kind: MediaKind
   title: string
   member: MemberId | ''
+  memberScope?: 'group' | 'unknown'
   date: string
   url: string
   imageUrl: string
   note: string
   releaseId?: string
+}
+
+export function isGroupMedia(entry: MediaEntry) {
+  return !entry.member && (entry.memberScope === 'group' || (entry.memberScope !== 'unknown' && entry.title.includes('团体')))
 }
 
 export function webUrl(value: string) {
@@ -703,9 +708,9 @@ const memberPhotoCatalog: readonly (MediaEntry & { order: number })[] = memberPh
 )
 
 const groupPhotoCatalog: readonly (MediaEntry & { order: number })[] = [
-  { id: 'photo-rude', kind: 'photo', title: 'RUDE! · 团体概念照', member: '', date: '', url: memberPhotoSets.find((set) => set.id === 'rude')!.source, imageUrl: media('rude-group'), note: 'RUDE! 团体概念照（蓝色棚拍造型）', releaseId: 'rude', order: 3 },
-  { id: 'photo-iconic', kind: 'photo', title: 'Hearts2Hearts · 团体宣传照', member: '', date: '', url: officialSite, imageUrl: media('group'), note: '日本官方网站团体照片', releaseId: 'iconic', order: 2 },
-  { id: 'photo-debut', kind: 'photo', title: 'The Chase · 团体宣传照', member: '', date: '', url: 'https://girlgroupstan.com/hearts2hearts-the-chase-mv/', imageUrl: media('debut-group'), note: '出道时期宣传照片', releaseId: 'chase', order: 1 },
+  { id: 'photo-rude', kind: 'photo', title: 'RUDE! · 团体概念照', member: '', memberScope: 'group', date: '', url: memberPhotoSets.find((set) => set.id === 'rude')!.source, imageUrl: media('rude-group'), note: 'RUDE! 团体概念照（蓝色棚拍造型）', releaseId: 'rude', order: 3 },
+  { id: 'photo-iconic', kind: 'photo', title: 'Hearts2Hearts · 团体宣传照', member: '', memberScope: 'group', date: '', url: officialSite, imageUrl: media('group'), note: '日本官方网站团体照片', releaseId: 'iconic', order: 2 },
+  { id: 'photo-debut', kind: 'photo', title: 'The Chase · 团体宣传照', member: '', memberScope: 'group', date: '', url: 'https://girlgroupstan.com/hearts2hearts-the-chase-mv/', imageUrl: media('debut-group'), note: '出道时期宣传照片', releaseId: 'chase', order: 1 },
 ]
 
 const photoCatalog: readonly MediaEntry[] = [...memberPhotoCatalog, ...groupPhotoCatalog]

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState, type Ref } from 'react'
-import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
+import { Award, Cake, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReleaseMedia, type MediaEntry } from './mediaCatalog'
 import { displayDate, groupProfile, media, members, milestoneCategories, milestones, officialLinks, officialYouTube, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone, type VarietyEpisode, type VarietySeries } from './data'
@@ -12,6 +12,7 @@ const CalendarSchedule = lazy(() => import('./CalendarSchedule'))
 
 const archiveSections = [
   ['milestones', '大事记'],
+  ['birthdays', '生日'],
   ['variety', '团综'],
   ['calendar', '行程'],
   ['channels', '应援与渠道'],
@@ -19,6 +20,7 @@ const archiveSections = [
 
 const directoryTargets = {
   milestones: '.timeline-milestones ol > li',
+  birthdays: '.timeline-birthdays ol > li',
   variety: '.variety-grid > .variety-card',
   calendar: '.calendar-results ol > li',
   channels: null,
@@ -99,6 +101,12 @@ function EraFancamList({ entries }: { entries: MediaEntry[] }) {
   </div>
 }
 
+const originalFancamReleases: Record<string, string> = {
+  'focus-remixes': 'focus',
+  'chase-remixes': 'chase',
+  'rude-remixes': 'rude',
+}
+
 export function EraPage() {
   const { releaseId } = useParams()
   const release = releases.find((item) => item.id === releaseId)
@@ -108,10 +116,13 @@ export function EraPage() {
     setSelected(null)
   }, [releaseId])
 
-  if (!release) return <section className="interior-page missing-page"><h1>回归专题未找到</h1><Link className="button primary" to="/timeline">返回时间线</Link></section>
+  if (!release) return <section className="interior-page missing-page"><h1>发行专题未找到</h1><Link className="button primary" to="/timeline">返回时间线</Link></section>
   const related = getReleaseMedia(release.id)
   const photos = related.filter((entry) => entry.kind === 'photo')
   const fancams = related.filter((entry) => entry.kind === 'fancam')
+  const originalReleaseId = originalFancamReleases[release.id]
+  const originalRelease = originalReleaseId ? releases.find((item) => item.id === originalReleaseId) : undefined
+  const originalHasFancams = Boolean(originalRelease && getReleaseMedia(originalRelease.id).some((entry) => entry.kind === 'fancam'))
   const video = releaseVideos[release.id]
   const videoLabel = releaseVideoLabels[release.id] ?? '官方 MV'
   const mediaList = releaseMedia[release.id] ?? []
@@ -120,7 +131,7 @@ export function EraPage() {
   const selectedMedia = mediaList.filter((item) => item.watchReason || !stages.some(({ videoId }) => videoId === item.id))
   const banner = release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
   return <section className="interior-page era-page">
-    <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 回归时间线</Link>
+    <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 发行时间线</Link>
     <div className="era-hero" key={release.id}>
       <div className="era-intro">
         <Heading label={release.type} heading="h1">{release.title}</Heading>
@@ -129,12 +140,12 @@ export function EraPage() {
         {video && <a className="button primary" href={`https://www.youtube.com/watch?v=${video}`} target="_blank" rel="noreferrer"><Play size={18} aria-hidden="true" /> {videoLabel}</a>}
         {!video && <p className="muted">官方视频链接待补充。</p>}
       </div>
-      <div className={`era-image ${banner ? 'era-banner' : ''}`}>{banner ? <Photo src={media(banner)} alt={`${release.title} 团体宣传照`} eager /> : <Cover title={release.title} image={release.image} eager />}</div>
+      <div className={`era-image ${banner ? 'era-banner' : ''}`}>{banner ? <Photo src={media(banner)} alt={`${release.title} 团体宣传照`} eager canRetry /> : <Cover title={release.title} image={release.image} eager canRetry />}</div>
     </div>
     {release.id !== 'chase' && stages.length > 0 && <StageChronicle stages={stages} />}
     <div className="era-body">
       <section className="backup-panel era-tracks" data-era={release.id}>
-        <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
+        <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail canRetry /></div>
         <div>
           <h2>曲目</h2>
           <ReleaseTracks key={release.id} tracks={release.tracks} trackDetails={release.trackDetails} />
@@ -143,9 +154,24 @@ export function EraPage() {
         </div>
       </section>
       <div className="era-collections">
-        <section className="backup-panel era-fancams"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 相关直拍</h2><div className="panel-links"><Link className="text-link" to={`/fancams?release=${release.id}`}>查看直拍</Link></div></div>
-          {fancams.length > 0 && <EraFancamList key={release.id} entries={fancams} />}
-          {fancams.length === 0 && <p>暂未收录关联直拍。</p>}
+        <section className="backup-panel era-fancams">
+          <div className="collection-panel-head">
+            <h2><Film size={18} aria-hidden="true" /> 相关直拍</h2>
+            {fancams.length > 0 && <div className="panel-links"><Link className="text-link" to={`/fancams?release=${release.id}`}>查看直拍</Link></div>}
+          </div>
+          {fancams.length > 0 ? (
+            <EraFancamList key={release.id} entries={fancams} />
+          ) : originalRelease && originalHasFancams ? (
+            <div className="era-empty-action">
+              <p>本站暂未收录《{release.title}》的专属直拍。想看原曲舞台，可以前往《{originalRelease.title}》时期。</p>
+              <Link className="button secondary" to={`/fancams?release=${originalRelease.id}`}>看《{originalRelease.title}》时期直拍</Link>
+            </div>
+          ) : (
+            <div className="era-empty-action">
+              <p>本站暂未收录《{release.title}》的专属直拍。</p>
+              <Link className="button secondary" to="/fancams">浏览全部直拍</Link>
+            </div>
+          )}
         </section>
         <section className="backup-panel"><div className="collection-panel-head"><h2><Images size={18} aria-hidden="true" /> 相关照片</h2><div className="panel-links"><Link className="text-link" to={`/gallery?release=${release.id}`}>查看照片墙</Link></div></div>
           {photos.length > 0 ? <div className="era-thumbnails">{photos.map((entry) => <button className="collection-image" key={entry.id} onClick={() => setSelected(entry.id)} aria-label={`查看照片：${entry.title}`}><CollectionImage entry={entry} /></button>)}</div>
@@ -289,6 +315,7 @@ export function ArchivePage() {
       </nav>
       <div className="section-content" ref={contentRef}>
         {section === 'milestones' && <ArchiveMilestones />}
+        {section === 'birthdays' && <ArchiveBirthdays />}
         {section === 'variety' && <ArchiveVariety />}
         {section === 'calendar' && <section className="archive-block" id="calendar" tabIndex={-1}>
           <Suspense fallback={<p role="status">正在载入组合行程…</p>}>
@@ -333,6 +360,40 @@ function ArchiveChannels() {
       </div>
     </section>
   </>
+}
+
+function ArchiveBirthdays() {
+  const orderedMembers = [...members].sort((first, second) =>
+    first.birth.slice(5).localeCompare(second.birth.slice(5)),
+  )
+
+  return (
+    <section className="archive-block">
+      <div className="section-header">
+        <Heading label="成员生日" chineseFirst>Member <i>Birthdays</i></Heading>
+      </div>
+      <div className="timeline timeline-birthdays">
+        <section className="timeline-year">
+          <h2><Cake size={20} aria-hidden="true" /> 按月日排序（共 {orderedMembers.length} 位成员）</h2>
+          <ol>
+            {orderedMembers.map((member) => (
+              <li key={member.id}>
+                <span className="timeline-dot" aria-hidden="true" />
+                <time dateTime={member.birth}>{Number(member.birth.slice(5, 7))} 月 {Number(member.birth.slice(8))} 日</time>
+                <div className="birthday-row">
+                  <h3>
+                    <Link className="text-link" to={`/members/${member.id}`}>{member.name}</Link>
+                    {' '}<span className="muted" lang="ko">{member.korean}</span>
+                  </h3>
+                  <p className="birthday-date">出生日期：<time dateTime={member.birth}>{displayDate(member.birth)}</time></p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+    </section>
+  )
 }
 
 function ArchiveMilestones() {

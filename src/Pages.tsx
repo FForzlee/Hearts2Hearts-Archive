@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Archive, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
+import { Archive, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Tv, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
-import { getMemberMedia, webUrl } from './mediaCatalog'
+import { getMediaByKind, getMemberMedia, webUrl } from './mediaCatalog'
 import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
@@ -40,6 +40,7 @@ function PositionLinesPanel() {
         })}
       </div>
     </div>)}
+    <p className="muted position-lines-note">点成员名字，查看个人资料与出处。</p>
   </div>
 }
 
@@ -65,7 +66,7 @@ export function Home() {
           <Link className="button secondary" to="/timeline"><CalendarDays size={16} aria-hidden="true" /> 回顾时间线</Link>
         </div>
         <Link className="hero-release" to={`/timeline/${latestRelease.id}`}>
-          <span>最近发行</span>
+          <span>已收录的最新发行</span>
           <strong>{latestRelease.title}</strong>
           <ReleaseDate release={latestRelease} />
           <ChevronRight size={15} aria-hidden="true" />
@@ -114,11 +115,21 @@ export function Home() {
             <strong>官方粉丝名：{groupProfile.fandomName}</strong>
             <p className="muted">{groupProfile.fanlight}</p>
           </div>
-          <Link className="button secondary" to="/archive"><Archive size={16} aria-hidden="true" /> 资料</Link>
+          <div className="s2u-actions">
+            <Link className="button secondary" to="/archive?section=channels"><Archive size={16} aria-hidden="true" /> 粉丝名与应援棒</Link>
+            <Link className="button secondary" to="/archive?section=variety"><Tv size={16} aria-hidden="true" /> 看团综</Link>
+            <Link className="button secondary" to="/archive?section=calendar"><CalendarDays size={16} aria-hidden="true" /> 查组合行程</Link>
+          </div>
         </div>
         <div className="home-official-links">
           {officialLinks.slice(0, 8).map((item) => <SourceLink key={item.url} href={item.url}>{item.label}</SourceLink>)}
         </div>
+        <p className="s2u-stats muted">
+          <Link to="/members">{members.length} 位成员</Link> ·{' '}
+          <Link to="/albums">{releases.length} 项发行</Link> ·{' '}
+          <Link to="/fancams">{getMediaByKind('fancam').length} 条直拍</Link> ·{' '}
+          <Link to="/gallery">{getMediaByKind('photo').length} 张照片</Link>
+        </p>
       </div>
     </section>
     <div className="explore-grid">
@@ -184,20 +195,73 @@ export function MemberPage() {
         <MemberPhotoSetSwitch value={requestedSet} displayValue={displaySet} loading={isLoading} onChange={selectPhotoSet} compact />
         <dl className="profile-facts">
           <div><dt>团体</dt><dd>Hearts2Hearts</dd></div>
-          <div><dt>生日</dt><dd><time dateTime={member.birth}>{displayDate(member.birth)}</time></dd></div>
-          <div><dt>队内定位</dt><dd>{member.role}</dd></div>
-          {member.origin.hometown && <div><dt>出身地</dt><dd>{member.origin.hometown}</dd></div>}
-          {member.origin.birthplace && <div><dt>出生地</dt><dd>{member.origin.birthplace}</dd></div>}
-          {member.origin.grewUpIn && <div><dt>成长地</dt><dd>{member.origin.grewUpIn}</dd></div>}
+          <div>
+            <dt>生日</dt>
+            <dd>
+              <time dateTime={member.birth}>{displayDate(member.birth)}</time>
+              <span className="fact-source"><SourceLink href={profileSource}>生日出处 · 日本官网</SourceLink></span>
+            </dd>
+          </div>
+          <div>
+            <dt>队内定位</dt>
+            <dd className="fact-role-list">
+              {member.roleSource && member.id === 'jiwoo' ? (
+                <>
+                  <span className="fact-role-item">
+                    <span>队长</span>
+                    <span className="fact-badge">成员自述</span>
+                    <span className="fact-source"><SourceLink href={member.roleSource.url}>{member.roleSource.label}</SourceLink></span>
+                  </span>
+                  <span className="fact-role-item">
+                    <span>领舞、副 Rapper、门面</span>
+                    <span className="fact-note muted">定位出处待核实</span>
+                  </span>
+                </>
+              ) : (
+                <span className="fact-role-item">
+                  <span>{member.role}</span>
+                  <span className="fact-note muted">定位出处待核实</span>
+                </span>
+              )}
+            </dd>
+          </div>
+          {member.origin.hometown && (
+            <div>
+              <dt>出身地</dt>
+              <dd>
+                <span>{member.origin.hometown}</span>
+                <span className="fact-source">{member.origin.sources.map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}</span>
+              </dd>
+            </div>
+          )}
+          {member.origin.birthplace && (
+            <div>
+              <dt>出生地</dt>
+              <dd>
+                <span>{member.origin.birthplace}</span>
+                <span className="fact-source">
+                  {(member.origin.grewUpIn && member.origin.sources.length > 1 ? member.origin.sources.slice(0, 1) : member.origin.sources)
+                    .map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
+                </span>
+              </dd>
+            </div>
+          )}
+          {member.origin.grewUpIn && (
+            <div>
+              <dt>成长地</dt>
+              <dd>
+                <span>{member.origin.grewUpIn}</span>
+                <span className="fact-source">
+                  {(member.origin.sources.length > 1 ? member.origin.sources.slice(1) : member.origin.sources)
+                    .map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
+                </span>
+              </dd>
+            </div>
+          )}
         </dl>
         <div className="profile-actions">
           <Link to={`/fancams?member=${member.id}`} className="button primary"><Video size={16} aria-hidden="true" /> 成员直拍</Link>
           <Link to={`/gallery?member=${member.id}`} className="button secondary"><Images size={16} aria-hidden="true" /> 成员照片</Link>
-        </div>
-        <div className="panel-links">
-          <SourceLink href={profileSource}>官方成员资料</SourceLink>
-          {member.roleSource && <SourceLink href={member.roleSource.url}>{member.roleSource.label}</SourceLink>}
-          {member.origin.sources.map(({ label, url }) => <SourceLink key={url} href={url}>{label}</SourceLink>)}
         </div>
       </div>
     </div>
@@ -327,7 +391,7 @@ export function AlbumsPage({ selected, year, category, listScroll, onYearChange,
 
   return <section className="interior-page">
     <Heading label="专辑与单曲" heading="h1" focusRef={heading}>Discography</Heading>
-    <p className="page-description">已收录的音乐发行。选择封面可查看简介、曲目和来源。</p>
+    <p className="page-description">点开封面，查看曲目、创作署名和发行版本。想按年份回顾作品，可以浏览<Link className="text-link" to="/timeline">发行时间线</Link>。</p>
     <div className="filter-pills album-category-filter" role="radiogroup" aria-label="按发行类型筛选">
       {albumCategories.map(([value, label]) => <label key={value}>
         <input type="radio" name="album-category" value={value} checked={category === value} onChange={() => onCategoryChange(value)} />
@@ -373,8 +437,8 @@ export function TimelinePage() {
   }, [year])
   const years = [...new Set(releases.map((entry) => entry.date.slice(0, 4)))].filter((entry) => year === 'all' || entry === year).reverse()
   return <section className="interior-page directory-page">
-    <Heading label="回归时间线" heading="h1">Through the <i>Eras</i></Heading>
-    <p className="page-description">从《The Chase》出道开始，回看主要发行与合作单曲。</p>
+    <Heading label="发行时间线" heading="h1">Through the <i>Eras</i></Heading>
+    <p className="page-description">从《The Chase》出道开始，按年份回顾出道、回归、合作曲与混音发行。</p>
     <div className="section-layout" ref={layoutRef}>
       <YearFilter year={year} setYear={setYear} />
       <div className="section-content timeline" ref={timeline}>{years.map((value) => <section className="timeline-year" key={value}>
@@ -383,7 +447,7 @@ export function TimelinePage() {
           <span className="timeline-dot" aria-hidden="true" />
           <ReleaseDate release={entry} />
           <div><span className="timeline-type">{entry.type}</span><h3>{entry.title}</h3><p>{entry.description}</p></div>
-          <Link className="text-link" to={`/timeline/${entry.id}`}>回归专题 <Disc3 size={16} aria-hidden="true" /></Link>
+          <Link className="text-link" to={`/timeline/${entry.id}`}>发行专题 <Disc3 size={16} aria-hidden="true" /></Link>
         </li>)}</ol>
       </section>)}</div>
     </div>
