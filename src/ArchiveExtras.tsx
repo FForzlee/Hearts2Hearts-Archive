@@ -2,7 +2,7 @@ import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState, type Ref 
 import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReleaseMedia, type MediaEntry } from './mediaCatalog'
-import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, officialYouTube, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone, type VarietyEpisode, type VarietySeries } from './data'
+import { displayDate, groupProfile, media, members, milestoneCategories, milestones, officialLinks, officialYouTube, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone, type VarietyEpisode, type VarietySeries } from './data'
 import { useRevealOnView } from './motion'
 import { ListToggleButton } from './ListToggleButton'
 import { ReleaseEditions, ReleaseTracks } from './ReleaseTracks'
@@ -24,11 +24,41 @@ const directoryTargets = {
   channels: null,
 } as const
 
+const memberNames = new Map(members.map((member) => [member.id, member.name]))
+
+function eraFancamLabels(entries: MediaEntry[]) {
+  const titleCounts = new Map<string, number>()
+  const datedCounts = new Map<string, number>()
+  for (const entry of entries) {
+    const titleKey = `${entry.member}\0${entry.title}`
+    titleCounts.set(titleKey, (titleCounts.get(titleKey) ?? 0) + 1)
+    const datedKey = `${titleKey}\0${entry.date}`
+    datedCounts.set(datedKey, (datedCounts.get(datedKey) ?? 0) + 1)
+  }
+
+  const datedSeen = new Map<string, number>()
+  return entries.map((entry) => {
+    const memberName = entry.member ? memberNames.get(entry.member) : undefined
+    const base = memberName ? `${memberName} · ${entry.title}` : entry.title
+    const titleKey = `${entry.member}\0${entry.title}`
+    if ((titleCounts.get(titleKey) ?? 0) <= 1) return base
+
+    const withDate = entry.date ? `${base} · ${displayDate(entry.date)}` : base
+    const datedKey = `${titleKey}\0${entry.date}`
+    if ((datedCounts.get(datedKey) ?? 0) <= 1) return withDate
+
+    const index = (datedSeen.get(datedKey) ?? 0) + 1
+    datedSeen.set(datedKey, index)
+    return `${withDate} #${index}`
+  })
+}
+
 function EraFancamList({ entries }: { entries: MediaEntry[] }) {
   const area = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
   const [limit, setLimit] = useState(Math.min(5, entries.length))
+  const labels = eraFancamLabels(entries)
 
   useLayoutEffect(() => {
     const box = area.current
@@ -60,7 +90,7 @@ function EraFancamList({ entries }: { entries: MediaEntry[] }) {
     <div ref={list} className="era-fancam-links">
       {entries.map((entry, index) => {
         const visible = expanded || index < limit
-        return <div key={entry.id} data-visible={visible} style={{ visibility: visible ? 'visible' : 'hidden' }}><SourceLink href={entry.url}>{entry.title}</SourceLink></div>
+        return <div key={entry.id} data-visible={visible} style={{ visibility: visible ? 'visible' : 'hidden' }}><SourceLink href={entry.url}>{labels[index]}</SourceLink></div>
       })}
     </div>
     {entries.length > 5 && <div className="era-fancam-footer" style={{ visibility: expanded || limit < entries.length ? 'visible' : 'hidden' }}>
