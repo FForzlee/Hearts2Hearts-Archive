@@ -886,16 +886,6 @@ export const lyricsByTrack = new Map(lyricVersions.map((lyrics) => [lyrics.track
 export const featuredReleases = ['chase', 'focus', 'lemon'].map((id) => releases.find((release) => release.id === id)!)
 export const latestRelease = releases.reduce((latest, release) => release.date > latest.date ? release : latest)
 
-export const jiwooFocusStage = {
-  title: 'FOCUS · M COUNTDOWN',
-  date: '2025-10-23',
-  url: 'https://www.youtube.com/watch?v=mp1QXUSjojc',
-  source: 'M2 4K 官方直拍',
-  reason: '跟着 JIWOO 的单人镜头看副歌的手部动作，以及她在队形移动时如何衔接下一个动作。',
-}
-
-export const memberStagePicks: Partial<Record<Member['id'], typeof jiwooFocusStage>> = { jiwoo: jiwooFocusStage }
-
 export type MemberActivity = {
   id: string
   members: readonly MemberId[]

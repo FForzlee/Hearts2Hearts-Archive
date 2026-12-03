@@ -1,4 +1,4 @@
-import { jiwooFocusStage, media, memberPhoto, memberPhotoSets, members, officialSite, type Member, type MemberPhotoSet } from './data'
+import { media, memberPhoto, memberPhotoSets, members, officialSite, type Member, type MemberPhotoSet } from './data'
 
 export type MediaKind = 'fancam' | 'photo'
 export type MemberId = Member['id']
@@ -434,7 +434,7 @@ const fancamCatalog: readonly MediaEntry[] = [
   { id: 'stage-carmen-focus-m-countdown-2025-10-23-', kind: 'fancam', title: 'FOCUS · M COUNTDOWN (입덕직캠)', member: 'carmen', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=axJ0tLLsNTM', imageUrl: 'https://i.ytimg.com/vi/axJ0tLLsNTM/hqdefault.jpg', note: 'M2 4K 官方 입덕직캠', releaseId: 'focus' },
   { id: 'stage-ian-focus-m-countdown-2025-10-23-fancam', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'ian', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=cuBJy2S41SQ', imageUrl: 'https://i.ytimg.com/vi/cuBJy2S41SQ/hqdefault.jpg', note: 'M2 4K 官方直拍', releaseId: 'focus' },
   { id: 'stage-ian-focus-m-countdown-2025-10-23-', kind: 'fancam', title: 'FOCUS · M COUNTDOWN (입덕직캠)', member: 'ian', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=RkqpW1-tLWg', imageUrl: 'https://i.ytimg.com/vi/RkqpW1-tLWg/hqdefault.jpg', note: 'M2 4K 官方 입덕직캠', releaseId: 'focus' },
-  { id: 'stage-jiwoo-focus', kind: 'fancam', title: jiwooFocusStage.title, member: 'jiwoo', date: jiwooFocusStage.date, url: jiwooFocusStage.url, imageUrl: 'https://i.ytimg.com/vi/mp1QXUSjojc/hqdefault.jpg', note: jiwooFocusStage.source, releaseId: 'focus' },
+  { id: 'stage-jiwoo-focus', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'jiwoo', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=mp1QXUSjojc', imageUrl: 'https://i.ytimg.com/vi/mp1QXUSjojc/hqdefault.jpg', note: 'M2 4K 官方直拍', releaseId: 'focus' },
   { id: 'stage-juun-focus-m-countdown-2025-10-23-fancam', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'juun', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=jwYZ-scRQ5U', imageUrl: 'https://i.ytimg.com/vi/jwYZ-scRQ5U/hqdefault.jpg', note: 'M2 4K 官方直拍', releaseId: 'focus' },
   { id: 'stage-stella-focus-m-countdown-2025-10-23-fancam', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'stella', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=1K9iQVohU3Y', imageUrl: 'https://i.ytimg.com/vi/1K9iQVohU3Y/hqdefault.jpg', note: 'M2 4K 官方直拍', releaseId: 'focus' },
   { id: 'stage-ye-on-focus-m-countdown-2025-10-23-fancam', kind: 'fancam', title: 'FOCUS · M COUNTDOWN', member: 'ye-on', date: '2025-10-23', url: 'https://www.youtube.com/watch?v=USw2iuyvETY', imageUrl: 'https://i.ytimg.com/vi/USw2iuyvETY/hqdefault.jpg', note: 'M2 4K 官方直拍', releaseId: 'focus' },

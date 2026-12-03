@@ -3,7 +3,7 @@ import { Archive, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, I
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
-import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
+import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
 import { ListToggleButton } from './ListToggleButton'
@@ -169,13 +169,12 @@ export function MemberPage() {
   const related = getMemberMedia(member.id)
   const fancams = related.filter((entry) => entry.kind === 'fancam')
   const photos = related.filter((entry) => entry.kind === 'photo')
-  const stagePick = memberStagePicks[member.id]
   const activities = memberActivities
     .filter((item) => item.members.includes(member.id))
     .sort((first, second) => second.date.localeCompare(first.date))
   const visibleActivities = activitiesExpanded ? activities : activities.slice(0, MEMBER_PREVIEW_LIMIT)
   const visibleFancams = fancamsExpanded ? fancams : fancams.slice(0, MEMBER_PREVIEW_LIMIT)
-  return <section className="interior-page">
+  return <section className="interior-page member-profile-page">
     <Link to="/members" className="text-link back-link"><ChevronLeft size={16} aria-hidden="true" /> 全部成员</Link>
     <div className="profile-card" key={member.id}>
       <div className="profile-photo" ref={portraitRef}><MemberPortrait member={member} photoSet={displaySet} failedSrcs={failedSrcs} swap={swap} variant="detail" /></div>
@@ -202,11 +201,6 @@ export function MemberPage() {
         </div>
       </div>
     </div>
-    {stagePick && <section className="backup-panel viewing-guide">
-      <h2>第一支直拍</h2>
-      <SourceLink href={stagePick.url}>{stagePick.title} · {stagePick.source}</SourceLink>
-      <p>{stagePick.reason}</p>
-    </section>}
     <section className="backup-panel member-activities" aria-labelledby="member-activities-heading">
       <div className="collection-panel-head">
         <h2 id="member-activities-heading"><CalendarDays size={18} aria-hidden="true" /> 个人与小分队活动年表</h2>
