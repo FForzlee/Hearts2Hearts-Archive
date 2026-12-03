@@ -180,19 +180,23 @@ export function ArchivePage() {
   const requested = new URLSearchParams(search).get('section')
   const section = archiveSections.find(([id]) => id === requested)?.[0] ?? (hash === '#calendar' ? 'calendar' : 'milestones')
 
-  return <section className="interior-page archive-page">
+  return <section className="interior-page directory-page archive-page">
     <Heading label="组合资料" heading="h1">S2U <i>Archive</i></Heading>
-    <nav className="archive-nav" aria-label="资料分区">
-      {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
-    </nav>
-    {section === 'milestones' && <ArchiveMilestones />}
-    {section === 'variety' && <ArchiveVariety />}
-    {section === 'calendar' && <section className="archive-block" id="calendar" tabIndex={-1}>
-      <Suspense fallback={<p role="status">正在载入组合行程…</p>}>
-        <CalendarSchedule />
-      </Suspense>
-    </section>}
-    {section === 'channels' && <ArchiveChannels />}
+    <div className="section-layout">
+      <nav className="section-directory archive-nav" aria-label="资料分区">
+        {archiveSections.map(([id, label]) => <Link key={id} className="button secondary" to={`/archive?section=${id}`} aria-current={section === id ? 'page' : undefined}>{label}</Link>)}
+      </nav>
+      <div className="section-content">
+        {section === 'milestones' && <ArchiveMilestones />}
+        {section === 'variety' && <ArchiveVariety />}
+        {section === 'calendar' && <section className="archive-block" id="calendar" tabIndex={-1}>
+          <Suspense fallback={<p role="status">正在载入组合行程…</p>}>
+            <CalendarSchedule />
+          </Suspense>
+        </section>}
+        {section === 'channels' && <ArchiveChannels />}
+      </div>
+    </div>
   </section>
 }
 
