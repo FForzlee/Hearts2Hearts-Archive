@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEventHandler, type PointerEvent, type ReactNode, type Ref } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEventHandler, type ReactNode, type Ref } from 'react'
 import { ChevronLeft, ChevronRight, Disc3, ExternalLink, ImageOff, Sparkles, X } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { displayDate, media, mediaThumbnail, memberPhotoSets, memberPhotoVariant, memberPhotoVariantForSource, resolveMediaUrl, type Member, type MemberPhotoSet, type Release } from './data'
 import { webUrl, type MediaEntry } from './mediaCatalog'
 import type { MemberPhotoSwap } from './memberPhotos'
+import { clearPointerFoil, reflectPointerFoil } from './motion'
 
 export function EyesHeart({ className = '' }: { className?: string }) {
   return <span className={`brand-mark ${className}`} aria-hidden="true">
@@ -25,8 +26,8 @@ export function Heading({ label, children, heading = 'h2', chineseFirst = false,
   </div>
 }
 
-export function SourceLink({ href, children }: { href: string; children: ReactNode }) {
-  return <a className="source-link" href={href} target="_blank" rel="noreferrer">{children}<ExternalLink size={14} aria-hidden="true" /></a>
+export function SourceLink({ href, children, className = '', ariaLabel }: { href: string; children: ReactNode; className?: string; ariaLabel?: string }) {
+  return <a className={className ? `source-link ${className}` : 'source-link'} href={href} target="_blank" rel="noreferrer" aria-label={ariaLabel}>{children}<ExternalLink size={14} aria-hidden="true" /></a>
 }
 
 export function SectionLink({ id, className, children }: { id: string; className: string; children: ReactNode }) {
@@ -242,27 +243,14 @@ export function MemberPortrait({ member, photoSet, failedSrcs, swap, variant }: 
 }
 
 export function MemberCard({ member, order, photoSet, failedSrcs, swap }: { member: Member; order: number; photoSet: MemberPhotoSet['id']; failedSrcs: ReadonlySet<string>; swap: MemberPhotoSwap | null }) {
-  const reducedMotion = useRef<MediaQueryList | null>(null)
-
-  function reflectPointer(event: PointerEvent<HTMLAnchorElement>) {
-    if (event.pointerType !== 'mouse') return
-    reducedMotion.current ??= window.matchMedia('(prefers-reduced-motion: reduce)')
-    if (reducedMotion.current.matches) return
-    const card = event.currentTarget
-    const rect = card.parentElement?.getBoundingClientRect()
-    if (!rect?.width || !rect.height) return
-    const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
-    const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
-    card.style.setProperty('--foil-x', `${x * 100}%`)
-    card.style.setProperty('--foil-y', `${y * 100}%`)
-    card.style.setProperty('--tilt-x', `${(0.5 - y) * 12}deg`)
-    card.style.setProperty('--tilt-y', `${(x - 0.5) * 14}deg`)
-    card.dataset.tilting = ''
-  }
-
   return <div className="member-card-entry" data-reveal-id={member.id} style={{ '--fan-order': order } as CSSProperties}>
-    <Link className="member-card" data-member-id={member.id} to={`/members/${member.id}`} onPointerMove={reflectPointer}
-      onPointerLeave={(event) => { delete event.currentTarget.dataset.tilting }}>
+    <Link
+      className="member-card"
+      data-member-id={member.id}
+      to={`/members/${member.id}`}
+      onPointerMove={(event) => reflectPointerFoil(event, event.currentTarget, event.currentTarget.parentElement)}
+      onPointerLeave={(event) => clearPointerFoil(event.currentTarget)}
+    >
       <span className="member-photo"><MemberPortrait member={member} photoSet={photoSet} failedSrcs={failedSrcs} swap={swap} variant="card" /></span>
       <span className="member-label"><strong>{member.name}</strong><span lang="ko">{member.korean}</span></span>
     </Link>

@@ -1,15 +1,60 @@
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { useLayoutEffect, useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'
+import { useIntroRevealed } from './ParcelIntro'
+
+type PointerFoilOptions = {
+  maxX?: number
+  maxY?: number
+}
+
+let reducedMotionQuery: MediaQueryList | null = null
+
+function prefersReducedMotion() {
+  if (typeof window === 'undefined') return false
+  reducedMotionQuery ??= window.matchMedia('(prefers-reduced-motion: reduce)')
+  return reducedMotionQuery.matches
+}
+
+export function reflectPointerFoil(
+  event: ReactPointerEvent<HTMLElement>,
+  target: HTMLElement,
+  boundsElement: HTMLElement | null = target.parentElement,
+  { maxX = 12, maxY = 14 }: PointerFoilOptions = {},
+) {
+  if (event.pointerType !== 'mouse' || prefersReducedMotion()) return
+  const rect = boundsElement?.getBoundingClientRect()
+  if (!rect?.width || !rect.height) return
+  const x = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width))
+  const y = Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height))
+  target.style.setProperty('--foil-x', `${x * 100}%`)
+  target.style.setProperty('--foil-y', `${y * 100}%`)
+  target.style.setProperty('--tilt-x', `${(0.5 - y) * maxX}deg`)
+  target.style.setProperty('--tilt-y', `${(x - 0.5) * maxY}deg`)
+  target.dataset.tilting = ''
+}
+
+export function clearPointerFoil(target: HTMLElement | null) {
+  if (!target) return
+  delete target.dataset.tilting
+}
 
 export function useRevealOnView(container: RefObject<HTMLElement | null>, revision?: string) {
   const seen = useRef(new Set<string>())
+  const revealed = useIntroRevealed()
 
   useLayoutEffect(() => {
     const root = container.current
-    if (!root || typeof IntersectionObserver === 'undefined') return
+    if (!revealed || !root || typeof IntersectionObserver === 'undefined') return
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     const observer = new IntersectionObserver((entries) => {
+      let batchOrder = 0
       for (const { target, isIntersecting } of entries) {
-        if (isIntersecting && target instanceof HTMLElement) reveal(target, !preference.matches)
+        if (isIntersecting && target instanceof HTMLElement) {
+          const id = target.dataset.revealId
+          if (id && !seen.current.has(id) && !preference.matches) {
+            target.style.setProperty('--reveal-order', String(Math.min(batchOrder++, 7)))
+          }
+          reveal(target, !preference.matches)
+        }
       }
     }, { threshold: 0.12 })
 
@@ -50,5 +95,5 @@ export function useRevealOnView(container: RefObject<HTMLElement | null>, revisi
       root.removeEventListener('animationend', finishReveal)
       preference.removeEventListener('change', reduceMotion)
     }
-  }, [container, revision])
+  }, [container, revision, revealed])
 }

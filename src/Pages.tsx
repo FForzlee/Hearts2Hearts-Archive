@@ -5,7 +5,8 @@ import { AlbumDetails } from './AlbumDetails'
 import { getMediaByKind, getMemberMedia, webUrl } from './mediaCatalog'
 import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
-import { useRevealOnView } from './motion'
+import { clearPointerFoil, reflectPointerFoil, useRevealOnView } from './motion'
+import { useIntroRevealed } from './ParcelIntro'
 import { ListToggleButton } from './ListToggleButton'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
 
@@ -46,11 +47,12 @@ function PositionLinesPanel() {
 
 export function Home() {
   const gridRef = useRef<HTMLDivElement>(null)
+  const revealed = useIntroRevealed()
   useRevealOnView(gridRef)
   const { requestedSet, displaySet, isLoading, failedSrcs, swap, selectPhotoSet } = useCoordinatedPhotoSet({ variant: 'card', gridRef, ignoreSaved: true })
   const coverRelease = releases.find(({ id }) => id === 'rude')
   return <>
-    <section className="hero hero-entrance" aria-labelledby="hero-title">
+    <section className={revealed ? 'hero hero-entrance' : 'hero'} aria-labelledby="hero-title">
       <div className="hero-orbit orbit-one" aria-hidden="true" />
       <div className="hero-orbit orbit-two" aria-hidden="true" />
       <span className="hero-star star-one" aria-hidden="true">✦</span>
@@ -67,9 +69,7 @@ export function Home() {
         </div>
         <Link className="hero-release" to={`/timeline/${latestRelease.id}`}>
           <span>已收录的最新发行</span>
-          <strong>{latestRelease.title}</strong>
-          <ReleaseDate release={latestRelease} />
-          <ChevronRight size={15} aria-hidden="true" />
+          <span className="hero-release-detail"><strong>{latestRelease.title}</strong><ReleaseDate release={latestRelease} /><ChevronRight size={15} aria-hidden="true" /></span>
         </Link>
       </div>
       <figure className="hero-frame">
@@ -371,10 +371,13 @@ export function AlbumsPage({ selected, year, category, listScroll, onYearChange,
   const grid = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const previous = useRef<{ id: string; scroll?: number } | undefined>(undefined)
+  const revealed = useIntroRevealed()
   const release = releases.find((entry) => entry.id === selected)
   const shown = releases.filter((entry) =>
     (year === 'all' || entry.date.startsWith(year)) && (category === 'all' || entry.category === category),
   ).reverse()
+
+  useRevealOnView(grid, `${year}:${category}`)
 
   useEffect(() => {
     if (selected) {
@@ -400,12 +403,34 @@ export function AlbumsPage({ selected, year, category, listScroll, onYearChange,
     </div>
     <YearFilter year={year} setYear={onYearChange} />
     <div className="album-grid" ref={grid}>
-      {shown.map((entry) => <button className="album-card" key={entry.id} data-release={entry.id} type="button" onClick={() => onOpen(entry.id)}>
-        <span className="album-cover"><Cover title={entry.title} image={entry.image} thumbnail /></span>
-        <span className="album-label"><strong>{entry.title}</strong><span>{entry.type}<ReleaseDate release={entry} /></span></span>
+      {shown.map((entry) => <button
+        className="album-card"
+        key={entry.id}
+        data-release={entry.id}
+        data-reveal-id={entry.id}
+        type="button"
+        onClick={() => onOpen(entry.id)}
+        onPointerMove={(event) => {
+          const visual = event.currentTarget.querySelector<HTMLElement>('.album-cover-visual')
+          if (visual) reflectPointerFoil(event, visual, event.currentTarget, { maxX: 7, maxY: 9 })
+        }}
+        onPointerLeave={(event) => {
+          clearPointerFoil(event.currentTarget.querySelector<HTMLElement>('.album-cover-visual'))
+        }}
+      >
+        <span className="album-cover">
+          <span className="album-cover-visual">
+            <Cover title={entry.title} image={entry.image} thumbnail />
+            <span className="album-cover-foil" aria-hidden="true" />
+          </span>
+        </span>
+        <span className="album-label">
+          <strong>{entry.title}</strong>
+          <span className="album-meta"><span>{entry.type}</span><ReleaseDate release={entry} /></span>
+        </span>
       </button>)}
     </div>
-    {release && <AlbumDetails key={release.id} release={release} grid={grid} fromList={listScroll !== undefined} onClose={onClose} />}
+    {release && revealed && <AlbumDetails key={release.id} release={release} grid={grid} fromList={listScroll !== undefined} onClose={onClose} />}
   </section>
 }
 

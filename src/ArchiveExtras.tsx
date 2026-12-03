@@ -130,9 +130,9 @@ export function EraPage() {
   const notes = releaseProductionNotes[release.id]
   const selectedMedia = mediaList.filter((item) => item.watchReason || !stages.some(({ videoId }) => videoId === item.id))
   const banner = release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
-  return <section className="interior-page era-page">
+  return <section className="interior-page era-page" key={release.id}>
     <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 发行时间线</Link>
-    <div className="era-hero" key={release.id}>
+    <div className="era-hero">
       <div className="era-intro">
         <Heading label={release.type} heading="h1">{release.title}</Heading>
         <p className="era-date"><ReleaseDate release={release} /></p>
@@ -148,7 +148,7 @@ export function EraPage() {
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail canRetry /></div>
         <div>
           <h2>曲目</h2>
-          <ReleaseTracks key={release.id} tracks={release.tracks} trackDetails={release.trackDetails} />
+          <ReleaseTracks tracks={release.tracks} trackDetails={release.trackDetails} />
           <ReleaseEditions release={release} />
           <ReleaseSources release={release} />
         </div>
@@ -160,7 +160,7 @@ export function EraPage() {
             {fancams.length > 0 && <div className="panel-links"><Link className="text-link" to={`/fancams?release=${release.id}`}>查看直拍</Link></div>}
           </div>
           {fancams.length > 0 ? (
-            <EraFancamList key={release.id} entries={fancams} />
+            <EraFancamList entries={fancams} />
           ) : originalRelease && originalHasFancams ? (
             <div className="era-empty-action">
               <p>本站暂未收录《{release.title}》的专属直拍。想看原曲舞台，可以前往《{originalRelease.title}》时期。</p>
@@ -191,7 +191,7 @@ export function EraPage() {
         </a>)}
       </div>
     </section>}
-    {notes && <ProductionNotes key={release.id} notes={notes} />}
+    {notes && <ProductionNotes notes={notes} />}
     {selected && <PhotoLightbox photos={photos} selected={selected} onSelect={setSelected} onClose={() => setSelected(null)} />}
   </section>
 }

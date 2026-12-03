@@ -4,6 +4,7 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate } from
 import { CollectionPage } from './CollectionPage'
 import { ArchivePage, EraPage } from './ArchiveExtras'
 import { AlbumsPage, Home, MemberPage, MembersPage, MissingPage, TimelinePage } from './Pages'
+import { IntroRevealedProvider, ParcelIntro } from './ParcelIntro'
 import { officialSite, officialYouTube, profileSource, releases } from './data'
 import { EyesHeart, SectionLink, SourceLink } from './ui'
 
@@ -117,6 +118,10 @@ function SiteNavigation() {
 
 export function App() {
   const [theme, setTheme] = useState(defaultTheme)
+  const [introOpen, setIntroOpen] = useState(() => {
+    try { return localStorage.getItem('h2h-parcel-opened') !== '1' } catch { return true }
+  })
+  const wasIntroOpen = useRef(introOpen)
   const { pathname, search, hash } = useLocation()
   const archiveSearch = pathname === '/archive' ? search : ''
 
@@ -124,6 +129,31 @@ export function App() {
     document.documentElement.dataset.theme = theme
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#171420' : '#faf8ff')
   }, [theme])
+
+  useEffect(() => {
+    if (!introOpen) return
+    const root = document.documentElement
+    const scrollbarWidth = window.innerWidth - root.clientWidth
+    const prevOverflow = root.style.overflow
+    const prevPaddingRight = root.style.paddingRight
+    root.style.overflow = 'hidden'
+    if (scrollbarWidth > 0) root.style.paddingRight = `${scrollbarWidth}px`
+    return () => {
+      root.style.overflow = prevOverflow
+      root.style.paddingRight = prevPaddingRight
+    }
+  }, [introOpen])
+
+  useEffect(() => {
+    if (wasIntroOpen.current && !introOpen) {
+      wasIntroOpen.current = false
+      const hashTarget = hash ? document.getElementById(hash.slice(1)) : null
+      if (hashTarget) hashTarget.scrollIntoView()
+      if (!document.querySelector('dialog[open]')) {
+        document.getElementById('main')?.focus({ preventScroll: true })
+      }
+    }
+  }, [introOpen, hash])
 
   useEffect(() => {
     const target = hash && document.getElementById(hash.slice(1))
@@ -142,40 +172,46 @@ export function App() {
     try { localStorage.setItem(themeKey, next) } catch { /* The new theme is still active in this tab. */ }
   }
 
-  return <>
-    <SectionLink id="main" className="skip-link">跳到主要内容</SectionLink>
-    <header className="site-header">
-      <div className="header-inner">
-        <Link className="brand" to="/" aria-label="Hearts2Hearts 首页">
-          <EyesHeart />
-          <span><strong>Hearts2Hearts</strong><small>FAN ARCHIVE</small></span>
-        </Link>
-        <SiteNavigation />
-        <button className="theme-toggle" type="button" aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'} title={theme === 'light' ? '深色模式' : '浅色模式'} onClick={toggleTheme}>
-          {theme === 'light' ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}
-        </button>
-      </div>
-    </header>
-    <main className="main-shell" id="main" tabIndex={-1}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/members" element={<MembersPage />} />
-        <Route path="/members/:memberId" element={<MemberPage />} />
-        <Route path="/albums" element={<AlbumRoute />} />
-        <Route path="/timeline" element={<TimelinePage />} />
-        <Route path="/timeline/:releaseId" element={<EraPage />} />
-        <Route path="/archive" element={<ArchivePage />} />
-        <Route path="/fancams" element={<CollectionPage key="fancam" kind="fancam" />} />
-        <Route path="/gallery" element={<CollectionPage key="photo" kind="photo" />} />
-        <Route path="/backup" element={<Navigate to="/fancams" replace />} />
-        <Route path="*" element={<MissingPage />} />
-      </Routes>
-    </main>
-    <footer className="site-footer">
-      <div className="footer-inner">
-        <div><Link className="footer-brand" to="/"><Heart size={15} aria-hidden="true" /> Hearts2Hearts</Link><p>个人粉丝档案 · 图片与音乐权益归原权利方所有</p></div>
-        <div className="footer-links"><Link className="text-link" to="/archive">资料</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
-      </div>
-    </footer>
-  </>
+  return <IntroRevealedProvider value={!introOpen}>
+    <div className="app-shell" inert={introOpen}>
+      <SectionLink id="main" className="skip-link">跳到主要内容</SectionLink>
+      <header className="site-header">
+        <div className="header-inner">
+          <Link className="brand" to="/" aria-label="Hearts2Hearts 首页">
+            <EyesHeart />
+            <span><strong>Hearts2Hearts</strong><small>FAN ARCHIVE</small></span>
+          </Link>
+          <SiteNavigation />
+          <button className="theme-toggle" type="button" aria-label={theme === 'light' ? '切换到深色模式' : '切换到浅色模式'} title={theme === 'light' ? '深色模式' : '浅色模式'} onClick={toggleTheme}>
+            {theme === 'light' ? <Moon size={19} aria-hidden="true" /> : <Sun size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </header>
+      <main className="main-shell" id="main" tabIndex={-1}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/members" element={<MembersPage />} />
+          <Route path="/members/:memberId" element={<MemberPage />} />
+          <Route path="/albums" element={<AlbumRoute />} />
+          <Route path="/timeline" element={<TimelinePage />} />
+          <Route path="/timeline/:releaseId" element={<EraPage />} />
+          <Route path="/archive" element={<ArchivePage />} />
+          <Route path="/fancams" element={<CollectionPage key="fancam" kind="fancam" />} />
+          <Route path="/gallery" element={<CollectionPage key="photo" kind="photo" />} />
+          <Route path="/backup" element={<Navigate to="/fancams" replace />} />
+          <Route path="*" element={<MissingPage />} />
+        </Routes>
+      </main>
+      <footer className="site-footer">
+        <div className="footer-inner">
+          <div><Link className="footer-brand" to="/"><Heart size={15} aria-hidden="true" /> Hearts2Hearts</Link><p>个人粉丝档案 · 图片与音乐权益归原权利方所有</p></div>
+          <div className="footer-links"><Link className="text-link" to="/archive">资料</Link><SourceLink href={profileSource}>成员资料</SourceLink><SourceLink href={officialSite}>日本官网</SourceLink><SourceLink href={officialYouTube}>官方 YouTube</SourceLink></div>
+        </div>
+      </footer>
+    </div>
+    {introOpen && <ParcelIntro onComplete={() => {
+      try { localStorage.setItem('h2h-parcel-opened', '1') } catch { /* Tab state still dismisses the intro. */ }
+      setIntroOpen(false)
+    }} />}
+  </IntroRevealedProvider>
 }

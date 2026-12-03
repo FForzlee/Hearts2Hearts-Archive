@@ -47,10 +47,10 @@ export function ReleaseTracks({ tracks, trackDetails }: Pick<Release, 'tracks' |
             <div className="panel-links">{history.sources.map(({ label, url }) => <SourceLink href={url} key={url}>{label}</SourceLink>)}</div>
           </div>}
         </>}
-        {lyrics?.mode === 'external' && <a className="source-link track-lyrics-link" href={lyrics.url}
-          target="_blank" rel="noreferrer" aria-label={`${track} · 在 ${lyrics.platform} 查看歌词`}>
+        {lyrics?.mode === 'external' && <SourceLink className="track-lyrics-link" href={lyrics.url}
+          ariaLabel={`${track} · 在 ${lyrics.platform} 查看歌词`}>
           在 {lyrics.platform} 查看歌词
-        </a>}
+        </SourceLink>}
         {lyrics?.mode === 'pending' && <span className="muted track-lyrics-link">歌词来源待补</span>}
         {(lyrics?.mode === 'text' || lyrics?.mode === 'embed') && <ExpandableLyrics track={track} lyrics={lyrics} />}
       </li>

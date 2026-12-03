@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { calendarUrl, displayDate } from './data'
 import { webUrl } from './mediaCatalog'
 import calendar from './h2hCalendarEvents.json'
@@ -100,16 +101,16 @@ export default function CalendarSchedule() {
       来源 S2U Philippines · 共 {scheduleEvents.length} 条记录 · 本页收录的是 {formatChineseDate(calendar.snapshotDate)} 整理的行程。时间沿用各条活动标注的时区。临时调整请查看活动公告。
     </p>
     <div className="filter-pills calendar-filters">
-      <label>月份<select value={month} onChange={(event) => updateFilters({ month: event.target.value })}>
+      <label>月份<span className="select-wrap"><select value={month} onChange={(event) => updateFilters({ month: event.target.value })}>
         <option value="">全部月份</option>
         {months.map((value) => <option key={value} value={value}>{value}</option>)}
-      </select></label>
-      <label>类别<select value={category} onChange={(event) => updateFilters({ category: event.target.value })}>
+      </select><ChevronDown size={16} aria-hidden="true" /></span></label>
+      <label>类别<span className="select-wrap"><select value={category} onChange={(event) => updateFilters({ category: event.target.value })}>
         <option value="">全部类别</option>
         {Object.entries(categories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select></label>
-      <label>搜索活动<input type="search" value={query} onChange={(event) => updateFilters({ query: event.target.value })} /></label>
-      {(month || category || query) && <button type="button" onClick={() => updateFilters({ month: '', category: '', query: '' })}>清除筛选</button>}
+      </select><ChevronDown size={16} aria-hidden="true" /></span></label>
+      <label>搜索活动<input type="search" placeholder="搜索活动或成员，如 JUUN" value={query} onChange={(event) => updateFilters({ query: event.target.value })} /></label>
+      {(month || category || query) && events.length > 0 && <button type="button" className="button secondary" onClick={() => updateFilters({ month: '', category: '', query: '' })}>清除筛选</button>}
     </div>
     <p className="muted calendar-search-hint">可搜活动原名或成员名，例如 JUUN。</p>
     <p className="muted calendar-count" role="status">{events.length ? `共 ${events.length} 条活动 · 已显示 ${Math.min(limit, events.length)} 条` : '共 0 条活动'}</p>
