@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
+import { Archive, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
@@ -113,7 +113,7 @@ export function Home() {
             <strong>官方粉丝名：{groupProfile.fandomName}</strong>
             <p className="muted">{groupProfile.fanlight}</p>
           </div>
-          <Link className="button secondary" to="/archive?section=variety"><Video size={16} aria-hidden="true" /> 查看团综</Link>
+          <Link className="button secondary" to="/archive"><Archive size={16} aria-hidden="true" /> 资料</Link>
         </div>
         <div className="home-official-links">
           {officialLinks.slice(0, 8).map((item) => <SourceLink key={item.url} href={item.url}>{item.label}</SourceLink>)}
@@ -360,7 +360,7 @@ export function AlbumsPage({ selected, year, category, listScroll, onYearChange,
 
 function YearFilter({ year, setYear }: { year: string; setYear: (year: string) => void }) {
   const years = [...new Set(releases.map((entry) => entry.date.slice(0, 4)))].reverse()
-  return <div className="filter-pills" aria-label="按年份筛选">
+  return <div className="section-directory filter-pills" role="group" aria-label="按年份筛选">
     {['all', ...years].map((option) => <button key={option} type="button" aria-pressed={year === option} onClick={() => setYear(option)}>{option === 'all' ? '全部年份' : option}</button>)}
   </div>
 }
@@ -370,19 +370,21 @@ export function TimelinePage() {
   const timeline = useRef<HTMLDivElement>(null)
   useRevealOnView(timeline, year)
   const years = [...new Set(releases.map((entry) => entry.date.slice(0, 4)))].filter((entry) => year === 'all' || entry === year).reverse()
-  return <section className="interior-page">
+  return <section className="interior-page directory-page">
     <Heading label="回归时间线" heading="h1">Through the <i>Eras</i></Heading>
     <p className="page-description">从《The Chase》出道开始，回看主要发行与合作单曲。</p>
-    <YearFilter year={year} setYear={setYear} />
-    <div className="timeline" ref={timeline}>{years.map((value) => <section className="timeline-year" key={value}>
-      <h2>{value}</h2>
-      <ol>{releases.filter((entry) => entry.date.startsWith(value)).reverse().map((entry) => <li key={entry.id} data-reveal-id={entry.id}>
-        <span className="timeline-dot" aria-hidden="true" />
-        <ReleaseDate release={entry} />
-        <div><span className="timeline-type">{entry.type}</span><h3>{entry.title}</h3><p>{entry.description}</p></div>
-        <Link className="text-link" to={`/timeline/${entry.id}`}>回归专题 <Disc3 size={16} aria-hidden="true" /></Link>
-      </li>)}</ol>
-    </section>)}</div>
+    <div className="section-layout">
+      <YearFilter year={year} setYear={setYear} />
+      <div className="section-content timeline" ref={timeline}>{years.map((value) => <section className="timeline-year" key={value}>
+        <h2>{value}</h2>
+        <ol>{releases.filter((entry) => entry.date.startsWith(value)).reverse().map((entry) => <li key={entry.id} data-reveal-id={entry.id}>
+          <span className="timeline-dot" aria-hidden="true" />
+          <ReleaseDate release={entry} />
+          <div><span className="timeline-type">{entry.type}</span><h3>{entry.title}</h3><p>{entry.description}</p></div>
+          <Link className="text-link" to={`/timeline/${entry.id}`}>回归专题 <Disc3 size={16} aria-hidden="true" /></Link>
+        </li>)}</ol>
+      </section>)}</div>
+    </div>
   </section>
 }
 

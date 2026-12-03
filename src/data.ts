@@ -181,7 +181,7 @@ for (const member of members) {
   for (const set of memberPhotoSets) {
     const variants = {
       thumb: memberPhotoVariant(member.id, set.id, 'card'),
-      gallery: `/media/members/gallery-720/${set.prefix}${member.id}.webp`,
+      gallery: `/media/members/gallery-720/${set.prefix ?? ''}${member.id}.webp`,
       detail: memberPhotoVariant(member.id, set.id, 'detail'),
       original: memberPhoto(member.id, set.id),
     }
