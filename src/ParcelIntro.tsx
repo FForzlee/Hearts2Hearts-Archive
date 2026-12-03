@@ -93,12 +93,12 @@ export function ParcelIntro({ onComplete }: { onComplete: () => void }) {
     }
     setPhase('opening')
     setOpenStage('tearing')
-    const tearDuration = Math.max(220, Math.round((1 - startProgress) * 230))
+    const tearDuration = Math.max(220, Math.round((1 - startProgress) * 420))
     animateTear(startProgress, 1, tearDuration)
     timersRef.current.push(
-      window.setTimeout(() => setOpenStage('lid-open'), 230),
-      window.setTimeout(() => setOpenStage('revealing'), 510),
-      window.setTimeout(() => finishNow(), 740),
+      window.setTimeout(() => setOpenStage('lid-open'), 340),
+      window.setTimeout(() => setOpenStage('revealing'), 880),
+      window.setTimeout(() => finishNow(), 1180),
     )
   }, [animateTear, cancelAnimations, finishNow, phase])
 
@@ -263,7 +263,7 @@ export function ParcelIntro({ onComplete }: { onComplete: () => void }) {
               <div className="parcel-crease parcel-crease-side" />
               <div className="parcel-imprint">
                 <EyesHeart />
-                <span className="parcel-wordmark">H<span>2</span>H</span>
+                <span className="parcel-wordmark">Hearts<span>2</span>Hearts</span>
               </div>
             </div>
 
