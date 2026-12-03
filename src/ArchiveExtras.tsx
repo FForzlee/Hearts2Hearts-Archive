@@ -1,8 +1,8 @@
-import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState } from 'react'
-import { Award, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
+import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState, type Ref } from 'react'
+import { Award, ChevronDown, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { getReleaseMedia, type MediaEntry } from './mediaCatalog'
-import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
+import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, officialYouTube, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone, type VarietyEpisode, type VarietySeries } from './data'
 import { useRevealOnView } from './motion'
 import { ListToggleButton } from './ListToggleButton'
 import { ReleaseEditions, ReleaseTracks } from './ReleaseTracks'
@@ -16,6 +16,13 @@ const archiveSections = [
   ['calendar', '行程'],
   ['channels', '应援与渠道'],
 ] as const
+
+const directoryTargets = {
+  milestones: '.timeline-milestones ol > li',
+  variety: '.variety-grid > .variety-card',
+  calendar: '.calendar-results ol > li',
+  channels: null,
+} as const
 
 function EraFancamList({ entries }: { entries: MediaEntry[] }) {
   const area = useRef<HTMLDivElement>(null)
@@ -222,19 +229,26 @@ export function ArchivePage() {
     const layout = layoutRef.current
     const content = contentRef.current
     if (!layout || !content) return
+    const selector = directoryTargets[section]
+    if (!selector) {
+      layout.style.removeProperty('--directory-offset')
+      return
+    }
     const updateOffset = () => {
-      if (section !== 'milestones') {
-        layout.style.setProperty('--directory-offset', '0px')
-        return
-      }
-      const firstCard = content.querySelector<HTMLElement>('.timeline-milestones li')
+      const firstCard = content.querySelector(selector) ?? (section === 'calendar' ? content.querySelector('.calendar-count') : null)
       const offset = firstCard ? Math.max(0, firstCard.getBoundingClientRect().top - content.getBoundingClientRect().top) : 0
       layout.style.setProperty('--directory-offset', `${offset}px`)
     }
     updateOffset()
     const observer = new ResizeObserver(updateOffset)
     observer.observe(content)
-    return () => observer.disconnect()
+    // Calendar results can be replaced without changing the total height.
+    const calendarObserver = section === 'calendar' ? new MutationObserver(updateOffset) : undefined
+    calendarObserver?.observe(content, { childList: true, subtree: true })
+    return () => {
+      observer.disconnect()
+      calendarObserver?.disconnect()
+    }
   }, [section])
 
   return <section className="interior-page directory-page archive-page">
@@ -327,64 +341,107 @@ function ArchiveMilestones() {
   )
 }
 
+const varietyPreviewSize = 4
+
 function ArchiveVariety() {
   return (
     <section className="archive-block">
       <div className="section-header">
         <Heading label="团综与自制节目" chineseFirst>Variety &amp; <i>Series</i></Heading>
+        <SourceLink href={`${officialYouTube}/videos`}>官方频道视频</SourceLink>
       </div>
       <div className="backup-grid variety-grid">
-        {varietySeries.map((series) => {
-          const hasEpisodeGuide = series.episodes.some((ep) => Boolean(ep.summary || ep.originalTitle || ep.highlights?.length))
-          return (
-            <article className={hasEpisodeGuide ? 'backup-panel variety-card variety-card-featured' : 'backup-panel variety-card'} key={series.id}>
-              <div className="collection-panel-head">
-                <div className="variety-card-head"><span className="timeline-type">{series.subtitle}</span><h2><Tv size={18} aria-hidden="true" /><span>{series.title}</span></h2></div>
-                <SourceLink href={`https://www.youtube.com/playlist?list=${series.playlistId}`}>播放列表</SourceLink>
-              </div>
-              <p>{series.description}</p>
-              <div className={hasEpisodeGuide ? 'variety-episodes variety-episodes-rich' : 'variety-episodes'}>
-                {series.episodes.map((ep) => (
-                  hasEpisodeGuide ? (
-                    <div className="variety-episode-rich" key={ep.videoId}>
-                      <a className="variety-episode-head" href={`https://www.youtube.com/watch?v=${ep.videoId}`} target="_blank" rel="noreferrer">
-                        <Play size={14} aria-hidden="true" />
-                        <div className="variety-episode-titles">
-                          <strong>{ep.label}</strong>
-                          {ep.originalTitle && <span className="variety-episode-origin" lang="ko">{ep.originalTitle}</span>}
-                        </div>
-                        <time dateTime={ep.date}>{displayDate(ep.date)}</time>
-                      </a>
-                      {ep.summary && <p className="variety-episode-summary">{ep.summary}</p>}
-                      {ep.highlights && ep.highlights.length > 0 && (
-                        <div className="variety-highlights" aria-label="精彩片段时间戳">
-                          {ep.highlights.map((item) => (
-                            <a
-                              className="variety-highlight-link"
-                              key={item.seconds}
-                              href={`https://www.youtube.com/watch?v=${ep.videoId}&t=${item.seconds}s`}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {item.label}
-                            </a>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  ) : (
-                    <a className="variety-episode" key={ep.videoId} href={`https://www.youtube.com/watch?v=${ep.videoId}`} target="_blank" rel="noreferrer">
-                      <Play size={14} aria-hidden="true" />
-                      <span>{ep.label}</span>
-                      <time dateTime={ep.date}>{displayDate(ep.date)}</time>
-                    </a>
-                  )
-                ))}
-              </div>
-            </article>
-          )
-        })}
+        {varietySeries.map((series) => <VarietyCard key={series.id} series={series} />)}
       </div>
+      <p className="muted variety-note">发布日期以官方观看页为准。未显示的集号、成员、剧情与时间戳，官方未标注或尚待核实。</p>
     </section>
   )
+}
+
+function VarietyCard({ series }: { series: VarietySeries }) {
+  const [expanded, setExpanded] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
+  const firstAdditionalEpisode = useRef<HTMLAnchorElement>(null)
+  const focusAfterToggle = useRef<'episode' | 'button' | null>(null)
+  const hasEpisodeGuide = series.episodes.some((ep) => Boolean(ep.summary || ep.originalTitle || ep.highlights?.length))
+  const remaining = series.episodes.length - varietyPreviewSize
+  const episodes = expanded ? series.episodes : series.episodes.slice(0, varietyPreviewSize)
+  const listId = `variety-episodes-${series.id}`
+
+  useLayoutEffect(() => {
+    if (!focusAfterToggle.current) return
+    const target = focusAfterToggle.current === 'episode' ? firstAdditionalEpisode.current : toggle.current
+    focusAfterToggle.current = null
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+  }, [expanded])
+
+  return <article className={hasEpisodeGuide ? 'backup-panel variety-card variety-card-featured' : 'backup-panel variety-card'}>
+    <div className="collection-panel-head">
+      <div className="variety-card-head"><span className="timeline-type">{series.subtitle} · {series.episodes.length} 条</span><h2><Tv size={18} aria-hidden="true" /><span>{series.title}</span></h2></div>
+      <SourceLink href={`https://www.youtube.com/playlist?list=${series.playlistId}`}>播放列表</SourceLink>
+    </div>
+    <p>{series.description}</p>
+    <VarietyEpisodes id={listId} episodes={episodes} rich={hasEpisodeGuide} firstAdditionalEpisode={firstAdditionalEpisode} />
+    {remaining > 0 && <button
+      type="button"
+      className="button secondary variety-more"
+      aria-expanded={expanded}
+      aria-controls={listId}
+      ref={toggle}
+      onClick={(event) => {
+        if (expanded) focusAfterToggle.current = 'button'
+        else if (event.detail === 0) focusAfterToggle.current = 'episode'
+        setExpanded(!expanded)
+      }}
+    >
+      {expanded ? '收起其余节目' : `展开其余 ${remaining} 条`}
+      <span className="sr-only">（{series.title}）</span>
+      <ChevronDown size={16} aria-hidden="true" />
+    </button>}
+  </article>
+}
+
+function VarietyEpisodes({ id, episodes, rich, firstAdditionalEpisode }: {
+  id: string
+  episodes: VarietyEpisode[]
+  rich: boolean
+  firstAdditionalEpisode: Ref<HTMLAnchorElement>
+}) {
+  return <div id={id} className={rich ? 'variety-episodes variety-episodes-rich' : 'variety-episodes'}>
+    {episodes.map((ep, index) => {
+      const url = `https://www.youtube.com/watch?v=${ep.videoId}`
+      const date = <time dateTime={ep.date}>{displayDate(ep.date)}</time>
+      const focusRef = index === varietyPreviewSize ? firstAdditionalEpisode : undefined
+
+      if (!rich) return <a className="variety-episode" key={ep.videoId} href={url} target="_blank" rel="noreferrer" ref={focusRef}>
+        <Play size={14} aria-hidden="true" />
+        <span>{ep.label}</span>
+        {date}
+      </a>
+
+      return <div className="variety-episode-rich" key={ep.videoId}>
+        <a className="variety-episode-head" href={url} target="_blank" rel="noreferrer" ref={focusRef}>
+          <Play size={14} aria-hidden="true" />
+          <div className="variety-episode-titles">
+            <strong>{ep.label}</strong>
+            {ep.originalTitle && <span className="variety-episode-origin" lang="ko">{ep.originalTitle}</span>}
+          </div>
+          {date}
+        </a>
+        {ep.summary && <p className="variety-episode-summary">{ep.summary}</p>}
+        {ep.highlights && ep.highlights.length > 0 && (
+          <div className="variety-highlights" aria-label="精彩片段时间戳">
+            {ep.highlights.map((item) => <a
+              className="variety-highlight-link"
+              key={item.seconds}
+              href={`${url}&t=${item.seconds}s`}
+              target="_blank"
+              rel="noreferrer"
+            >{item.label}</a>)}
+          </div>
+        )}
+      </div>
+    })}
+  </div>
 }
