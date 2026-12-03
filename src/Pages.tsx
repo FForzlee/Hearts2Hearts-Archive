@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Archive, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
+import { Archive, CalendarDays, ChevronLeft, ChevronRight, Disc3, Film, Heart, Images, Loader2, Sparkles, Video } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 import { AlbumDetails } from './AlbumDetails'
 import { getMemberMedia, webUrl } from './mediaCatalog'
 import { displayDate, featuredReleases, groupProfile, groupSource, latestRelease, media, memberActivities, memberPhotoSets, memberStagePicks, members, officialLinks, positionLines, profileSource, releases, type Member, type MemberPhotoSet, type ReleaseCategory } from './data'
 import { useCoordinatedPhotoSet } from './memberPhotos'
 import { useRevealOnView } from './motion'
+import { ListToggleButton } from './ListToggleButton'
 import { CollectionImage, Cover, EyesHeart, Heading, MemberCard, MemberPortrait, Photo, PhotoLightbox, ReleaseDate, SourceLink } from './ui'
 
 const heroPhotoSources = [
@@ -145,14 +146,6 @@ export function MembersPage() {
 }
 
 const MEMBER_PREVIEW_LIMIT = 10
-
-function ListToggleButton({ expanded, remaining, unit, onToggle }: { expanded: boolean; remaining: number; unit: string; onToggle: () => void }) {
-  return <div className="list-toggle-wrap">
-    <button type="button" className="button secondary list-toggle-btn" aria-expanded={expanded} onClick={onToggle}>
-      {expanded ? <>收起部分{unit} <ChevronUp size={16} aria-hidden="true" /></> : <>展开其余 {remaining} {unit} <ChevronDown size={16} aria-hidden="true" /></>}
-    </button>
-  </div>
-}
 
 export function MemberPage() {
   const { memberId } = useParams()

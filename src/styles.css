@@ -293,7 +293,7 @@ svg { flex: none; }
 .era-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; }
 .era-media-item { display: grid; gap: 4px; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); }
 .era-media-item:hover { border-color: var(--accent); }
-.era-media-tag { justify-self: start; font-size: .74rem; font-weight: 750; color: var(--accent-text); background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; }
+.era-media-tag { place-self: start; display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 750; color: var(--accent-text); background: var(--accent-soft); padding: 2px 8px; border-radius: 99px; }
 .era-media-item strong { font-size: .9rem; overflow-wrap: anywhere; }
 .s2u-card { display: grid; gap: 14px; border-radius: 18px; padding: clamp(16px, 3vw, 26px); border: 1px solid var(--line); background: linear-gradient(120deg, var(--surface), var(--hero-start)); box-shadow: var(--shadow); }
 .s2u-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
@@ -570,11 +570,6 @@ svg { flex: none; }
 .era-image.era-banner { width: 100%; aspect-ratio: 1.52; border: 7px solid var(--frame); transform: rotate(1.8deg); }
 .era-image img, .era-cover img { height: 100%; object-fit: cover; }
 .era-body { display: grid; grid-template-columns: minmax(0, .55fr) minmax(0, 1fr); gap: 16px; margin-top: 22px; }
-.viewing-guide { margin-top: 18px; }
-.viewing-steps { display: grid; width: 100%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 28px; margin: 0; padding-inline-start: 1.5em; }
-.viewing-steps li { padding-inline-start: 4px; min-width: 0; overflow-wrap: anywhere; }
-.viewing-steps li::marker { color: var(--accent-text); font-weight: 800; }
-.viewing-steps p { margin-top: 5px; }
 .stage-chronicle { margin-top: 18px; }
 .stage-chronicle-group { width: 100%; }
 .stage-chronicle-group > h3 { margin-bottom: 8px; font-size: 1rem; }
@@ -598,6 +593,14 @@ svg { flex: none; }
 .stage-dates time { color: var(--accent-text); font-weight: 750; }
 .stage-list .panel-links { margin-top: 2px; }
 .era-tracks { grid-template-columns: minmax(68px, .4fr) minmax(0, 1fr); gap: 12px; }
+.era-fancams { display: flex; flex-direction: column; align-items: flex-start; }
+.era-fancams .list-toggle-wrap { margin-top: auto; }
+.era-fancam-area { position: relative; width: 100%; flex: 1; display: flex; flex-direction: column; gap: 11px; }
+.era-fancam-links { display: grid; gap: 11px; }
+.era-fancam-links > div { display: flex; }
+.era-fancam-area[data-expanded="false"] { overflow: hidden; }
+.era-fancam-area[data-expanded="false"] .era-fancam-links { position: absolute; inset: 0 0 auto; }
+.era-fancam-footer { margin-top: auto; }
 .era-cover { width: 100%; }
 .era-tracks:has(.track-lyrics-details) { grid-template-columns: minmax(0, 1fr); }
 .era-tracks:has(.track-lyrics-details) .era-cover { width: min(100%, 112px); }
@@ -654,7 +657,6 @@ svg { flex: none; }
 }
 
 @media (max-width: 680px) {
-  .viewing-steps { grid-template-columns: 1fr; }
   .header-inner, .main-shell, .footer-inner { width: calc(100% - 32px); }
   .header-inner { padding-block: 8px 6px; grid-template-columns: 1fr auto; gap: 4px 12px; }
   .site-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-row: 2; grid-column: 1 / -1; }

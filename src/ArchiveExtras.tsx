@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useLayoutEffect, useEffect, useRef, useState } from 'react'
 import { Award, ChevronLeft, Clapperboard, Film, Globe, Heart, Images, Pencil, Play, Tv } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { getReleaseMedia } from './mediaCatalog'
+import { getReleaseMedia, type MediaEntry } from './mediaCatalog'
 import { displayDate, groupProfile, media, milestoneCategories, milestones, officialLinks, releaseMedia, releaseProductionNotes, releases, releaseStages, releaseVideoLabels, releaseVideos, varietySeries, type ComebackProductionNote, type EraStage, type Milestone } from './data'
 import { useRevealOnView } from './motion'
+import { ListToggleButton } from './ListToggleButton'
 import { ReleaseTracks } from './ReleaseTracks'
 import { CollectionImage, Cover, Heading, Photo, PhotoLightbox, ReleaseDate, ReleaseSources, SourceLink } from './ui'
 
@@ -15,6 +16,44 @@ const archiveSections = [
   ['calendar', '行程'],
   ['channels', '应援与渠道'],
 ] as const
+
+function EraFancamList({ entries }: { entries: MediaEntry[] }) {
+  const area = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [limit, setLimit] = useState(Math.min(5, entries.length))
+
+  useLayoutEffect(() => {
+    const box = area.current
+    const links = list.current
+    if (!box || !links || expanded) return
+    const measure = () => {
+      const rows = Array.from(links.children)
+      const top = links.getBoundingClientRect().top
+      const ends = rows.map(row => row.getBoundingClientRect().bottom - top)
+      const toggle = box.querySelector('button')
+      const footer = toggle ? toggle.getBoundingClientRect().height + parseFloat(getComputedStyle(box).rowGap) : 0
+      // Preserve the previous collapsed height when the cards stack on mobile.
+      box.style.minHeight = ((ends[Math.min(5, ends.length) - 1] ?? 0) + footer) + 'px'
+      const height = box.getBoundingClientRect().height
+      setLimit(ends.every(end => end <= height + 0.01) ? ends.length : ends.filter(end => end <= height - footer + 0.01).length)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    observer.observe(links)
+    return () => observer.disconnect()
+  }, [entries.length, expanded])
+
+  return <div ref={area} className="era-fancam-area" data-expanded={expanded}>
+    <div ref={list} className="era-fancam-links">
+      {entries.map((entry, index) => <div key={entry.id} style={{ visibility: expanded || index < limit ? 'visible' : 'hidden' }}><SourceLink href={entry.url}>{entry.title}</SourceLink></div>)}
+    </div>
+    {entries.length > 5 && <div className="era-fancam-footer" style={{ visibility: expanded || limit < entries.length ? 'visible' : 'hidden' }}>
+      <ListToggleButton expanded={expanded} remaining={entries.length - limit} unit="条直拍" onToggle={() => setExpanded(!expanded)} />
+    </div>}
+  </div>
+}
 
 export function EraPage() {
   const { releaseId } = useParams()
@@ -34,8 +73,7 @@ export function EraPage() {
   const mediaList = releaseMedia[release.id] ?? []
   const stages = releaseStages[release.id] ?? []
   const notes = releaseProductionNotes[release.id]
-  const guide = mediaList.filter((item) => item.watchReason)
-  const otherMedia = mediaList.filter((item) => !item.watchReason && !stages.some(({ videoId }) => videoId === item.id))
+  const selectedMedia = mediaList.filter((item) => item.watchReason || !stages.some(({ videoId }) => videoId === item.id))
   const banner = release.id === 'chase' ? 'debut-group' : release.id === 'rude' ? 'rude-group' : release.id === 'iconic' ? 'group' : undefined
   return <section className="interior-page era-page">
     <Link className="text-link back-link" to="/timeline"><ChevronLeft size={16} aria-hidden="true" /> 回归时间线</Link>
@@ -49,16 +87,7 @@ export function EraPage() {
       </div>
       <div className={`era-image ${banner ? 'era-banner' : ''}`}>{banner ? <Photo src={media(banner)} alt={`${release.title} 团体宣传照`} eager /> : <Cover title={release.title} image={release.image} eager />}</div>
     </div>
-    {guide.length > 0 && <section className="backup-panel viewing-guide">
-      <h2>新粉观看路线</h2>
-      <ol className="viewing-steps">
-        {guide.map((item) => <li key={item.id}>
-          <SourceLink href={`https://www.youtube.com/watch?v=${item.id}`}>{item.title}</SourceLink>
-          <p>{item.watchReason}</p>
-        </li>)}
-      </ol>
-    </section>}
-    {stages.length > 0 && <StageChronicle stages={stages} />}
+    {release.id !== 'chase' && stages.length > 0 && <StageChronicle stages={stages} />}
     <div className="era-body">
       <section className="backup-panel era-tracks">
         <div className="era-cover"><Cover title={release.title} image={release.image} thumbnail /></div>
@@ -73,8 +102,8 @@ export function EraPage() {
         </div>
       </section>
       <div className="era-collections">
-        <section className="backup-panel"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 相关直拍</h2><div className="panel-links"><Link className="text-link" to={`/fancams?release=${release.id}`}>查看直拍</Link></div></div>
-          {fancams.map((entry) => <SourceLink href={entry.url} key={entry.id}>{entry.title}</SourceLink>)}
+        <section className="backup-panel era-fancams"><div className="collection-panel-head"><h2><Film size={18} aria-hidden="true" /> 相关直拍</h2><div className="panel-links"><Link className="text-link" to={`/fancams?release=${release.id}`}>查看直拍</Link></div></div>
+          {fancams.length > 0 && <EraFancamList key={release.id} entries={fancams} />}
           {fancams.length === 0 && <p>暂未收录关联直拍。</p>}
         </section>
         <section className="backup-panel"><div className="collection-panel-head"><h2><Images size={18} aria-hidden="true" /> 相关照片</h2><div className="panel-links"><Link className="text-link" to={`/gallery?release=${release.id}`}>查看照片墙</Link></div></div>
@@ -83,11 +112,14 @@ export function EraPage() {
         </section>
       </div>
     </div>
-    {otherMedia.length > 0 && <section className="backup-panel era-media-panel">
-      <div className="collection-panel-head"><h2><Clapperboard size={18} aria-hidden="true" /> {guide.length ? '其他影音' : '影音选录'}</h2><span className="muted">{otherMedia.length} 支视频</span></div>
+    {selectedMedia.length > 0 && <section className="backup-panel era-media-panel">
+      <div className="collection-panel-head"><h2><Clapperboard size={18} aria-hidden="true" /> 影音选录</h2><span className="muted">{selectedMedia.length} 支视频</span></div>
       <div className="era-media-grid">
-        {otherMedia.map((item) => <a className="era-media-item" key={item.id} href={`https://www.youtube.com/watch?v=${item.id}`} target="_blank" rel="noreferrer">
-          <span className="era-media-tag">{item.category}</span>
+        {selectedMedia.map((item) => <a className="era-media-item" key={item.id} href={`https://www.youtube.com/watch?v=${item.id}`} target="_blank" rel="noreferrer">
+          <span className="era-media-tag">
+            <Clapperboard size={13} aria-hidden="true" />
+            {item.category}
+          </span>
           <strong>{item.title}</strong>
         </a>)}
       </div>
