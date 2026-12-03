@@ -118,9 +118,7 @@ function SiteNavigation() {
 
 export function App() {
   const [theme, setTheme] = useState(defaultTheme)
-  const [introOpen, setIntroOpen] = useState(() => {
-    try { return localStorage.getItem('h2h-parcel-opened') !== '1' } catch { return true }
-  })
+  const [introOpen, setIntroOpen] = useState(true)
   const wasIntroOpen = useRef(introOpen)
   const { pathname, search, hash } = useLocation()
   const archiveSearch = pathname === '/archive' ? search : ''
@@ -209,9 +207,6 @@ export function App() {
         </div>
       </footer>
     </div>
-    {introOpen && <ParcelIntro onComplete={() => {
-      try { localStorage.setItem('h2h-parcel-opened', '1') } catch { /* Tab state still dismisses the intro. */ }
-      setIntroOpen(false)
-    }} />}
+    {introOpen && <ParcelIntro onComplete={() => setIntroOpen(false)} />}
   </IntroRevealedProvider>
 }
